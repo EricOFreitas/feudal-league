@@ -1,7 +1,10 @@
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import type { MatchFull } from '@aoe2/sync';
 import { reportGameAction, undoGameAction } from '@/app/[locale]/tournaments/actions';
 import { ReplayGameLinks } from './replay-links';
+
+/** Largura da coluna de replays (ícone + até 3 jogos; com mais, quebra linha dentro dela). */
+const REPLAY_COL = '6.5rem';
 
 /** Replays dos jogos: partidas com replay disponível e os textos dos links. */
 export type StageReplays = { available: Set<number>; label: string; gameTitle: (n: number) => string };
@@ -23,11 +26,17 @@ export function StageMatchRow({ m, name, tag, isOwner, hidden, labels, replays }
   const done = m.status === 'done' || m.status === 'walkover';
   const open = m.status === 'ready';
   const tone = (id: number | null) => (done ? (m.winnerTeamId === id ? 'font-semibold text-gold-300' : 'text-parchment-400') : 'text-parchment-50');
-  const cols = [tag != null ? 'auto' : null, 'minmax(0,1fr)', 'auto', 'minmax(0,1fr)', isOwner ? 'auto' : null].filter(Boolean).join(' ');
+  const tagCol = tag != null ? 'auto' : null, ownerCol = isOwner ? 'auto' : null;
+  const cols = [tagCol, 'minmax(0,1fr)', 'auto', 'minmax(0,1fr)', ownerCol].filter(Boolean).join(' ');
+  // a partir de md, replays numa coluna fixa à direita (e uma vazia igual à esquerda, pra o placar seguir no centro):
+  // todas as linhas ficam com a mesma altura e alinhadas. No celular, os replays descem pra uma 2ª linha.
+  const colsMd = replays ? [tagCol, REPLAY_COL, 'minmax(0,1fr)', 'auto', 'minmax(0,1fr)', REPLAY_COL, ownerCol].filter(Boolean).join(' ') : cols;
 
   return (
-    <li className="grid items-center gap-x-3 px-3 py-2 text-sm sm:px-4" style={{ gridTemplateColumns: cols }}>
+    <li className="grid items-center gap-x-3 px-3 py-2 text-sm [grid-template-columns:var(--cols)] sm:px-4 md:[grid-template-columns:var(--cols-md)]"
+      style={{ '--cols': cols, '--cols-md': colsMd } as CSSProperties}>
       {tag != null && <span className="rounded-[2px] border border-gold-700/60 px-1.5 text-[0.68rem] text-parchment-300">{tag}</span>}
+      {replays && <span className="hidden md:block" aria-hidden />}
       <span className="flex min-w-0 items-center justify-end gap-2">
         <span className={`truncate ${tone(m.teamAId)}`}>{name(m.teamAId)}</span>
         {isOwner && open && m.teamAId && <ReportButton matchId={m.id} teamId={m.teamAId} title={labels.report(name(m.teamAId))} hidden={hidden} />}
@@ -37,6 +46,12 @@ export function StageMatchRow({ m, name, tag, isOwner, hidden, labels, replays }
         {isOwner && open && m.teamBId && <ReportButton matchId={m.id} teamId={m.teamBId} title={labels.report(name(m.teamBId))} hidden={hidden} />}
         <span className={`truncate ${tone(m.teamBId)}`}>{name(m.teamBId)}</span>
       </span>
+      {replays && (
+        <span className="order-last col-span-full flex justify-center md:order-none md:col-span-1 md:justify-end">
+          <ReplayGameLinks games={m.games} available={replays.available} label={replays.label} gameTitle={replays.gameTitle}
+            className="pt-1 text-[0.7rem] md:pt-0" />
+        </span>
+      )}
       {isOwner && (
         m.games.length > 0 ? (
           <form action={undoGameAction}>
@@ -44,10 +59,6 @@ export function StageMatchRow({ m, name, tag, isOwner, hidden, labels, replays }
             <button type="submit" title={labels.undo} aria-label={labels.undo} className="cursor-pointer px-1 text-parchment-400 hover:text-crimson-500">↶</button>
           </form>
         ) : <span className="w-5" />
-      )}
-      {replays && (
-        <ReplayGameLinks games={m.games} available={replays.available} label={replays.label} gameTitle={replays.gameTitle}
-          className="col-span-full justify-center pt-1 text-[0.7rem] text-parchment-400" />
       )}
     </li>
   );

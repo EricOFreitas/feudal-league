@@ -13,7 +13,10 @@ export function ReplayLink({ matchId, label, title, className = '' }: { matchId:
   );
 }
 
-/** Um link por jogo do confronto ("Replays 1 2 3"), só dos jogos com replay disponível; nada se nenhum tiver. */
+/**
+ * Um link por jogo do confronto (ícone de download + "1 2 3"), só dos jogos com replay disponível; nada se nenhum
+ * tiver. `label` ("Replays") fica só pra leitor de tela: a linha precisa caber numa coluna estreita.
+ */
 export function ReplayGameLinks({ games, available, label, gameTitle, className = '' }: {
   games: { matchId: number | null }[];
   /** Partidas com replay disponível (cópia no site ou dentro do prazo do servidor oficial). */
@@ -26,10 +29,10 @@ export function ReplayGameLinks({ games, available, label, gameTitle, className 
   if (links.length === 0) return null;
   return (
     <span className={`inline-flex flex-wrap items-center gap-1.5 ${className}`}>
-      <Download className="h-3.5 w-3.5" aria-hidden />{label}
+      <Download className="h-3.5 w-3.5 text-parchment-400" aria-hidden /><span className="sr-only">{label}</span>
       {links.map((l) => (
         <a key={l.id} href={replayPath(l.id)} rel="nofollow" title={gameTitle(l.n)} aria-label={gameTitle(l.n)}
-          className="rounded-[2px] border border-gold-700/60 px-1.5 leading-5 text-gold-300 no-underline hover:bg-gold-700/25 hover:no-underline">{l.n}</a>
+          className="min-w-[1.15rem] rounded-[2px] border border-gold-700/60 px-1 text-center leading-[0.9rem] text-gold-300 no-underline hover:bg-gold-700/25 hover:no-underline">{l.n}</a>
       ))}
     </span>
   );

@@ -84,14 +84,13 @@ export function Bracket({ matches, teams, ratings, running, labels, replays }: {
                   <div key={m.id} className={`panel text-sm ${m.status === 'ready' ? '!border-gold-400' : ''}`}>
                     {side(m.teamAId, m.scoreA, byeA, true)}
                     {side(m.teamBId, m.scoreB, byeB, false)}
-                    <div className="relative z-[1] flex items-center justify-between gap-2 border-t border-gold-700/50 px-3.5 py-1.5 text-xs text-parchment-400">
+                    <div className="relative z-[1] flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-t border-gold-700/50 px-3.5 py-1.5 text-xs text-parchment-400">
                       <span className={statusColor}>{statusText}</span>
-                      <span>{meta}</span>
+                      {/* com replay, os links por jogo fazem o papel da contagem de jogos */}
+                      {replays && m.games.some((g) => g.matchId != null && replays.available.has(g.matchId))
+                        ? <ReplayGameLinks games={m.games} available={replays.available} label={replays.label} gameTitle={replays.gameTitle} className="text-[0.7rem]" />
+                        : <span>{meta}</span>}
                     </div>
-                    {replays && (
-                      <ReplayGameLinks games={m.games} available={replays.available} label={replays.label} gameTitle={replays.gameTitle}
-                        className="relative z-[1] w-full border-t border-gold-700/50 px-3.5 py-1.5 text-xs text-parchment-400" />
-                    )}
                   </div>
                 );
               })}
