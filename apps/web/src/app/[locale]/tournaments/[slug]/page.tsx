@@ -3,12 +3,13 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { ExternalLink, ShieldCheck, Trophy, Users } from 'lucide-react';
 import { db, leagues, players } from '@aoe2/db';
-import { canManageTournament, eligibilityOf, groupStandings, rm1v1RatingsOf, suggestSwissRound, swissProgress, swissStandings, tournamentBySlug, tournamentImageVersion, tournamentStatusKey, type GroupRow, type MatchFull, type TeamFull, type TournamentStatusKey } from '@aoe2/sync';
+import { canManageTournament, eligibilityOf, groupStandings, replayLinkFresh, rm1v1RatingsOf, storedReplayIds, suggestSwissRound, swissProgress, swissStandings, tournamentBySlug, tournamentImageVersion, tournamentStatusKey, type GroupRow, type MatchFull, type TeamFull, type TournamentStatusKey } from '@aoe2/sync';
 import { eq } from 'drizzle-orm';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { Bracket } from '@/components/bracket';
 import { Flag } from '@/components/flag';
 import { GroupStage } from '@/components/group-stage';
+import type { StageReplays } from '@/components/stage-match-row';
 import { SwissStage } from '@/components/swiss-stage';
 import { Linkified } from '@/components/linkified';
 import { Link } from '@/i18n/navigation';
@@ -72,6 +73,14 @@ export default async function TournamentPage({ params, searchParams }: Props) {
     if (rs.length > 0) teamRatings.set(x.id, Math.round(rs.reduce((a, b) => a + b, 0) / rs.length));
   }
   const bracketRounds = Math.max(0, ...bracketMatches.map((m) => m.round));
+  // replay por jogo: cópia guardada pelo site ou, dentro do prazo, o servidor oficial (playedAt = fim da partida)
+  const gameMatches = tour.matches.flatMap((m) => m.games.flatMap((g) => (g.matchId != null ? [{ id: g.matchId, at: g.playedAt }] : [])));
+  const storedReplays = await storedReplayIds(gameMatches.map((g) => g.id));
+  const trp = await getTranslations('replay');
+  const replays: StageReplays = {
+    available: new Set(gameMatches.filter((g) => storedReplays.has(g.id) || replayLinkFresh(g.at)).map((g) => g.id)),
+    label: trp('games'), gameTitle: (n) => trp('game', { n }),
+  };
   const swissRows = isSwiss ? swissStandings(tour.teams, tour.matches) : [];
   const swissPlan = isSwiss && isOwner ? suggestSwissRound(tour, teamRatings) : null;
   const undoableRound = isSwiss && tour.status === 'groups' && swiss.round > 0 && lastSwissRound.every((m) => m.games.length === 0) ? swiss.round : null;
@@ -255,7 +264,7 @@ export default async function TournamentPage({ params, searchParams }: Props) {
               <div className="rule mb-5"><span className="kicker">{t('groupsTitle')}</span></div>
               {tour.groupPlayAll && <p className="mb-4 text-sm text-parchment-300">{t('groupPlayAllNote', { n: tour.groupBestOf })}</p>}
               <GroupStage
-                standings={standings} matches={groupMatches} teams={teams} advancePerGroup={tour.advancePerGroup} isOwner={isOwner} hidden={hidden}
+                standings={standings} matches={groupMatches} teams={teams} advancePerGroup={tour.advancePerGroup} isOwner={isOwner} hidden={hidden} replays={replays}
                 labels={{
                   group: (n) => t('group', { n }), round: (n) => t('round', { n }), bye: (names) => t('groupStage.bye', { names }),
                   qualify: t('groupStage.qualify'), report: (name) => t('groupStage.report', { name }), undo: t('admin.undo'),
@@ -271,7 +280,7 @@ export default async function TournamentPage({ params, searchParams }: Props) {
               <p className="mb-4 text-sm text-parchment-300">{t('swiss.intro', { rounds: tour.swissRounds, adv: tour.swissAdvance })}</p>
               <SwissStage
                 rows={swissRows} matches={swissMatches} teams={teams} advance={tour.swissAdvance} isOwner={isOwner} plan={swissPlan}
-                activeTeams={tour.teams.filter((x) => x.status === 'confirmed')} undoableRound={undoableRound} hidden={hidden}
+                activeTeams={tour.teams.filter((x) => x.status === 'confirmed')} undoableRound={undoableRound} hidden={hidden} replays={replays}
                 labels={{
                   roundOf: (n) => t('swiss.roundOf', { n, total: tour.swissRounds }), bye: (name) => t('swiss.bye', { name }),
                   qualify: t('swiss.qualify'), report: (name) => t('groupStage.report', { name }), undo: t('admin.undo'), tiebreak: t('swiss.tiebreak'),
@@ -288,7 +297,7 @@ export default async function TournamentPage({ params, searchParams }: Props) {
             {bracketMatches.length === 0 ? <p className="italic text-parchment-400">{t('noBracket')}</p> : (
               <>
                 <Bracket
-                  matches={bracketMatches} teams={teams} ratings={teamRatings} running={tour.status === 'running'}
+                  matches={bracketMatches} teams={teams} ratings={teamRatings} running={tour.status === 'running'} replays={replays}
                   labels={{
                     tbd: t('tbd'), bye: t('bye'), walkover: t('walkover'), roundName,
                     statusAuto: t('matchStatus.auto'), statusManual: t('matchStatus.manual'), statusSearching: t('matchStatus.searching'), statusWaiting: t('matchStatus.waiting'),

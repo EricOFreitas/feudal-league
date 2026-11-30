@@ -592,6 +592,21 @@ export const tournamentGames = pgTable(
   (t) => [index('tournament_games_match_idx').on(t.tournamentMatchId), uniqueIndex('tournament_games_source_match_idx').on(t.tournamentMatchId, t.matchId), index('tournament_games_match_id_idx').on(t.matchId)],
 );
 
+/**
+ * Cópia do replay de jogo de torneio no servidor do site (o oficial some depois de uns 2 meses).
+ * Arquivo em REPLAY_DIR/<match_id>.zip; sem `stored_at` = ainda não conseguiu (tenta de novo, com espera crescente).
+ */
+export const storedReplays = pgTable('stored_replays', {
+  matchId: bigint('match_id', { mode: 'number' }).primaryKey().references(() => matches.id, { onDelete: 'cascade' }),
+  /** Participante cujo replay foi baixado (cada jogador sobe o seu). */
+  profileId: integer('profile_id'),
+  bytes: integer('bytes'),
+  storedAt: timestamp('stored_at', { withTimezone: true }),
+  attempts: smallint('attempts').notNull().default(0),
+  lastTryAt: timestamp('last_try_at', { withTimezone: true }),
+  error: text('error'),
+});
+
 export const tournamentsRelations = relations(tournaments, ({ one, many }) => ({
   owner: one(users, { fields: [tournaments.ownerUserId], references: [users.id] }),
   league: one(leagues, { fields: [tournaments.leagueId], references: [leagues.id] }),
@@ -790,6 +805,7 @@ export type TournamentTeam = typeof tournamentTeams.$inferSelect;
 export type TournamentTeamMember = typeof tournamentTeamMembers.$inferSelect;
 export type TournamentMatch = typeof tournamentMatches.$inferSelect;
 export type TournamentGame = typeof tournamentGames.$inferSelect;
+export type StoredReplay = typeof storedReplays.$inferSelect;
 export type PlayerBadge = typeof playerBadges.$inferSelect;
 export type ChallengeAward = typeof challengeAwards.$inferSelect;
 export type PlayerMedal = typeof playerMedals.$inferSelect;

@@ -1,6 +1,8 @@
 import type { MatchFull, TeamFull } from '@aoe2/sync';
 import { Flag } from '@/components/flag';
 import { Link } from '@/i18n/navigation';
+import { ReplayGameLinks } from './replay-links';
+import type { StageReplays } from './stage-match-row';
 
 type Labels = {
   tbd: string; bye: string; walkover: string;
@@ -15,7 +17,7 @@ type Labels = {
  * Chave de eliminação simples: uma coluna por rodada, cada confronto é um cartão com os dois lados
  * (seed, bandeira do primeiro jogador, nome, rating médio RM 1v1, placar) e um rodapé de status.
  */
-export function Bracket({ matches, teams, ratings, running, labels }: {
+export function Bracket({ matches, teams, ratings, running, labels, replays }: {
   matches: MatchFull[];
   teams: Map<number, TeamFull>;
   /** Rating médio RM 1v1 por time (omitido quando ninguém do time tem rating). */
@@ -23,6 +25,8 @@ export function Bracket({ matches, teams, ratings, running, labels }: {
   /** Torneio com a chave em andamento: confronto `ready` mostra "Procurando no histórico". */
   running: boolean;
   labels: Labels;
+  /** Links de replay por jogo, no rodapé do cartão. */
+  replays?: StageReplays;
 }) {
   const rounds = Math.max(0, ...matches.map((m) => m.round));
   if (rounds === 0) return null;
@@ -84,6 +88,10 @@ export function Bracket({ matches, teams, ratings, running, labels }: {
                       <span className={statusColor}>{statusText}</span>
                       <span>{meta}</span>
                     </div>
+                    {replays && (
+                      <ReplayGameLinks games={m.games} available={replays.available} label={replays.label} gameTitle={replays.gameTitle}
+                        className="relative z-[1] w-full border-t border-gold-700/50 px-3.5 py-1.5 text-xs text-parchment-400" />
+                    )}
                   </div>
                 );
               })}

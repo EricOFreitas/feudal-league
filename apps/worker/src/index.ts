@@ -9,14 +9,15 @@
  * apura o pódio do mês que acabou, tira o retrato semanal das posições, envia os avisos pendentes ao Discord
  * e registra cada etapa em sync_runs (página de status).
  * Depois lê a gravação das partidas de liga novas, guarda os números de treino (sem IA; docs/TREINO.md) e concede
- * o desafio da semana a quem cumpriu.
+ * o desafio da semana a quem cumpriu. Guarda no site o replay dos jogos de torneio detectados (replays.ts: o oficial
+ * some depois de uns 2 meses).
  * Uma vez por dia apaga as partidas vencidas (retention.ts: 45 dias pra quem não reivindicou o perfil).
  * Em paralelo, a cada 10 s, processa a fila de análises de partida (replay → IA) e, a cada 30 s, lê os lobbies
  * abertos por quem está disponível pra treinar (só chama a API se alguém estiver).
  */
 import { db, playerFollows, players } from '@aoe2/db';
 import {
-  activeLeagueProfileIds, activeTournamentProfileIds, autoJoinOpponents, autoLeagueProfileIds, awardChallenges, awardMonthlyPodiums, closeIncident, collectLeagueMetrics, detectLeagueMatches, detectTournamentGames, openIncident,
+  activeLeagueProfileIds, activeTournamentProfileIds, archiveTournamentReplays, autoJoinOpponents, autoLeagueProfileIds, awardChallenges, awardMonthlyPodiums, closeIncident, collectLeagueMetrics, detectLeagueMatches, detectTournamentGames, openIncident,
   processNotifications, processQueuedAnalyses, purgeExpiredSparring, purgeOldMatches, recordSyncRun, retentionDue, rollMonthlySeasons, syncMatchHistory, syncOpenLobbies, syncRatingsByProfileIds, takeWeeklySnapshots,
 } from '@aoe2/sync';
 import { and, gt, inArray, isNotNull, isNull, lt, or } from 'drizzle-orm';
@@ -97,6 +98,17 @@ async function cycle() {
   } catch (e) {
     log('erro nas métricas de treino:', (e as Error).message);
     await recordSyncRun('metrics', tm, { ok: false, error: (e as Error).message });
+  }
+  const trp = new Date();
+  try {
+    const r = await archiveTournamentReplays();
+    if (r.stored || r.missing) {
+      log(`replays de torneio: ${r.stored} guardados, ${r.missing} sem arquivo no servidor oficial`);
+      await recordSyncRun('replays', trp, { matches: r.stored });
+    }
+  } catch (e) {
+    log('erro nos replays de torneio:', (e as Error).message);
+    await recordSyncRun('replays', trp, { ok: false, error: (e as Error).message }).catch(() => undefined);
   }
   const t2 = new Date();
   const snaps = await takeWeeklySnapshots();

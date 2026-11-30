@@ -1,11 +1,12 @@
 import type { ReactNode } from 'react';
 import { Check, ChevronDown } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
-import { PODIUM_MIN_GAMES, POINTS_LOSS, POINTS_WIN, type LeagueMatchItem } from '@aoe2/sync';
+import { PODIUM_MIN_GAMES, POINTS_LOSS, POINTS_WIN, replayLinkFresh, type LeagueMatchItem } from '@aoe2/sync';
 import { Link } from '@/i18n/navigation';
 import { divisionName } from '@/lib/leagues';
 import { SITE_TZ, mapLabel, matchTypeKey } from '@/lib/format';
 import { DivisionMark } from './division-mark';
+import { ReplayLink } from './replay-links';
 
 /**
  * Uma partida da liga: quem venceu quem, meta (mapa · tipo · data) e o expansor
@@ -29,6 +30,7 @@ export async function LeagueMatchRow({ lm, locale, admin, points, memberProfileI
   const td = await getTranslations('division');
   const tp = await getTranslations('player');
   const tpo = await getTranslations('podium.why');
+  const trp = await getTranslations('replay');
   const dtm = new Intl.DateTimeFormat(locale, { dateStyle: 'short', timeStyle: 'short', timeZone: SITE_TZ });
 
   const voided = lm.status === 'voided';
@@ -89,7 +91,12 @@ export async function LeagueMatchRow({ lm, locale, admin, points, memberProfileI
             <span className="text-parchment-400">({lmm?.oldRating ?? '–'})</span>
             {voided && <span className="text-crimson-500">{lm.voidReason ? t('voidedReason', { reason: lm.voidReason }) : t('voided')}</span>}
           </div>
-          {admin}
+          {(admin || replayLinkFresh(lm.match.completedAt)) && (
+            <div className="flex items-center gap-3">
+              {replayLinkFresh(lm.match.completedAt) && <ReplayLink matchId={lm.matchId} label={trp('link')} title={trp('title')} className="text-xs" />}
+              {admin}
+            </div>
+          )}
         </div>
 
         <details className="group">

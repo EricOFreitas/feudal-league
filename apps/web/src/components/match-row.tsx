@@ -2,10 +2,13 @@ import type { Match, MatchMember } from '@aoe2/db';
 import { civName } from '@aoe2/aoe-api';
 import { Link } from '@/i18n/navigation';
 import { SITE_TZ, mapLabel, matchTypeKey } from '@/lib/format';
+import type { ReplayKind } from '@/lib/replay';
+import { ReplayLink } from './replay-links';
 
 type Labels = {
   win: string; loss: string; vs: string; team: string; unknownMap: string; type: (k: ReturnType<typeof matchTypeKey>) => string;
   analyze?: string; viewAnalysis?: string; analysisPending?: string;
+  replay?: { link: string; title: string; titleStored: string };
 };
 
 type Props = {
@@ -16,9 +19,11 @@ type Props = {
   canAnalyze?: boolean;
   /** Mostra o nome de `me` no começo da linha (lista com partidas de vários jogadores). */
   showSelf?: boolean;
+  /** Replay disponível (precisa de `labels.replay`). */
+  replay?: ReplayKind;
 };
 
-export function MatchRow({ match, me, locale, labels, analysis = null, canAnalyze = false, showSelf = false }: Props) {
+export function MatchRow({ match, me, locale, labels, analysis = null, canAnalyze = false, showSelf = false, replay = null }: Props) {
   const mine = match.members.find((m) => m.profileId === me);
   const won = mine?.outcome === 1;
   const delta = mine ? mine.newRating - mine.oldRating : 0;
@@ -59,6 +64,9 @@ export function MatchRow({ match, me, locale, labels, analysis = null, canAnalyz
         ) : canAnalyze ? (
           <><br /><Link href={`/analyses/${match.id}/${me}`} className="text-gold-400">{labels.analyze}</Link></>
         ) : null)}
+        {replay && labels.replay && (
+          <><br /><ReplayLink matchId={match.id} label={labels.replay.link} title={replay === 'stored' ? labels.replay.titleStored : labels.replay.title} /></>
+        )}
       </div>
     </li>
   );

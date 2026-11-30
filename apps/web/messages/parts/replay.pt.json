@@ -1,0 +1,9 @@
+{
+  "replay": {
+    "link": "Replay",
+    "title": "Baixar o replay (vem direto do servidor oficial do jogo)",
+    "titleStored": "Baixar o replay (cópia guardada pelo site)",
+    "games": "Replays",
+    "game": "Baixar o replay do jogo {n}"
+  }
+}

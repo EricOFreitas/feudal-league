@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { MatchFull, SwissPlan, SwissRow, TeamFull } from '@aoe2/sync';
 import { swissRoundAction, undoSwissRoundAction } from '@/app/[locale]/tournaments/actions';
-import { StageMatchRow } from './stage-match-row';
+import { StageMatchRow, type StageReplays } from './stage-match-row';
 
 type Labels = {
   roundOf: (n: number) => string;
@@ -30,13 +30,15 @@ type Props = {
   undoableRound: number | null;
   hidden: ReactNode;
   labels: Labels;
+  /** Links de replay por jogo. */
+  replays?: StageReplays;
 };
 
 /**
  * Fase suíça: classificação única (linha de corte do mata-mata) e os confrontos de cada rodada. O organizador monta
  * a próxima rodada a partir da sugestão do site, ajustando os seletores se a tabela oficial dele for diferente.
  */
-export function SwissStage({ rows, matches, teams, advance, isOwner, plan, activeTeams, undoableRound, hidden, labels }: Props) {
+export function SwissStage({ rows, matches, teams, advance, isOwner, plan, activeTeams, undoableRound, hidden, labels, replays }: Props) {
   const name = (id: number | null) => (id == null ? '?' : teams.get(id)?.name ?? '?');
   const rounds = [...new Set(matches.map((m) => m.round))].sort((a, b) => b - a); // mais recente primeiro
   const num = 'py-1.5 text-center tabular-nums';
@@ -128,7 +130,7 @@ export function SwissStage({ rows, matches, teams, advance, isOwner, plan, activ
                 )}
               </div>
               <ul className="panel divide-y divide-gold-700/30 !p-0">
-                {games.map((m) => <StageMatchRow key={m.id} m={m} name={name} isOwner={isOwner} hidden={hidden} labels={{ report: labels.report, undo: labels.undo }} />)}
+                {games.map((m) => <StageMatchRow key={m.id} m={m} name={name} isOwner={isOwner} hidden={hidden} labels={{ report: labels.report, undo: labels.undo }} replays={replays} />)}
                 {byes.map((m) => <li key={m.id} className="px-3 py-2 text-xs text-parchment-400 sm:px-4">{labels.bye(name(m.teamAId))}</li>)}
               </ul>
             </section>

@@ -1,6 +1,10 @@
 import type { ReactNode } from 'react';
 import type { MatchFull } from '@aoe2/sync';
 import { reportGameAction, undoGameAction } from '@/app/[locale]/tournaments/actions';
+import { ReplayGameLinks } from './replay-links';
+
+/** Replays dos jogos: partidas com replay disponível e os textos dos links. */
+export type StageReplays = { available: Set<number>; label: string; gameTitle: (n: number) => string };
 
 type Props = {
   m: MatchFull;
@@ -11,10 +15,11 @@ type Props = {
   /** Campos escondidos dos formulários do organizador (locale, tournamentId, slug). */
   hidden: ReactNode;
   labels: { report: (name: string) => string; undo: string };
+  replays?: StageReplays;
 };
 
 /** Linha de confronto da fase 1 (grupos ou suíço): placar no meio; o organizador registra (+1) e desfaz (↶) na própria linha. */
-export function StageMatchRow({ m, name, tag, isOwner, hidden, labels }: Props) {
+export function StageMatchRow({ m, name, tag, isOwner, hidden, labels, replays }: Props) {
   const done = m.status === 'done' || m.status === 'walkover';
   const open = m.status === 'ready';
   const tone = (id: number | null) => (done ? (m.winnerTeamId === id ? 'font-semibold text-gold-300' : 'text-parchment-400') : 'text-parchment-50');
@@ -39,6 +44,10 @@ export function StageMatchRow({ m, name, tag, isOwner, hidden, labels }: Props) 
             <button type="submit" title={labels.undo} aria-label={labels.undo} className="cursor-pointer px-1 text-parchment-400 hover:text-crimson-500">↶</button>
           </form>
         ) : <span className="w-5" />
+      )}
+      {replays && (
+        <ReplayGameLinks games={m.games} available={replays.available} label={replays.label} gameTitle={replays.gameTitle}
+          className="col-span-full justify-center pt-1 text-[0.7rem] text-parchment-400" />
       )}
     </li>
   );

@@ -19,3 +19,4 @@ export * from './notify';
 export * from './badges';
 export * from './follows';
 export * from './retention';
+export * from './replays';

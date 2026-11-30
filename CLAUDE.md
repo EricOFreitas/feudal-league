@@ -11,17 +11,17 @@ Plano e decisões: `docs/PLANO.md`. Ler antes de mexer em escopo.
 - **Banco:** PostgreSQL + Drizzle (`packages/db`, migrations em `packages/db/drizzle`)
 - **Dados:** API do jogo (World's Edge), só em `packages/aoe-api`. Não documentada, sem auth. Única exceção: busca por trecho do nick no aoe2companion (`packages/aoe-api/src/companion.ts`), que só devolve profile_ids.
 - **Auth:** Steam OpenID 2.0 à mão (`apps/web/src/lib/steam-openid.ts`) + cookie JWT (jose)
-- **Infra:** Coolify com build pack Docker Compose (`docker-compose.coolify.yml`: migrate + web + worker + analyzer); banco é um Postgres gerenciado fora do compose. Domínio chega por proxy reverso próprio, não pelo Traefik do Coolify. Detalhes privados (hosts, IPs, uuids) ficam fora do repositório. `GET /api/health` (JSON: sonda do banco, idade do worker, incidentes) alimenta um monitor externo; manter barato e sem dado pessoal. Dev: `docker compose up -d` sobe o Postgres em 127.0.0.1:5433.
+- **Infra:** Coolify com build pack Docker Compose (`docker-compose.coolify.yml`: migrate + web + worker + analyzer; volume `replays` compartilhado por web e worker); banco é um Postgres gerenciado fora do compose. Domínio chega por proxy reverso próprio, não pelo Traefik do Coolify. Detalhes privados (hosts, IPs, uuids) ficam fora do repositório. `GET /api/health` (JSON: sonda do banco, idade do worker, incidentes) alimenta um monitor externo; manter barato e sem dado pessoal. Dev: `docker compose up -d` sobe o Postgres em 127.0.0.1:5433.
 
 ## Estrutura
 
 ```
 apps/web            Next.js (páginas em src/app/[locale]/, rotas de auth em src/app/auth/)
-apps/worker         sync por prioridade (liga 15min, reivindicado ou seguido 1h, visto 6h) + detecção de partidas de liga + métricas de treino (replay sem IA) + desafio da semana + lobbies de treino (30 s) + fila de análises + retenção diária de partidas
+apps/worker         sync por prioridade (liga 15min, reivindicado ou seguido 1h, visto 6h) + detecção de partidas de liga + métricas de treino (replay sem IA) + cópia dos replays de torneio + desafio da semana + lobbies de treino (30 s) + fila de análises + retenção diária de partidas
 apps/analyzer       Python: replay → JSON (POST /parse). Dockerfile próprio; local: uvicorn main:app
 packages/aoe-api    cliente da API + ids (ladders, civs) + parser de entrada Steam
 packages/db         schema Drizzle, cliente, migrate
-packages/sync       regras: players/matches; ligas em leagues.ts; liga mensal e medalhas em podium.ts; dados da home em home.ts; análise em analyses.ts (cliente do analyzer em analyzer.ts); métricas de treino e benchmarks por divisão em metrics.ts, foco de treino em focus.ts, desafio da semana em challenges.ts, build orders em build-orders.ts/bo-check.ts e sparring/mentoria em sparring.ts (docs/TREINO.md); torneios em tournaments.ts (regras do suíço em swiss.ts); Discord em notify.ts; badges.ts; status.ts (sync_runs/incidentes); snapshots.ts (evolução semanal); seguir jogador em follows.ts (página `/following`); retenção de partidas em retention.ts (perfil reivindicado guarda tudo; outros, 45 dias; partida de liga/torneio/análise/métricas nunca sai)
+packages/sync       regras: players/matches; ligas em leagues.ts; liga mensal e medalhas em podium.ts; dados da home em home.ts; análise em analyses.ts (cliente do analyzer em analyzer.ts); métricas de treino e benchmarks por divisão em metrics.ts, foco de treino em focus.ts, desafio da semana em challenges.ts, build orders em build-orders.ts/bo-check.ts e sparring/mentoria em sparring.ts (docs/TREINO.md); torneios em tournaments.ts (regras do suíço em swiss.ts); Discord em notify.ts; badges.ts; status.ts (sync_runs/incidentes); snapshots.ts (evolução semanal); seguir jogador em follows.ts (página `/following`); retenção de partidas em retention.ts (perfil reivindicado guarda tudo; outros, 45 dias; partida de liga/torneio/análise/métricas nunca sai); replays em replays.ts (link `/replay/<partida>` redireciona pro servidor oficial, que guarda uns 2 meses e só tem o replay de quem subiu; cópia no site só de jogo de torneio, em `REPLAY_DIR`)
 docs/PLANO.md       plano, fases, decisões
 ```
 

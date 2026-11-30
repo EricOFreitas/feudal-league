@@ -4,12 +4,13 @@ import { notFound } from 'next/navigation';
 import { ExternalLink, ShieldCheck } from 'lucide-react';
 import { AoeApiError, LEADERBOARD_ORDER } from '@aoe2/aoe-api';
 import { db, players } from '@aoe2/db';
-import { BENCHMARK_MIN_SAMPLES, analysesForMatches, badgesOf, benchmarksForLeague, bestMedal, divisionAbove, findPlayerByProfileId, importPlayerByProfileId, medalsOf, membershipsOf, playerRecentMetrics, syncMatchHistory, syncRatingsByProfileIds, recentMatchesOf, challengeAwardsOf, trainingFocus, isFollowing, followCount, FOLLOW_MAX } from '@aoe2/sync';
+import { BENCHMARK_MIN_SAMPLES, analysesForMatches, badgesOf, benchmarksForLeague, bestMedal, divisionAbove, findPlayerByProfileId, importPlayerByProfileId, medalsOf, membershipsOf, playerRecentMetrics, syncMatchHistory, syncRatingsByProfileIds, recentMatchesOf, storedReplayIds, challengeAwardsOf, trainingFocus, isFollowing, followCount, FOLLOW_MAX } from '@aoe2/sync';
 import { eq } from 'drizzle-orm';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { Flag } from '@/components/flag';
 import { RatingCard } from '@/components/rating-card';
 import { MatchRow } from '@/components/match-row';
+import { replayKind } from '@/lib/replay';
 import { DivisionMark } from '@/components/division-mark';
 import { BadgeList } from '@/components/badge-list';
 import { BenchmarkTable } from '@/components/benchmark-table';
@@ -98,6 +99,8 @@ export default async function PlayerPage({ params, searchParams }: Props) {
   const ratings = [...player.ratings].sort((a, b) => LEADERBOARD_ORDER.indexOf(a.leaderboardId as never) - LEADERBOARD_ORDER.indexOf(b.leaderboardId as never));
   const matches = await recentMatchesOf(profileId, 20);
   const analyses = await analysesForMatches(profileId, matches.map((m) => m.id));
+  const storedReplays = await storedReplayIds(matches.map((m) => m.id));
+  const trp = await getTranslations('replay');
   const memberships = await membershipsOf(player.id);
   // números de treino (T1): mediana das últimas partidas com gravação lida, ao lado da divisão na Global
   const recent = await playerRecentMetrics(profileId);
@@ -247,9 +250,11 @@ export default async function PlayerPage({ params, searchParams }: Props) {
                 locale={locale}
                 analysis={analyses.get(m.id) ?? null}
                 canAnalyze={isMine}
+                replay={replayKind(m.id, m.completedAt, storedReplays)}
                 labels={{
                   win: t('win'), loss: t('loss'), vs: t('vs'), team: t('team'), unknownMap: t('unknownMap'), type: (k) => t(`matchType.${k}`),
                   analyze: t('analyze'), viewAnalysis: t('viewAnalysis'), analysisPending: t('analysisPending'),
+                  replay: { link: trp('link'), title: trp('title'), titleStored: trp('titleStored') },
                 }}
               />
             ))}

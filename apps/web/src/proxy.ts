@@ -4,6 +4,6 @@ import { routing } from './i18n/routing';
 export default createMiddleware(routing);
 
 export const config = {
-  // tudo menos api, auth, arquivos do Next e arquivos com extensão
-  matcher: ['/((?!api|auth|_next|_vercel|.*\\..*).*)'],
+  // tudo menos api, auth, replay (download), arquivos do Next e arquivos com extensão
+  matcher: ['/((?!api|auth|replay|_next|_vercel|.*\\..*).*)'],
 };

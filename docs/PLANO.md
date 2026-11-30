@@ -353,3 +353,9 @@ analisador, alimentando o prompt. Guias em PT/EN escritos por você.
   Median-Buchholz, saldo de mapas. O site sugere a rodada (mesma pontuação, meio grupo abaixo, sem revanche; com 10
   empatados dá 1×6, 2×7…) e o organizador ajusta antes de criar, porque a tabela oficial é a dele. Depois da última
   rodada, os `swiss_advance` primeiros vão pra chave padrão (1×8, 4×5 / 2×7, 3×6). Formato escolhido na criação.
+- 30/11/2026 — Replays (decisão do Eric). Medido: o servidor oficial (`aoe.ms/replay/?gameId=&profileId=`) devolve o
+  zip como download direto, guarda uns 2 meses (baixou até 64 dias, nenhum com 77) e só tem o replay de quem subiu
+  (numa partida 4v4, 3 de 8 jogadores). Link `/replay/<partida>` em histórico do perfil, seguindo, liga e torneio: a
+  rota descobre qual participante tem o arquivo e redireciona pra lá, sem passar o arquivo pelo nosso servidor; o link
+  some depois de 60 dias. Cópia no site só de jogo de torneio (0,7–3,3 MB cada; guardar tudo daria ~750 GB): o worker
+  baixa logo depois da detecção, pro volume `replays` (`REPLAY_DIR`), e a rota entrega a cópia quando existe.

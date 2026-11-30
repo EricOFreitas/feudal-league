@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { X } from 'lucide-react';
-import { FOLLOW_MAX, analysesForMatches, followedFeed, followingOf } from '@aoe2/sync';
+import { FOLLOW_MAX, analysesForMatches, followedFeed, followingOf, storedReplayIds } from '@aoe2/sync';
 import { Link } from '@/i18n/navigation';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { DivisionMark } from '@/components/division-mark';
@@ -9,6 +9,7 @@ import { Flag } from '@/components/flag';
 import { MatchRow } from '@/components/match-row';
 import { divisionName } from '@/lib/leagues';
 import { agoParts } from '@/lib/format';
+import { replayKind } from '@/lib/replay';
 import { getSession } from '@/lib/session';
 import { unfollowAction } from '../players/actions';
 
@@ -46,6 +47,8 @@ export default async function FollowingPage({ params }: Props) {
 
   const rows = await followingOf(session.uid);
   const feed = await followedFeed(session.uid, 20);
+  const storedReplays = await storedReplayIds(feed.map((f) => f.match.id));
+  const trp = await getTranslations('replay');
   // status da análise de cada partida, do ponto de vista do seguido daquela linha
   const analyses = new Map<string, string>();
   for (const subject of new Set(feed.map((f) => f.subject))) {
@@ -133,9 +136,11 @@ export default async function FollowingPage({ params }: Props) {
                   locale={locale}
                   showSelf
                   analysis={analyses.get(`${match.id}:${subject}`) ?? null}
+                  replay={replayKind(match.id, match.completedAt, storedReplays)}
                   labels={{
                     win: tp('win'), loss: tp('loss'), vs: tp('vs'), team: tp('team'), unknownMap: tp('unknownMap'), type: (k) => tp(`matchType.${k}`),
                     viewAnalysis: tp('viewAnalysis'), analysisPending: tp('analysisPending'),
+                    replay: { link: trp('link'), title: trp('title'), titleStored: trp('titleStored') },
                   }}
                 />
               ))}
