@@ -11,7 +11,8 @@ import { db, matchAnalyses, matchMembers, matches, players, type MatchAnalysis }
 import { and, asc, eq, gt, inArray, sql } from 'drizzle-orm';
 import { AnalyzerError, parseReplay, type ParseOut } from './analyzer';
 import { membershipsOf } from './leagues';
-import { BENCHMARK_MIN_SAMPLES, benchmarksForLeague, divisionAbove, globalDivisionOf, storeMatchMetrics, type DivisionBenchmark, type MetricKey } from './metrics';
+import { BENCHMARK_MIN_SAMPLES, benchmarksForLeague, divisionAbove, globalDivisionOf, kindBenchmarks, storeMatchMetrics, type DivisionBenchmark, type MetricKey } from './metrics';
+import { mapKind } from './map-kind';
 import { FOCUS_MATCHES, trainingFocus } from './focus';
 
 export const ANALYSIS_DAILY_LIMIT = Number(process.env.ANALYSIS_DAILY_LIMIT ?? 3);
@@ -105,10 +106,13 @@ export async function analysisContext(matchId: number, profileId: number, parse:
   if (division) lines.push(`League division: ${division.division.name ?? division.division.nameKey} (rating ${division.division.ratingMin}–${division.division.ratingMax ?? '∞'}), placed with rating ${division.placementRating}.`);
   if (division && match.members.length === 2) {
     // benchmarks medidos nas gravações da divisão (docs/TREINO.md, T1): o modelo julga por eles, não por chute
-    const bench = await benchmarksForLeague(division.leagueId);
+    // quartis do mesmo tipo de mapa da partida (aberto/fechado); mapa fora da separação usa todos
+    const mk = mapKind(match.mapName);
+    const bench = await benchmarksForLeague(division.leagueId, mk ?? undefined);
     const mineB = bench.get(division.divisionId);
     const above = await divisionAbove(division.divisionId);
     const aboveB = above ? bench.get(above.id) : undefined;
+    const maps = mk === 'open' ? 'open maps (Arabia-like)' : mk === 'closed' ? 'closed maps (Arena, Hideout, Fortress, Black Forest)' : 'all maps (this map is outside the open/closed split)';
     const q = (b: DivisionBenchmark, k: MetricKey, time = true) => {
       const v = b.metrics[k];
       if (!v) return 'n/a';
@@ -116,17 +120,18 @@ export async function analysisContext(matchId: number, profileId: number, parse:
       return `${f(v.p50)} (middle half ${f(v.p25)}–${f(v.p75)})`;
     };
     const line = (label: string, b: DivisionBenchmark) =>
-      `${label} (median of ${b.samples} 1v1 games from recordings, last 90 days, in-game clock): feudal reached ${q(b, 'feudalS')}, castle reached ${q(b, 'castleS')}, villagers queued by 10:00 ${q(b, 'vils10', false)}, by 15:00 ${q(b, 'vils15', false)}, by 20:00 ${q(b, 'vils20', false)}, TC idle before Castle ${q(b, 'tcIdleS')}, first military unit ${q(b, 'firstMilitaryS')}, APM ${q(b, 'apm', false)}.`;
+      `${label} (median of ${b.samples} 1v1 games on ${maps} from recordings, last 90 days, in-game clock): feudal reached ${q(b, 'feudalS')}, castle reached ${q(b, 'castleS')}, villagers queued by 10:00 ${q(b, 'vils10', false)}, by 15:00 ${q(b, 'vils15', false)}, by 20:00 ${q(b, 'vils20', false)}, TC idle before Castle ${q(b, 'tcIdleS')}, first military unit ${q(b, 'firstMilitaryS')}, APM ${q(b, 'apm', false)}.`;
     if (mineB && mineB.samples >= BENCHMARK_MIN_SAMPLES) {
       lines.push(line(`Benchmarks of the analyzed player's division`, mineB), 'Judge the analyzed player against these division benchmarks, not against generic or pro benchmarks.');
       if (above && aboveB && aboveB.samples >= BENCHMARK_MIN_SAMPLES) lines.push(line(`Benchmarks of the division above (${above.name ?? above.nameKey})`, aboveB));
       // foco de treino (T3): o modelo liga a partida ao objetivo que o jogador já vê no perfil
-      const focus = await trainingFocus(profileId, mineB, aboveB ?? null);
+      const focus = await trainingFocus(profileId, await kindBenchmarks(division.leagueId, division.divisionId, above?.id ?? null));
       if (focus.kind === 'focus') {
         const time = !['vils10', 'vils15', 'vils20', 'apm'].includes(focus.key);
         const f = (x: number) => (time ? mmss(Math.round(x)) : String(Math.round(x)));
         const name: Record<MetricKey, string> = { feudalS: 'Feudal arrival', castleS: 'Castle arrival', imperialS: 'Imperial arrival', vils10: 'villagers by 10:00', vils15: 'villagers by 15:00', vils20: 'villagers by 20:00', tcIdleS: 'TC idle before Castle', firstMilitaryS: 'first military unit', apm: 'APM' };
-        lines.push(`Current training focus of the analyzed player (from their last ${FOCUS_MATCHES} parsed games): ${name[focus.key]} — behind the ${focus.level === 'above' ? 'division-above' : 'division'} median in ${focus.worse} of ${focus.total} games (their median ${f(focus.mine)} vs ${f(focus.target)}). Say whether this game repeats that problem or improves on it, and keep it as the first training item unless something bigger decided the game.`);
+        const per = (['open', 'closed'] as const).flatMap((k) => { const b = focus.byKind[k]; return b ? [`${k} maps: their median ${f(b.mine)} vs ${f(b.target)} in ${b.n} games`] : []; }).join('; ');
+        lines.push(`Current training focus of the analyzed player (from their last ${FOCUS_MATCHES} parsed games on open or closed maps, each compared with the same map type): ${name[focus.key]} — behind the ${focus.level === 'above' ? 'division-above' : 'division'} median in ${focus.worse} of ${focus.total} games (${per}). Say whether this game repeats that problem or improves on it, and keep it as the first training item unless something bigger decided the game.`);
       }
     }
   }

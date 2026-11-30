@@ -1,5 +1,5 @@
 import { getTranslations } from 'next-intl/server';
-import { BENCHMARK_SHOW_SAMPLES, LOWER_IS_BETTER, METRIC_KEYS, type DivisionBenchmark, type MetricKey, type MetricNumbers } from '@aoe2/sync';
+import { BENCHMARK_SHOW_SAMPLES, LOWER_IS_BETTER, METRIC_KEYS, type DivisionBenchmark, type MapKind, type MetricKey, type MetricNumbers } from '@aoe2/sync';
 import { METRIC_LABEL as LABEL, TIME_KEYS, fmtMetric as fmt } from '@/lib/metrics-format';
 
 type Props = {
@@ -13,10 +13,12 @@ type Props = {
   minSamples: number;
   /** false quando a página já tem título e introdução próprios (perfil do jogador). */
   heading?: boolean;
+  /** Tipo de mapa dos números da divisão; 'all' = mapa fora da separação aberto/fechado (análise de uma partida). */
+  kind?: MapKind | 'all';
 };
 
 /** Tabela "Você / sua divisão / divisão acima" (treino, T1). Servidor; sem estado. */
-export async function BenchmarkTable({ mine, division, above, divisionLabel, aboveLabel, minSamples, heading = true }: Props) {
+export async function BenchmarkTable({ mine, division, above, divisionLabel, aboveLabel, minSamples, heading = true, kind = 'all' }: Props) {
   const t = await getTranslations('benchmarks');
   // mostra a partir de BENCHMARK_SHOW_SAMPLES; até minSamples avisa que ainda é pouco
   const enough = division != null && division.samples >= BENCHMARK_SHOW_SAMPLES;
@@ -39,7 +41,8 @@ export async function BenchmarkTable({ mine, division, above, divisionLabel, abo
         <p className="mt-2 text-sm text-parchment-300">{t('noDivision')}</p>
       ) : enough ? (
         <>
-          {heading && <p className="mt-2 text-sm text-parchment-300">{t('intro', { n: division.samples })}</p>}
+          {heading && <p className="mt-2 text-sm text-parchment-300">{t('intro', { n: division.samples, kind })}</p>}
+          {heading && kind === 'all' && <p className="mt-1 text-sm text-parchment-400">{t('allMaps')}</p>}
           {few && <p className="mt-2 text-sm text-gold-300">{t('few', { n: division.samples, min: minSamples })}</p>}
         </>
       ) : (

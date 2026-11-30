@@ -3,13 +3,15 @@
  *
  * O worker lê a gravação das partidas de liga sozinho (collectLeagueMetrics), sem chamar a IA:
  * custa o download do replay e 0,1 s de CPU. A análise pedida pelo jogador também grava (storeMatchMetrics).
- * Benchmark = quartis dos últimos 90 dias de partidas 1v1 dos jogadores da divisão.
+ * Benchmark = quartis dos últimos 90 dias de partidas 1v1 dos jogadores da divisão, por tipo de mapa (map-kind.ts):
+ * aberto e fechado têm tempos muito diferentes. Sem tipo (desafio da semana), todos os mapas.
  */
 import { civName } from '@aoe2/aoe-api';
-import { db, divisions, leagueMatches, leagueMembers, leagues, matchMembers, matchMetrics, players, seasons } from '@aoe2/db';
+import { db, divisions, leagueMatches, leagueMembers, leagues, matchMembers, matchMetrics, matches, players, seasons } from '@aoe2/db';
 import { and, desc, eq, gt, inArray, isNull, notExists, sql } from 'drizzle-orm';
 import { alias, type PgColumn } from 'drizzle-orm/pg-core';
 import { AnalyzerError, parseReplay, type ParseEvent, type ParseOut } from './analyzer';
+import { MAP_KINDS, mapKind, mapKindIs, type MapKind } from './map-kind';
 
 /** Partidas na divisão (90 dias) pra comparação confiável; abaixo disso a tabela mostra os números com aviso. */
 export const BENCHMARK_MIN_SAMPLES = 30;
@@ -171,8 +173,8 @@ const COLUMNS: Record<MetricKey, PgColumn> = {
   tcIdleS: matchMetrics.tcIdleS, firstMilitaryS: matchMetrics.firstMilitaryS, apm: matchMetrics.apm,
 };
 
-/** Quartis por divisão de uma liga (últimos 90 dias, só linhas ok). divisionId → benchmark. */
-export async function benchmarksForLeague(leagueId: number): Promise<Map<number, DivisionBenchmark>> {
+/** Quartis por divisão de uma liga (últimos 90 dias, só linhas ok), num tipo de mapa ou em todos. divisionId → benchmark. */
+export async function benchmarksForLeague(leagueId: number, kind?: MapKind): Promise<Map<number, DivisionBenchmark>> {
   const since = new Date(Date.now() - BENCHMARK_DAYS * 24 * 60 * 60 * 1000);
   const sel: Record<string, unknown> = { divisionId: matchMetrics.divisionId, samples: sql<number>`count(*)::int` };
   for (const k of METRIC_KEYS) for (const p of [25, 50, 75]) {
@@ -181,10 +183,12 @@ export async function benchmarksForLeague(leagueId: number): Promise<Map<number,
   const rows = (await db
     .select(sel as { divisionId: typeof matchMetrics.divisionId; samples: ReturnType<typeof sql<number>> })
     .from(matchMetrics)
+    .innerJoin(matches, eq(matches.id, matchMetrics.matchId))
     .where(and(
       eq(matchMetrics.status, 'ok'),
       gt(matchMetrics.playedAt, since),
       inArray(matchMetrics.divisionId, db.select({ id: divisions.id }).from(divisions).where(eq(divisions.leagueId, leagueId))),
+      kind ? mapKindIs(matches.mapName, kind) : undefined,
     ))
     .groupBy(matchMetrics.divisionId)) as unknown as Record<string, number | null>[];
   const out = new Map<number, DivisionBenchmark>();
@@ -207,12 +211,39 @@ export async function divisionAbove(divisionId: number) {
   return (await db.query.divisions.findFirst({ where: and(eq(divisions.leagueId, d.leagueId), eq(divisions.sort, d.sort + 1)) })) ?? null;
 }
 
-/** Mediana das últimas N partidas 1v1 do jogador com gravação lida (página do jogador). */
-export async function playerRecentMetrics(profileId: number, limit = 10): Promise<{ samples: number; medians: MetricNumbers }> {
-  const rows = await db.query.matchMetrics.findMany({
-    where: and(eq(matchMetrics.profileId, profileId), eq(matchMetrics.status, 'ok')),
-    orderBy: [desc(matchMetrics.playedAt)], limit,
-  });
+/** Benchmarks de uma divisão e da de cima, nos dois tipos de mapa (foco de treino, página do jogador). */
+export type KindBenchmarks = Record<MapKind, { division: DivisionBenchmark | null; above: DivisionBenchmark | null }>;
+export async function kindBenchmarks(leagueId: number, divisionId: number, aboveId: number | null): Promise<KindBenchmarks> {
+  const out = {} as KindBenchmarks;
+  for (const k of MAP_KINDS) {
+    const all = await benchmarksForLeague(leagueId, k);
+    out[k] = { division: all.get(divisionId) ?? null, above: aboveId != null ? all.get(aboveId) ?? null : null };
+  }
+  return out;
+}
+
+/** Últimas linhas ok do jogador com o tipo do mapa (null = mapa fora da separação). */
+export async function playerMetricRows(profileId: number, limit: number) {
+  const rows = await db.select({ m: matchMetrics, mapName: matches.mapName }).from(matchMetrics)
+    .innerJoin(matches, eq(matches.id, matchMetrics.matchId))
+    .where(and(eq(matchMetrics.profileId, profileId), eq(matchMetrics.status, 'ok')))
+    .orderBy(desc(matchMetrics.playedAt)).limit(limit);
+  return rows.map((r) => ({ ...r.m, mapKind: mapKind(r.mapName) }));
+}
+
+/** Tipo de mapa que o jogador mais jogou nas últimas partidas lidas (empate ou nenhuma: aberto). Abre a aba da tabela. */
+export async function playerMainMapKind(profileId: number, limit = 10): Promise<MapKind> {
+  const rows = await playerMetricRows(profileId, limit);
+  const n = (k: MapKind) => rows.filter((r) => r.mapKind === k).length;
+  return n('closed') > n('open') ? 'closed' : 'open';
+}
+
+/** Mediana das últimas N partidas 1v1 do jogador com gravação lida, num tipo de mapa (página do jogador). */
+export async function playerRecentMetrics(profileId: number, limit = 10, kind?: MapKind): Promise<{ samples: number; medians: MetricNumbers }> {
+  const rows = (await db.select({ m: matchMetrics }).from(matchMetrics)
+    .innerJoin(matches, eq(matches.id, matchMetrics.matchId))
+    .where(and(eq(matchMetrics.profileId, profileId), eq(matchMetrics.status, 'ok'), kind ? mapKindIs(matches.mapName, kind) : undefined))
+    .orderBy(desc(matchMetrics.playedAt)).limit(limit)).map((r) => r.m);
   const medians = {} as MetricNumbers;
   for (const k of METRIC_KEYS) {
     const xs = rows.map((r) => r[k]).filter((v): v is number => v != null).sort((a, b) => a - b);

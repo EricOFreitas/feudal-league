@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { Sparkles } from 'lucide-react';
 import { civName } from '@aoe2/aoe-api';
 import { db, divisions, matches, players } from '@aoe2/db';
-import { ANALYSIS_DAILY_LIMIT, BENCHMARK_MIN_SAMPLES, analysisQuota, benchmarksForLeague, bestMedalsByProfile, buildOrderById, divisionAbove, getAnalysis, globalDivisionOf, metricsOf } from '@aoe2/sync';
+import { ANALYSIS_DAILY_LIMIT, BENCHMARK_MIN_SAMPLES, analysisQuota, benchmarksForLeague, bestMedalsByProfile, buildOrderById, divisionAbove, getAnalysis, globalDivisionOf, mapKind, metricsOf } from '@aoe2/sync';
 import { eq } from 'drizzle-orm';
 import { AutoRefresh } from '@/components/auto-refresh';
 import { BenchmarkTable } from '@/components/benchmark-table';
@@ -81,12 +81,14 @@ export default async function AnalysisPage({ params, searchParams }: Props) {
 
   // números de treino (T1): existem quando a gravação já foi lida (partida de liga ou análise pedida)
   const metric = await metricsOf(matchId, profileId);
+  // divisão no mesmo tipo de mapa da partida; mapa fora da separação aberto/fechado compara com todos
+  const benchKind = mapKind(match.mapName);
   const bench = await (async () => {
     if (!metric || metric.status !== 'ok') return null;
     const divisionId = metric.divisionId ?? (await globalDivisionOf([profileId])).get(profileId) ?? null;
     const division = divisionId ? await db.query.divisions.findFirst({ where: eq(divisions.id, divisionId) }) : null;
     if (!division) return { division: null, above: null, divisionLabel: null, aboveLabel: null };
-    const all = await benchmarksForLeague(division.leagueId);
+    const all = await benchmarksForLeague(division.leagueId, benchKind ?? undefined);
     const above = await divisionAbove(division.id);
     const td = await getTranslations('division');
     return { division: all.get(division.id) ?? { divisionId: division.id, samples: 0, metrics: {} as never }, above: above ? all.get(above.id) ?? null : null, divisionLabel: divisionName(division, td), aboveLabel: above ? divisionName(above, td) : null };
@@ -117,7 +119,7 @@ export default async function AnalysisPage({ params, searchParams }: Props) {
         <div className="space-y-6">
         {metric && metric.status === 'ok' && bench && (
           <section className="panel p-6">
-            <BenchmarkTable mine={metric} division={bench.division} above={bench.above} divisionLabel={bench.divisionLabel} aboveLabel={bench.aboveLabel} minSamples={BENCHMARK_MIN_SAMPLES} />
+            <BenchmarkTable mine={metric} division={bench.division} above={bench.above} divisionLabel={bench.divisionLabel} aboveLabel={bench.aboveLabel} minSamples={BENCHMARK_MIN_SAMPLES} kind={benchKind ?? 'all'} />
           </section>
         )}
         {metric && metric.status === 'ok' && (

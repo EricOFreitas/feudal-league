@@ -1,7 +1,7 @@
 {
   "benchmarks": {
     "title": "Seus números e os da divisão",
-    "intro": "Medidos na gravação, sem IA. A divisão é a mediana de {n} partidas 1v1 de jogadores da mesma faixa nos últimos 90 dias.",
+    "intro": "Medidos na gravação, sem IA. A divisão é a mediana de {n} partidas 1v1 de jogadores da mesma faixa {kind, select, open {em mapas abertos} closed {em mapas fechados} other {em todos os mapas}} nos últimos 90 dias.",
     "notEnough": "Sua divisão ainda tem menos de {min} partidas lidas ({n}). Os seus números já ficam guardados e a comparação aparece em algumas horas.",
     "noDivision": "Entre numa liga pra comparar seus números com a sua divisão.",
     "col": {
@@ -28,10 +28,18 @@
     "note": "Aldeões = os iniciais mais os produzidos pelo Centro da Cidade, com a fila simulada até a Idade dos Castelos (depois, com vários Centros, é aproximado). Centro parado é estimado pelos intervalos entre pedidos; Loom e subida de era contam como ocupado. Bônus de civ que mudam esses tempos (Persas, Malaios, Godos, Portugueses, Chineses, Maias, Bengalis) entram na conta.",
     "player": {
       "title": "Números recentes",
-      "intro": "{n, plural, =1 {Sua última partida 1v1 com gravação lida} other {Mediana das suas últimas # partidas 1v1 com gravação lida}}, ao lado da mediana de {d} partidas da sua divisão nos últimos 90 dias. Sem IA.",
-      "empty": "Ainda não há partida sua com gravação lida. Partidas de liga são lidas sozinhas; as outras, quando você pede análise."
+      "intro": "{kind, select, open {{n, plural, =1 {Sua última partida 1v1 em mapa aberto com gravação lida} other {Mediana das suas últimas # partidas 1v1 em mapas abertos com gravação lida}}} other {{n, plural, =1 {Sua última partida 1v1 em mapa fechado com gravação lida} other {Mediana das suas últimas # partidas 1v1 em mapas fechados com gravação lida}}}}, ao lado da mediana de {d} partidas da sua divisão nesses mapas nos últimos 90 dias. Sem IA.",
+      "empty": "Ainda não há partida sua com gravação lida. Partidas de liga são lidas sozinhas; as outras, quando você pede análise.",
+      "none": "Ainda não há partida sua em mapa {kind, select, open {aberto} other {fechado}} com gravação lida. A coluna da divisão mostra a mediana de {d} partidas nesses mapas nos últimos 90 dias."
     },
-    "few": "Sua divisão tem só {n} partidas lidas até agora; abaixo de {min} a mediana ainda oscila. O site lê as gravações das partidas de liga sozinho, e o número sobe a cada hora."
+    "few": "Sua divisão tem só {n} partidas lidas até agora; abaixo de {min} a mediana ainda oscila. O site lê as gravações das partidas de liga sozinho, e o número sobe a cada hora.",
+    "allMaps": "Este mapa fica fora da separação entre abertos e fechados, então a comparação usa todos os mapas.",
+    "tabs": {
+      "label": "Tipo de mapa",
+      "open": "Mapas abertos",
+      "closed": "Mapas fechados"
+    },
+    "maps": "Abertos: Arábia, Deserto Árabe, Golden Pit, Atacama, Socotra, Estepe, Cliffbound, Enclosed, Clareira e outros mapas de terra aberta. Fechados: Arena, Esconderijo, Fortaleza e Floresta Negra. Nômade, Megarandom, mapas de água e mapas personalizados ficam fora da comparação."
   },
   "sparring": {
     "title": "Treino · {division}",
@@ -255,7 +263,7 @@
       "imperial": "Chegar antes à Idade Imperial",
       "apm": "Fazer mais ações por minuto"
     },
-    "why": "{metric}: em {worse} das últimas {total} partidas você ficou atrás da mediana da {ref}, que é {target}. A sua mediana nessas partidas foi {mine}.",
+    "why": "{metric}: em {worse} das últimas {total} partidas você ficou atrás da mediana da {ref} em mapas {mk, select, open {abertos} other {fechados}}, que é {target}. A sua mediana nessas partidas foi {mine}.",
     "refDivision": "sua divisão ({name})",
     "refAbove": "divisão acima ({name})",
     "aboveNote": "Na sua divisão você já está na mediana ou melhor em tudo. A meta agora é a divisão de cima.",
@@ -272,11 +280,12 @@
     },
     "ahead": "Nas últimas {total} partidas lidas você ficou na mediana da sua divisão ou melhor em todos os números. Siga com a build e peça análise nas derrotas que não entendeu.",
     "aheadAbove": "Nas últimas {total} partidas lidas você ficou na mediana ou melhor em todos os números, inclusive contra a divisão de cima. Hora de subir.",
-    "few": "{total, plural, =0 {Ainda não há partida sua com gravação lida.} =1 {Só uma partida lida até agora.} other {Só # partidas lidas até agora.}} A partir de {min} o site escolhe um foco.",
+    "few": "{total, plural, =0 {Ainda não há partida sua em mapa aberto ou fechado com gravação lida.} =1 {Só uma partida lida em mapa aberto ou fechado até agora.} other {Só # partidas lidas em mapa aberto ou fechado até agora.}} A partir de {min} o site escolhe um foco.",
     "noBench": "Sua divisão ainda não tem partidas lidas o bastante pra escolher um foco. Os seus números já ficam guardados.",
-    "note": "Uma coisa por vez: o número que mais ficou atrás nas suas últimas {n} partidas lidas. Muda sozinho a cada partida nova.",
+    "note": "Uma coisa por vez: o número que mais ficou atrás nas suas últimas {n} partidas lidas em mapa aberto ou fechado, cada uma comparada com a divisão no mesmo tipo de mapa. Muda sozinho a cada partida nova.",
     "login": "Entre com Steam pra ver o seu foco de treino.",
-    "profile": "Ver meu perfil"
+    "profile": "Ver meu perfil",
+    "whyBoth": "{metric}: em {worse} das últimas {total} partidas você ficou atrás da mediana da {ref}, cada partida comparada com o mesmo tipo de mapa. Nos mapas abertos a mediana é {targetOpen} e a sua, {mineOpen}; nos fechados, {targetClosed} e a sua, {mineClosed}."
   },
   "challenge": {
     "title": "Desafio da semana",

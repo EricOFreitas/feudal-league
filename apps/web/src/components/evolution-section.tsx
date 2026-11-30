@@ -11,12 +11,14 @@ type Membership = Awaited<ReturnType<typeof membershipsOf>>[number];
  * "Evolução na temporada" do perfil: uma aba por inscrição ativa (searchParam `evo` = leagueId),
  * 4 números e o gráfico. A série são as fotos semanais da divisão atual + a posição de agora.
  */
-export async function EvolutionSection({ profileId, playerId, memberships, evo, locale }: {
+export async function EvolutionSection({ profileId, playerId, memberships, evo, locale, maps = null }: {
   profileId: number;
   playerId: number;
   memberships: Membership[];
   evo: number | null;
   locale: string;
+  /** Aba de tipo de mapa dos números de treino, mantida ao trocar de liga. */
+  maps?: 'open' | 'closed' | null;
 }) {
   if (memberships.length === 0) return null;
   const t = await getTranslations('player.evolution');
@@ -58,7 +60,7 @@ export async function EvolutionSection({ profileId, playerId, memberships, evo, 
                 return (
                   <Link
                     key={m.id}
-                    href={`/players/${profileId}?evo=${m.leagueId}`}
+                    href={`/players/${profileId}?evo=${m.leagueId}${maps ? `&maps=${maps}` : ''}`}
                     scroll={false}
                     aria-current={on ? 'page' : undefined}
                     className={`rounded-[3px] border px-3 py-1.5 font-display text-[0.72rem] tracking-[0.15em] uppercase hover:border-gold-500 hover:!text-gold-300 hover:no-underline ${on ? 'border-gold-500 bg-gold-600/30 !text-gold-300' : 'border-gold-700 !text-parchment-400'}`}

@@ -361,3 +361,9 @@ analisador, alimentando o prompt. Guias em PT/EN escritos por você.
   baixa logo depois da detecção, pro volume `replays` (`REPLAY_DIR`), e a rota entrega a cópia quando existe.
 - 30/11/2026 — Suíço: Median-Buchholz dá 0 com até 2 adversários (antes era a soma inteira). Conferido na tabela do
   Challonge da PG Cup nas rodadas 1 e 2; o Eric decidiu que a classificação do site tem de ficar igual à do organizador.
+- 30/11/2026 — Números de treino por tipo de mapa (pedido do Eric). Medido na Lança: em Arena e Esconderijo a Idade dos
+  Castelos sai 4 a 5 min antes e a primeira unidade militar 3 a 4 min depois que na Arábia. Fechados: Arena, Esconderijo,
+  Fortaleza, Floresta Negra; abertos: lista de mapas de terra aberta em `packages/sync/src/map-kind.ts`; Nômade,
+  Megarandom, água e mapa personalizado ficam fora. Tabela do perfil com abas (?maps=open|closed, abre no tipo mais
+  jogado); foco de treino compara cada partida com a divisão no tipo de mapa dela; análise usa os quartis do tipo da
+  partida. O desafio da semana segue com todos os mapas.

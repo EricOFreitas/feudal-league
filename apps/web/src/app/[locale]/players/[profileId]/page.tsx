@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { ExternalLink, ShieldCheck } from 'lucide-react';
 import { AoeApiError, LEADERBOARD_ORDER } from '@aoe2/aoe-api';
 import { db, players } from '@aoe2/db';
-import { BENCHMARK_MIN_SAMPLES, analysesForMatches, badgesOf, benchmarksForLeague, bestMedal, divisionAbove, findPlayerByProfileId, importPlayerByProfileId, medalsOf, membershipsOf, playerRecentMetrics, syncMatchHistory, syncRatingsByProfileIds, recentMatchesOf, storedReplayIds, challengeAwardsOf, trainingFocus, isFollowing, followCount, FOLLOW_MAX } from '@aoe2/sync';
+import { BENCHMARK_MIN_SAMPLES, analysesForMatches, badgesOf, bestMedal, divisionAbove, kindBenchmarks, playerMainMapKind, type MapKind, findPlayerByProfileId, importPlayerByProfileId, medalsOf, membershipsOf, playerRecentMetrics, syncMatchHistory, syncRatingsByProfileIds, recentMatchesOf, storedReplayIds, challengeAwardsOf, trainingFocus, isFollowing, followCount, FOLLOW_MAX } from '@aoe2/sync';
 import { eq } from 'drizzle-orm';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { Flag } from '@/components/flag';
@@ -26,7 +26,7 @@ import { checkAdditionLimit, recordAddition } from '@/lib/additions';
 import { isBot } from '@/lib/bots';
 import { agoParts, isKnownLb, lbKey } from '@/lib/format';
 
-type Props = { params: Promise<{ locale: string; profileId: string }>; searchParams: Promise<{ claimed?: string; evo?: string; follow?: string }> };
+type Props = { params: Promise<{ locale: string; profileId: string }>; searchParams: Promise<{ claimed?: string; evo?: string; follow?: string; maps?: string }> };
 
 const STALE_MS = 60 * 60 * 1000;
 
@@ -74,7 +74,7 @@ export default async function PlayerPage({ params, searchParams }: Props) {
   setRequestLocale(locale);
   const profileId = Number(raw);
   if (!Number.isInteger(profileId) || profileId <= 0) notFound();
-  const { claimed, evo, follow } = await searchParams;
+  const { claimed, evo, follow, maps } = await searchParams;
   const evoLeagueId = evo && /^\d+$/.test(evo) ? Number(evo) : null;
 
   const t = await getTranslations('player');
@@ -106,17 +106,26 @@ export default async function PlayerPage({ params, searchParams }: Props) {
   const storedReplays = await storedReplayIds(matches.map((m) => m.id));
   const trp = await getTranslations('replay');
   const memberships = await membershipsOf(player.id);
-  // números de treino (T1): mediana das últimas partidas com gravação lida, ao lado da divisão na Global
-  const recent = await playerRecentMetrics(profileId);
+  // números de treino (T1): mediana das últimas partidas com gravação lida, ao lado da divisão na Global, por tipo de
+  // mapa (aba ?maps=open|closed; sem escolha, o tipo que o jogador mais jogou nas últimas partidas lidas)
+  const recentAll = await playerRecentMetrics(profileId);
   const tb = await getTranslations('benchmarks');
+  const mapTab: MapKind = maps === 'open' || maps === 'closed' ? maps : await playerMainMapKind(profileId);
+  const recent = recentAll.samples > 0 ? await playerRecentMetrics(profileId, 10, mapTab) : recentAll;
   const benchHome = memberships.find((m) => m.league.isGlobal) ?? memberships[0] ?? null;
-  const bench = recent.samples > 0 && benchHome ? await (async () => {
-    const all = await benchmarksForLeague(benchHome.leagueId);
+  const benchKinds = recentAll.samples > 0 && benchHome ? await (async () => {
     const above = await divisionAbove(benchHome.divisionId);
-    return { division: all.get(benchHome.divisionId) ?? { divisionId: benchHome.divisionId, samples: 0, metrics: {} as never }, above: above ? all.get(above.id) ?? null : null, divisionLabel: divisionName(benchHome.division, td), aboveLabel: above ? divisionName(above, td) : null };
+    const kinds = await kindBenchmarks(benchHome.leagueId, benchHome.divisionId, above?.id ?? null);
+    return { kinds, divisionLabel: divisionName(benchHome.division, td), aboveLabel: above ? divisionName(above, td) : null };
   })() : null;
-  // foco de treino (T3): um objetivo só, tirado das últimas partidas lidas contra a mediana da divisão
-  const focus = recent.samples > 0 ? await trainingFocus(profileId, bench?.division ?? null, bench?.above ?? null) : null;
+  const bench = benchKinds && benchHome ? {
+    division: benchKinds.kinds[mapTab].division ?? { divisionId: benchHome.divisionId, samples: 0, metrics: {} as never },
+    above: benchKinds.kinds[mapTab].above, divisionLabel: benchKinds.divisionLabel, aboveLabel: benchKinds.aboveLabel,
+  } : null;
+  // foco de treino (T3): um objetivo só, cada partida comparada com a divisão no tipo de mapa dela
+  const focus = recentAll.samples > 0 ? await trainingFocus(profileId, benchKinds?.kinds ?? null) : null;
+  // abas: mantém a evolução escolhida; a aba não rola a página
+  const mapsHref = (k: MapKind) => `/players/${profileId}?${new URLSearchParams({ ...(evoLeagueId ? { evo: String(evoLeagueId) } : {}), maps: k })}`;
   const awards = await challengeAwardsOf(player.id);
   const badges = await badgesOf(player.id);
   const medals = await medalsOf(player.id);
@@ -217,10 +226,10 @@ export default async function PlayerPage({ params, searchParams }: Props) {
         )}
       </section>
 
-      {(recent.samples > 0 || isMine || awards.length > 0) && (
-        <section>
+      {(recentAll.samples > 0 || isMine || awards.length > 0) && (
+        <section id="numbers">
           <div className="rule mb-5"><span className="kicker">{tb('player.title')}</span></div>
-          {recent.samples === 0 ? (
+          {recentAll.samples === 0 ? (
             <div className="space-y-4">
               <p className="italic text-parchment-400">{tb('player.empty')}</p>
               <ChallengeAwards awards={awards} locale={locale} />
@@ -230,15 +239,35 @@ export default async function PlayerPage({ params, searchParams }: Props) {
             {focus && <FocusCard focus={focus} divisionLabel={bench?.divisionLabel ?? null} aboveLabel={bench?.aboveLabel ?? null} showEmpty={isMine} />}
             <ChallengeAwards awards={awards} locale={locale} />
             <div className="panel p-6">
-              <p className="text-sm text-parchment-300">{tb('player.intro', { n: recent.samples, d: bench?.division?.samples ?? 0 })}</p>
-              <BenchmarkTable mine={recent.medians} division={bench?.division ?? null} above={bench?.above ?? null} divisionLabel={bench?.divisionLabel ?? null} aboveLabel={bench?.aboveLabel ?? null} minSamples={BENCHMARK_MIN_SAMPLES} heading={false} />
+              <div className="relative z-[1]">
+                <nav aria-label={tb('tabs.label')} className="mb-4 flex flex-wrap gap-2">
+                  {(['open', 'closed'] as const).map((k) => (
+                    <Link
+                      key={k}
+                      href={mapsHref(k)}
+                      scroll={false}
+                      aria-current={k === mapTab ? 'page' : undefined}
+                      className={`rounded-[3px] border px-3 py-1.5 font-display text-[0.72rem] tracking-[0.15em] uppercase hover:border-gold-500 hover:!text-gold-300 hover:no-underline ${k === mapTab ? 'border-gold-500 bg-gold-600/30 !text-gold-300' : 'border-gold-700 !text-parchment-400'}`}
+                    >
+                      {tb(`tabs.${k}`)}
+                    </Link>
+                  ))}
+                </nav>
+                <p className="text-sm text-parchment-300">
+                  {recent.samples > 0
+                    ? tb('player.intro', { kind: mapTab, n: recent.samples, d: bench?.division?.samples ?? 0 })
+                    : tb('player.none', { kind: mapTab, d: bench?.division?.samples ?? 0 })}
+                </p>
+                <BenchmarkTable mine={recent.medians} division={bench?.division ?? null} above={bench?.above ?? null} divisionLabel={bench?.divisionLabel ?? null} aboveLabel={bench?.aboveLabel ?? null} minSamples={BENCHMARK_MIN_SAMPLES} heading={false} kind={mapTab} />
+                <p className="mt-2 text-xs text-parchment-400">{tb('maps')}</p>
+              </div>
             </div>
             </div>
           )}
         </section>
       )}
 
-      <EvolutionSection profileId={player.profileId} playerId={player.id} memberships={memberships} evo={evoLeagueId} locale={locale} />
+      <EvolutionSection profileId={player.profileId} playerId={player.id} memberships={memberships} evo={evoLeagueId} locale={locale} maps={maps === 'open' || maps === 'closed' ? maps : null} />
 
       <section>
         <div className="rule mb-5"><span className="kicker">{t('matches')}</span></div>

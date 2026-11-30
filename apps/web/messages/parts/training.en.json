@@ -1,7 +1,7 @@
 {
   "benchmarks": {
     "title": "Your numbers and the division's",
-    "intro": "Measured from the recording, no AI. The division is the median of {n} 1v1 games by players in the same bracket over the last 90 days.",
+    "intro": "Measured from the recording, no AI. The division is the median of {n} 1v1 games by players in the same bracket {kind, select, open {on open maps} closed {on closed maps} other {on all maps}} over the last 90 days.",
     "notEnough": "Your division still has fewer than {min} parsed games ({n}). Your numbers are already saved and the comparison shows up in a few hours.",
     "noDivision": "Join a league to compare your numbers with your division.",
     "col": {
@@ -28,10 +28,18 @@
     "note": "Villagers = starting ones plus those produced by the Town Center, with the queue simulated until Castle Age (after that, with several Town Centers, it is approximate). Idle time is estimated from gaps between queue commands; Loom and age-ups count as busy. Civ bonuses that change these timings (Persians, Malay, Goths, Portuguese, Chinese, Mayans, Bengalis) are applied.",
     "player": {
       "title": "Recent numbers",
-      "intro": "{n, plural, =1 {Your last 1v1 game with a parsed recording} other {Median of your last # 1v1 games with a parsed recording}}, next to the median of {d} games in your division over the last 90 days. No AI.",
-      "empty": "No game of yours has a parsed recording yet. League games are read automatically; others, when you request an analysis."
+      "intro": "{kind, select, open {{n, plural, =1 {Your last 1v1 game on an open map with a parsed recording} other {Median of your last # 1v1 games on open maps with a parsed recording}}} other {{n, plural, =1 {Your last 1v1 game on a closed map with a parsed recording} other {Median of your last # 1v1 games on closed maps with a parsed recording}}}}, next to the median of {d} games in your division on those maps over the last 90 days. No AI.",
+      "empty": "No game of yours has a parsed recording yet. League games are read automatically; others, when you request an analysis.",
+      "none": "No game of yours on {kind, select, open {an open} other {a closed}} map has a parsed recording yet. The division column shows the median of {d} games on those maps over the last 90 days."
     },
-    "few": "Your division has only {n} parsed games so far; below {min} the median still swings. The site reads league game recordings on its own, and the count grows every hour."
+    "few": "Your division has only {n} parsed games so far; below {min} the median still swings. The site reads league game recordings on its own, and the count grows every hour.",
+    "allMaps": "This map is outside the open/closed split, so the comparison uses all maps.",
+    "tabs": {
+      "label": "Map type",
+      "open": "Open maps",
+      "closed": "Closed maps"
+    },
+    "maps": "Open: Arabia, Arabian Desert, Golden Pit, Atacama, Socotra, Steppe, Cliffbound, Enclosed, Glade and other open land maps. Closed: Arena, Hideout, Fortress and Black Forest. Nomad, Megarandom, water maps and custom maps stay out of the comparison."
   },
   "sparring": {
     "title": "Sparring · {division}",
@@ -255,7 +263,7 @@
       "imperial": "Reach the Imperial Age sooner",
       "apm": "Do more actions per minute"
     },
-    "why": "{metric}: in {worse} of your last {total} games you were behind the median of {ref}, which is {target}. Your median in those games was {mine}.",
+    "why": "{metric}: in {worse} of your last {total} games you were behind the median of {ref} on {mk, select, open {open} other {closed}} maps, which is {target}. Your median in those games was {mine}.",
     "refDivision": "your division ({name})",
     "refAbove": "the division above ({name})",
     "aboveNote": "In your own division you are already at the median or better in everything. The target now is the division above.",
@@ -272,11 +280,12 @@
     },
     "ahead": "In your last {total} parsed games you were at your division's median or better in every number. Keep the build and request an analysis on the losses you did not understand.",
     "aheadAbove": "In your last {total} parsed games you were at the median or better in every number, even against the division above. Time to move up.",
-    "few": "{total, plural, =0 {No game of yours has a parsed recording yet.} =1 {Only one parsed game so far.} other {Only # parsed games so far.}} From {min} on, the site picks a focus.",
+    "few": "{total, plural, =0 {No game of yours on an open or closed map has a parsed recording yet.} =1 {Only one game on an open or closed map parsed so far.} other {Only # games on open or closed maps parsed so far.}} From {min} on, the site picks a focus.",
     "noBench": "Your division does not have enough parsed games yet to pick a focus. Your numbers are already saved.",
-    "note": "One thing at a time: the number that fell behind the most in your last {n} parsed games. It updates on its own with every new game.",
+    "note": "One thing at a time: the number that fell behind the most in your last {n} parsed games on open or closed maps, each compared with the division on the same map type. It changes on its own with every new game.",
     "login": "Sign in with Steam to see your training focus.",
-    "profile": "See my profile"
+    "profile": "See my profile",
+    "whyBoth": "{metric}: in {worse} of your last {total} games you were behind the median of {ref}, each game compared with the same map type. On open maps the median is {targetOpen} and yours is {mineOpen}; on closed maps, {targetClosed} and yours is {mineClosed}."
   },
   "challenge": {
     "title": "Challenge of the week",
