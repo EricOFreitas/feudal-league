@@ -9,6 +9,7 @@ import { Link } from '@/i18n/navigation';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { Flag } from '@/components/flag';
 import { checkAdditionLimit, recordAddition } from '@/lib/additions';
+import { isBot } from '@/lib/bots';
 import { SITE_TZ } from '@/lib/format';
 
 type Props = { params: Promise<{ locale: string }>; searchParams: Promise<{ q?: string }> };
@@ -29,7 +30,8 @@ async function imported(profileId: number) {
 async function resolve(q: string): Promise<Outcome> {
   const input = parsePlayerInput(q);
   if (!input) return { kind: 'msg', key: 'invalid' };
-  if (!(await checkAdditionLimit())) return { kind: 'msg', key: 'rateLimited' };
+  // robô não busca: cada busca chama a API do jogo e pode importar jogador
+  if (await isBot() || !(await checkAdditionLimit())) return { kind: 'msg', key: 'rateLimited' };
   try {
     if (input.kind === 'steam_id64' || input.kind === 'steam_vanity') {
       const id64 = input.kind === 'steam_id64' ? input.value : await resolveSteamVanity(input.value);

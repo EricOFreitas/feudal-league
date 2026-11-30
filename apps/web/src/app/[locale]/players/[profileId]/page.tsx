@@ -23,15 +23,19 @@ import { Link } from '@/i18n/navigation';
 import { divisionName, monthTitle } from '@/lib/leagues';
 import { getSession } from '@/lib/session';
 import { checkAdditionLimit, recordAddition } from '@/lib/additions';
+import { isBot } from '@/lib/bots';
 import { agoParts, isKnownLb, lbKey } from '@/lib/format';
 
 type Props = { params: Promise<{ locale: string; profileId: string }>; searchParams: Promise<{ claimed?: string; evo?: string; follow?: string }> };
 
 const STALE_MS = 60 * 60 * 1000;
 
+/** Jogador da página. Robô vê só o que já está no banco: não importa, não sincroniza e não marca como visto. */
 async function loadPlayer(profileId: number) {
   let player = await findPlayerByProfileId(profileId);
   let apiError: string | null = null;
+  const bot = await isBot();
+  if (bot) return { player: player ?? null, apiError };
 
   if (!player) {
     if (!(await checkAdditionLimit())) return { player: null, apiError: 'rate' as const };
