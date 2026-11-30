@@ -376,3 +376,6 @@ analisador, alimentando o prompt. Guias em PT/EN escritos por você.
   com o último fechamento. Medido no GAX: 76 membros no jogo, 51 ativos em team game em 90 dias, igual à lista manual
   deles. Worker: elenco a cada 6 h, ratings a cada 1 h (só getPersonalStat). Clã que some do jogo fica marcado, sem
   apagar. Próximos passos (fora do escopo agora): post semanal do ranking no Discord do clã, torneio interno, clã × clã.
+- 30/11/2026 — Clãs: aba "Duplas" (pares de membros no mesmo time em 2v2 pra cima, ranqueadas e lobbies, 45 dias por
+  causa da retenção; ordem por aproveitamento com mínimo de 10 jogos ou por número de jogos; cache de 10 min). Líder e
+  oficiais marcam membro como inativo à mão (participação no clã), além da janela automática de atividade.

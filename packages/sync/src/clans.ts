@@ -356,3 +356,60 @@ export async function setClanActivity(clanId: number, days: number | null) {
   const value = days == null || (CLAN_ACTIVITY_OPTIONS as readonly number[]).includes(days) ? days : 90;
   await db.update(clans).set({ activityDays: value }).where(eq(clans.id, clanId));
 }
+
+/* ───────────────────────────── duplas ───────────────────────────── */
+
+/** Janela das duplas: partidas de perfil não reivindicado saem do banco com 45 dias (retention.ts). */
+export const CLAN_DUO_DAYS = 45;
+/** Mínimo de jogos juntos pra entrar na ordem por aproveitamento. */
+export const CLAN_DUO_MIN_GAMES = 10;
+
+export type ClanDuo = {
+  a: { profileId: number; alias: string; country: string | null };
+  b: { profileId: number; alias: string; country: string | null };
+  games: number; wins: number; ranked: number; lobby: number; lastAt: Date;
+};
+
+/**
+ * Duplas do clã: pares de membros no mesmo time em partidas de 2v2 pra cima (ranqueadas e lobbies) nos últimos
+ * CLAN_DUO_DAYS dias. `sort`: 'rate' = aproveitamento (só com CLAN_DUO_MIN_GAMES jogos ou mais), 'games' = mais jogos juntos.
+ */
+export async function clanDuos(clanId: number, sort: 'rate' | 'games' = 'rate', limit = 30): Promise<ClanDuo[]> {
+  // 10 min em memória: as partidas entram a cada ciclo do worker e a consulta varre 45 dias (~1 s com cache frio)
+  const key = `${clanId}:${sort}:${limit}`;
+  const hit = duoCache.get(key);
+  if (hit && Date.now() - hit.at < DUO_CACHE_MS) return hit.value;
+  const value = await queryClanDuos(clanId, sort, limit);
+  duoCache.set(key, { at: Date.now(), value });
+  return value;
+}
+
+const DUO_CACHE_MS = 10 * 60 * 1000;
+const duoCache = new Map<string, { at: number; value: ClanDuo[] }>();
+
+async function queryClanDuos(clanId: number, sort: 'rate' | 'games', limit: number): Promise<ClanDuo[]> {
+  const rows = await db.execute<{ a: number; b: number; games: number; wins: number; ranked: number; lobby: number; last_at: Date }>(sql`
+    with members as (
+      select p.profile_id from ${clanMembers} cm join ${players} p on p.id = cm.player_id where cm.clan_id = ${clanId}
+    ), mm as (
+      select m.id, m.matchtype_id, m.completed_at, x.profile_id, x.team, x.outcome
+      from matches m join match_members x on x.match_id = m.id
+      where m.completed_at > now() - make_interval(days => ${CLAN_DUO_DAYS})
+        and x.profile_id in (select profile_id from members)
+        and (select count(*) from match_members c where c.match_id = m.id) >= 4
+    )
+    select a.profile_id as a, b.profile_id as b, count(*)::int as games, count(*) filter (where a.outcome = 1)::int as wins,
+      count(*) filter (where a.matchtype_id <> 0)::int as ranked, count(*) filter (where a.matchtype_id = 0)::int as lobby,
+      max(a.completed_at) as last_at
+    from mm a join mm b on a.id = b.id and a.team = b.team and a.profile_id < b.profile_id
+    group by 1, 2
+    having ${sort === 'rate' ? sql`count(*) >= ${CLAN_DUO_MIN_GAMES}` : sql`true`}
+    order by ${sort === 'rate' ? sql`count(*) filter (where a.outcome = 1)::float / count(*) desc, count(*) desc` : sql`count(*) desc, count(*) filter (where a.outcome = 1) desc`}
+    limit ${limit}`);
+  const list = Array.from(rows);
+  const ids = [...new Set(list.flatMap((r) => [Number(r.a), Number(r.b)]))];
+  const info = ids.length ? await db.select({ profileId: players.profileId, alias: players.alias, country: players.country }).from(players).where(inArray(players.profileId, ids)) : [];
+  const byId = new Map(info.map((p) => [p.profileId, p]));
+  const who = (id: number) => byId.get(id) ?? { profileId: id, alias: `#${id}`, country: null };
+  return list.map((r) => ({ a: who(Number(r.a)), b: who(Number(r.b)), games: r.games, wins: r.wins, ranked: r.ranked, lobby: r.lobby, lastAt: new Date(r.last_at) }));
+}

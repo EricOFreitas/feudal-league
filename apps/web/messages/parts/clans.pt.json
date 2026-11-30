@@ -25,7 +25,8 @@
     },
     "tabs": {
       "team": "Team game",
-      "solo": "1v1"
+      "solo": "1v1",
+      "duos": "Duplas"
     },
     "live": "Ao vivo · semana {week} de {year}",
     "liveHint": "Fecha segunda à 00:00 (horário de Brasília). ▲/▼ compara com o fechamento da semana {week}.",
@@ -97,6 +98,22 @@
       "already": "Esse jogador já está no clã.",
       "player_not_found": "Jogador não encontrado."
     },
-    "markedTag": "marcado inativo"
+    "markedTag": "marcado inativo",
+    "duos": {
+      "title": "Duplas do clã",
+      "hint": "Membros no mesmo time em partidas de 2v2 pra cima, ranqueadas e lobbies, nos últimos {days} dias.",
+      "sortRate": "Melhor aproveitamento (mínimo de {min} jogos)",
+      "sortGames": "Mais jogos juntos",
+      "empty": "Nenhuma dupla com {min} jogos juntos nos últimos {days} dias.",
+      "split": "{ranked} ranqueadas · {lobby} lobby",
+      "last": "último jogo em {date}",
+      "record": "{wins} V em {games}",
+      "col": {
+        "duo": "Dupla",
+        "games": "Jogos",
+        "rate": "Aprov."
+      },
+      "emptyAny": "Nenhuma dupla do clã jogou junta nos últimos {days} dias."
+    }
   }
 }

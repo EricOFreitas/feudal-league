@@ -3,8 +3,8 @@ import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import {
-  CLAN_ACTIVITY_OPTIONS, canManageClan, clanBySlug, clanClosedWeeks, clanOfficers, clanRanking, clanWeekRanking, currentWeekKey, isoWeek, manualClanMembers,
-  type ClanMode, type ClanRankRow,
+  CLAN_ACTIVITY_OPTIONS, CLAN_DUO_DAYS, CLAN_DUO_MIN_GAMES, canManageClan, clanBySlug, clanClosedWeeks, clanDuos, clanOfficers, clanRanking, clanWeekRanking, currentWeekKey, isoWeek, manualClanMembers,
+  type ClanDuo, type ClanMode, type ClanRankRow,
 } from '@aoe2/sync';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { Flag } from '@/components/flag';
@@ -15,7 +15,7 @@ import { clanActivityAction, clanAddMemberAction, clanMemberInactiveAction, clan
 
 type Props = {
   params: Promise<{ locale: string; slug: string }>;
-  searchParams: Promise<{ mode?: string; week?: string; ok?: string; err?: string; name?: string }>;
+  searchParams: Promise<{ mode?: string; week?: string; sort?: string; ok?: string; err?: string; name?: string }>;
 };
 
 const OKS = ['created', 'added', 'removed', 'activity', 'marked', 'unmarked'] as const;
@@ -38,14 +38,17 @@ export default async function ClanPage({ params, searchParams }: Props) {
   const clan = await clanBySlug(slug);
   if (!clan) notFound();
 
+  const duosView = sp.mode === 'duos';
+  const duoSort = sp.sort === 'games' ? 'games' : 'rate';
   const mode: ClanMode = sp.mode === '1v1' ? '1v1' : 'team';
   const modeLabel = t(`tabs.${mode === 'team' ? 'team' : 'solo'}`);
   const weeks = await clanClosedWeeks(clan.id);
   const week = sp.week && weeks.includes(sp.week) ? sp.week : null;
   const session = await getSession();
   const canManage = await canManageClan(clan.id, session?.uid);
-  const live = week ? null : await clanRanking(clan, mode);
-  const closedRows = week ? await clanWeekRanking(clan.id, mode, week) : null;
+  const live = week || duosView ? null : await clanRanking(clan, mode);
+  const closedRows = week && !duosView ? await clanWeekRanking(clan.id, mode, week) : null;
+  const duos = duosView ? await clanDuos(clan.id, duoSort) : null;
   const officers = await clanOfficers(clan.id);
   const manual = await manualClanMembers(clan.id);
   const manualCount = manual.length;
@@ -90,12 +93,19 @@ export default async function ClanPage({ params, searchParams }: Props) {
           <div className="relative z-[1]">
             <nav aria-label={t('title')} className="mb-4 flex flex-wrap gap-2">
               {(['team', '1v1'] as const).map((m) => (
-                <Link key={m} href={href({ mode: m })} scroll={false} aria-current={m === mode ? 'page' : undefined}
-                  className={`${tab} ${m === mode ? 'border-gold-500 bg-gold-600/30 !text-gold-300' : 'border-gold-700 !text-parchment-400'}`}>
+                <Link key={m} href={href({ mode: m, week: null })} scroll={false} aria-current={!duosView && m === mode ? 'page' : undefined}
+                  className={`${tab} ${!duosView && m === mode ? 'border-gold-500 bg-gold-600/30 !text-gold-300' : 'border-gold-700 !text-parchment-400'}`}>
                   {t(`tabs.${m === 'team' ? 'team' : 'solo'}`)}
                 </Link>
               ))}
+              <Link href={`/clans/${clan.slug}?mode=duos`} scroll={false} aria-current={duosView ? 'page' : undefined}
+                className={`${tab} ${duosView ? 'border-gold-500 bg-gold-600/30 !text-gold-300' : 'border-gold-700 !text-parchment-400'}`}>
+                {t('tabs.duos')}
+              </Link>
             </nav>
+
+            {duos && <DuoSection duos={duos} sort={duoSort} slug={clan.slug} t={t} dDate={dDate} />}
+            {!duos && <>
 
             <p className="font-display text-lg text-parchment-50">{shown ? t('closed', shown) : t('live', cur)}</p>
             <p className="text-sm text-parchment-300">
@@ -152,6 +162,7 @@ export default async function ClanPage({ params, searchParams }: Props) {
                 </ul>
               </details>
             )}
+            </>}
           </div>
         </section>
 
@@ -286,4 +297,51 @@ function Move({ move, t }: { move: ClanRankRow['move']; t: T }) {
   return move > 0
     ? <span className="whitespace-nowrap text-moss-500" title={t('moveUp', { n: move })} aria-label={t('moveUp', { n: move })}>▲{move}</span>
     : <span className="whitespace-nowrap text-crimson-500" title={t('moveDown', { n: -move })} aria-label={t('moveDown', { n: -move })}>▼{-move}</span>;
+}
+
+/** Aba de duplas: pares de membros que jogam juntos, por aproveitamento (com mínimo de jogos) ou por número de jogos. */
+function DuoSection({ duos, sort, slug, t, dDate }: { duos: ClanDuo[]; sort: 'rate' | 'games'; slug: string; t: T; dDate: Intl.DateTimeFormat }) {
+  const opt = 'rounded-[2px] border px-2 py-0.5 text-xs hover:no-underline';
+  const Who = ({ p }: { p: ClanDuo['a'] }) => (
+    <Link href={`/players/${p.profileId}`} className="inline-flex min-w-0 items-center gap-1.5 !text-parchment-50"><Flag code={p.country} /><span className="truncate">{p.alias}</span></Link>
+  );
+  return (
+    <div>
+      <p className="font-display text-lg text-parchment-50">{t('duos.title')}</p>
+      <p className="text-sm text-parchment-300">{t('duos.hint', { days: CLAN_DUO_DAYS })}</p>
+      <p className="mt-2 flex flex-wrap gap-2">
+        {(['rate', 'games'] as const).map((k) => (
+          <Link key={k} href={`/clans/${slug}?mode=duos${k === 'games' ? '&sort=games' : ''}`} scroll={false} aria-current={sort === k ? 'page' : undefined}
+            className={`${opt} ${sort === k ? 'border-gold-500 !text-gold-300' : 'border-gold-700/60 !text-parchment-400'}`}>
+            {k === 'rate' ? t('duos.sortRate', { min: CLAN_DUO_MIN_GAMES }) : t('duos.sortGames')}
+          </Link>
+        ))}
+      </p>
+      {duos.length === 0 ? <p className="mt-4 italic text-parchment-400">{sort === 'rate' ? t('duos.empty', { min: CLAN_DUO_MIN_GAMES, days: CLAN_DUO_DAYS }) : t('duos.emptyAny', { days: CLAN_DUO_DAYS })}</p> : (
+        <table className="mt-4 w-full border-collapse text-sm">
+          <thead className="text-xs uppercase tracking-wider text-parchment-400">
+            <tr>
+              <th className="w-9 py-1 pr-2 pl-2 text-left font-normal">#</th>
+              <th className="py-1 text-left font-normal">{t('duos.col.duo')}</th>
+              <th className="py-1 pl-3 text-right font-normal">{t('duos.col.games')}</th>
+              <th className="py-1 pl-3 text-right font-normal">{t('duos.col.rate')}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {duos.map((d, i) => (
+              <tr key={`${d.a.profileId}-${d.b.profileId}`} className="border-t border-gold-700/40">
+                <td className="stat-num py-1.5 pr-2 pl-2 align-top">{i + 1}</td>
+                <td className="w-full max-w-0 py-1.5">
+                  <span className="flex min-w-0 flex-wrap items-center gap-x-1.5"><Who p={d.a} /><span className="text-parchment-400">+</span><Who p={d.b} /></span>
+                  <span className="block text-xs text-parchment-400">{t('duos.split', { ranked: d.ranked, lobby: d.lobby })} · {t('duos.last', { date: dDate.format(d.lastAt) })}</span>
+                </td>
+                <td className="py-1.5 pl-3 text-right align-top whitespace-nowrap text-parchment-200">{t('duos.record', { games: d.games, wins: d.wins })}</td>
+                <td className="stat-num py-1.5 pl-3 text-right align-top text-lg">{Math.round((100 * d.wins) / d.games)}%</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </div>
+  );
 }

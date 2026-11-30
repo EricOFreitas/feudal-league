@@ -25,7 +25,8 @@
     },
     "tabs": {
       "team": "Team game",
-      "solo": "1v1"
+      "solo": "1v1",
+      "duos": "Duos"
     },
     "live": "Live · week {week} of {year}",
     "liveHint": "Closes Monday at 00:00 (Brasília time). ▲/▼ compares with the week {week} close.",
@@ -97,6 +98,22 @@
       "already": "That player is already in the clan.",
       "player_not_found": "Player not found."
     },
-    "markedTag": "marked inactive"
+    "markedTag": "marked inactive",
+    "duos": {
+      "title": "Clan duos",
+      "hint": "Members on the same team in 2v2 or bigger matches, ranked and lobbies, over the last {days} days.",
+      "sortRate": "Best win rate (at least {min} games)",
+      "sortGames": "Most games together",
+      "empty": "No duo with {min} games together in the last {days} days.",
+      "split": "{ranked} ranked · {lobby} lobby",
+      "last": "last game on {date}",
+      "record": "{wins} W in {games}",
+      "col": {
+        "duo": "Duo",
+        "games": "Games",
+        "rate": "Win %"
+      },
+      "emptyAny": "No clan duo played together in the last {days} days."
+    }
   }
 }
