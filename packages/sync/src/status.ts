@@ -17,11 +17,17 @@ export async function recordSyncRun(kind: SyncKind, startedAt: Date, data: { pla
 
 /** Última execução de cada tipo e contagens das últimas 24 h. */
 export async function lastRuns() {
+  // contagens de 24 h numa agregação só: as subconsultas por linha rodavam pra cada uma das ~18 mil linhas de 60 dias
+  // (5–7 s, medido em 30/11/2026; deixava o /api/health lento)
   const rows = await db.execute<{ kind: string; finished_at: Date; ok: boolean; error: string | null; players: number; matches: number; runs_24h: number; errors_24h: number }>(sql`
-    select distinct on (kind) kind, finished_at, ok, error, players, matches,
-      (select count(*) from sync_runs r2 where r2.kind = sync_runs.kind and r2.finished_at > now() - interval '24 hours')::int as runs_24h,
-      (select count(*) from sync_runs r3 where r3.kind = sync_runs.kind and r3.finished_at > now() - interval '24 hours' and not r3.ok)::int as errors_24h
-    from sync_runs order by kind, finished_at desc
+    with last as (
+      select distinct on (kind) kind, finished_at, ok, error, players, matches from sync_runs order by kind, finished_at desc
+    ), day as (
+      select kind, count(*)::int as runs_24h, count(*) filter (where not ok)::int as errors_24h
+      from sync_runs where finished_at > now() - interval '24 hours' group by kind
+    )
+    select last.*, coalesce(day.runs_24h, 0) as runs_24h, coalesce(day.errors_24h, 0) as errors_24h
+    from last left join day using (kind) order by last.kind
   `);
   return [...rows].map((r) => ({ ...r, finished_at: new Date(r.finished_at) }));
 }
