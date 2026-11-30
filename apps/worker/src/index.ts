@@ -20,7 +20,7 @@ import {
   activeLeagueProfileIds, activeTournamentProfileIds, archiveTournamentReplays, autoJoinOpponents, autoLeagueProfileIds, awardChallenges, awardMonthlyPodiums, closeIncident, collectLeagueMetrics, detectLeagueMatches, detectTournamentGames, openIncident,
   processNotifications, processQueuedAnalyses, purgeExpiredSparring, purgeOldMatches, recordSyncRun, retentionDue, rollMonthlySeasons, syncMatchHistory, syncOpenLobbies, syncRatingsByProfileIds, takeWeeklySnapshots,
 } from '@aoe2/sync';
-import { and, gt, inArray, isNotNull, isNull, lt, or } from 'drizzle-orm';
+import { and, gt, inArray, isNotNull, isNull, lt, notInArray, or, sql } from 'drizzle-orm';
 
 const ONCE = process.argv.includes('--once');
 const CYCLE_MS = 5 * 60 * 1000;
@@ -28,28 +28,38 @@ const ANALYSIS_MS = 10 * 1000;
 const LOBBY_MS = 30 * 1000;
 const log = (...a: unknown[]) => console.log(new Date().toISOString(), ...a);
 
+const PICK_LIMIT = 500;
+
+/**
+ * Até PICK_LIMIT jogadores vencidos, preenchendo por faixa de prioridade (liga/torneio → reivindicado ou seguido →
+ * trazido pra liga → visto) e, dentro da faixa, pelo sync mais antigo. Antes era uma consulta só, sem ordem: com
+ * ~150 mil "vistos" vencidos, jogador de torneio passava dias sem sincronizar (medido em 30/11/2026).
+ */
 async function pickDue(): Promise<number[]> {
   const now = new Date();
   const m15 = new Date(now.getTime() - 15 * 60 * 1000);
   const h1 = new Date(now.getTime() - 60 * 60 * 1000);
   const h6 = new Date(now.getTime() - 6 * 60 * 60 * 1000);
   const d30 = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+  const staleBefore = (d: Date) => or(isNull(players.lastSyncedAt), lt(players.lastSyncedAt, d));
   const inLeague = [...new Set([...(await activeLeagueProfileIds()), ...(await activeTournamentProfileIds())])];
   const autoIds = await autoLeagueProfileIds();
-  const rows = await db
-    .select({ profileId: players.profileId })
-    .from(players)
-    .where(
-      or(
-        inLeague.length ? and(inArray(players.profileId, inLeague), or(isNull(players.lastSyncedAt), lt(players.lastSyncedAt, m15))) : undefined,
-        and(isNotNull(players.claimedByUserId), or(isNull(players.lastSyncedAt), lt(players.lastSyncedAt, h1))),
-        and(inArray(players.id, db.select({ id: playerFollows.playerId }).from(playerFollows)), or(isNull(players.lastSyncedAt), lt(players.lastSyncedAt, h1))),
-        and(isNull(players.claimedByUserId), gt(players.lastViewedAt, d30), or(isNull(players.lastSyncedAt), lt(players.lastSyncedAt, h6))),
-        autoIds.length ? and(inArray(players.profileId, autoIds), or(isNull(players.lastSyncedAt), lt(players.lastSyncedAt, h6))) : undefined,
-      ),
-    )
-    .limit(500);
-  return rows.map((r) => r.profileId);
+  const tiers = [
+    inLeague.length ? and(inArray(players.profileId, inLeague), staleBefore(m15)) : undefined,
+    and(or(isNotNull(players.claimedByUserId), inArray(players.id, db.select({ id: playerFollows.playerId }).from(playerFollows))), staleBefore(h1)),
+    autoIds.length ? and(inArray(players.profileId, autoIds), staleBefore(h6)) : undefined,
+    and(isNull(players.claimedByUserId), gt(players.lastViewedAt, d30), staleBefore(h6)),
+  ];
+  const picked: number[] = [];
+  for (const where of tiers) {
+    if (!where || picked.length >= PICK_LIMIT) continue;
+    const rows = await db.select({ profileId: players.profileId }).from(players)
+      .where(picked.length ? and(where, notInArray(players.profileId, picked)) : where)
+      .orderBy(sql`${players.lastSyncedAt} asc nulls first`)
+      .limit(PICK_LIMIT - picked.length);
+    picked.push(...rows.map((r) => r.profileId));
+  }
+  return picked;
 }
 
 const API_INCIDENT = 'Servidor do jogo sem resposta';
