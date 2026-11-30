@@ -359,3 +359,5 @@ analisador, alimentando o prompt. Guias em PT/EN escritos por você.
   rota descobre qual participante tem o arquivo e redireciona pra lá, sem passar o arquivo pelo nosso servidor; o link
   some depois de 60 dias. Cópia no site só de jogo de torneio (0,7–3,3 MB cada; guardar tudo daria ~750 GB): o worker
   baixa logo depois da detecção, pro volume `replays` (`REPLAY_DIR`), e a rota entrega a cópia quando existe.
+- 30/11/2026 — Suíço: Median-Buchholz dá 0 com até 2 adversários (antes era a soma inteira). Conferido na tabela do
+  Challonge da PG Cup nas rodadas 1 e 2; o Eric decidiu que a classificação do site tem de ficar igual à do organizador.

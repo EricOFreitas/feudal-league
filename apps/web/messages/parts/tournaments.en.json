@@ -89,7 +89,7 @@
       "intro": "{rounds} rounds: winners face winners, with no rematches. Winning a series is worth 1 point. After the last round, the top {adv} go to the knockout: the best placed team faces the lowest qualifier, and so on.",
       "bye": "bye: {name} (counts as a win)",
       "qualify": "qualify for the knockout",
-      "tiebreak": "Tiebreak: head-to-head among tied teams, MB (Median-Buchholz: opponents' points without the best and the worst), map difference.",
+      "tiebreak": "Tiebreak: head-to-head among tied teams, MB (Median-Buchholz: opponents' points without the best and the worst; 0 until round 2), map difference.",
       "col": {
         "maps": "Maps",
         "mb": "MB",

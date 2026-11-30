@@ -14,7 +14,7 @@ export type SwissRow = {
   gamesWon: number; gamesLost: number;
   /** Vitórias contra times com os mesmos pontos (confronto direto). */
   h2h: number;
-  /** Median-Buchholz: soma dos pontos dos adversários sem o maior e o menor (com menos de 3 adversários, a soma inteira). */
+  /** Median-Buchholz: soma dos pontos dos adversários sem o maior e o menor (com até 2 adversários, 0, como no Challonge). */
   buchholz: number;
   opponents: number[];
 };
@@ -50,7 +50,8 @@ export function swissStandings(teams: SwissTeam[], matches: SwissMatch[]): Swiss
   for (const r of rows.values()) {
     const opp = r.opponents.map(pts);
     const sum = opp.reduce((s, x) => s + x, 0);
-    r.buchholz = opp.length >= 3 ? sum - Math.max(...opp) - Math.min(...opp) : sum;
+    // até 2 adversários, tirar o maior e o menor não deixa nada: 0 (conferido na tabela do Challonge da PG Cup, 30/11/2026)
+    r.buchholz = opp.length >= 3 ? sum - Math.max(...opp) - Math.min(...opp) : 0;
   }
   for (const m of swiss) {
     if (!closed(m) || !m.teamAId || !m.teamBId || !m.winnerTeamId) continue;

@@ -89,7 +89,7 @@
       "intro": "{rounds} rodadas: quem vence enfrenta quem venceu, sem repetir adversário. Vencer a série vale 1 ponto. Depois da última rodada, os {adv} primeiros vão para o mata-mata: o melhor colocado enfrenta o último classificado, e assim por diante.",
       "bye": "folga: {name} (conta como vitória)",
       "qualify": "classificam para o mata-mata",
-      "tiebreak": "Desempate: confronto direto entre os empatados, MB (Median-Buchholz: soma dos pontos dos adversários sem o melhor e o pior), saldo de mapas.",
+      "tiebreak": "Desempate: confronto direto entre os empatados, MB (Median-Buchholz: soma dos pontos dos adversários sem o melhor e o pior; 0 até a 2ª rodada), saldo de mapas.",
       "col": {
         "maps": "Mapas",
         "mb": "MB",
