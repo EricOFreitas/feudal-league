@@ -1,6 +1,8 @@
 import type { z } from 'zod';
 import {
   advertisementsResponse,
+  clanInfoResponse,
+  type ClanInfo,
   leaderboardResponse,
   matchHistoryResponse,
   personalStatResponse,
@@ -154,4 +156,18 @@ export async function findOpenLobbies(): Promise<OpenLobby[]> {
       id: m.id, hostProfileId: m.host_profile_id, description: (m.description ?? '').trim(), passwordProtected: m.passwordprotected !== 0,
       players: m.matchmembers.length, maxPlayers: m.maxplayers, memberProfileIds: m.matchmembers.map((x) => x.profile_id),
     }));
+}
+
+/** O clã não existe (ou mudou de nome): a API responde 200 com code 2 (CLAN_NOT_FOUND). */
+const CLAN_NOT_FOUND = 2;
+
+/**
+ * Clã do jogo pelo nome curto (a tag que aparece no jogo, ex.: "GAX"; maiúsculas não importam), com todos os membros.
+ * null = não existe. Medido em 30/11/2026: GAX ("Golden_Axe_Brazil") com 76 membros.
+ */
+export async function getClanInfo(name: string): Promise<ClanInfo | null> {
+  const d = await call('getClanInfoFull', { name }, clanInfoResponse, `${HOST}/community/clan`);
+  if (d.result.code === CLAN_NOT_FOUND) return null;
+  assertOk(d.result, 'getClanInfoFull');
+  return d.clan ?? null;
 }

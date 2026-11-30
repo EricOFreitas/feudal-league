@@ -21,3 +21,4 @@ export * from './follows';
 export * from './retention';
 export * from './replays';
 export * from './map-kind';
+export * from './clans';

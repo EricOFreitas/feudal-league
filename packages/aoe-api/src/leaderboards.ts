@@ -29,6 +29,7 @@ export type LeaderboardId = keyof typeof LEADERBOARDS;
 export const LEADERBOARD_ORDER: LeaderboardId[] = [3, 4, 13, 14, 1, 2, 5, 15, 16, 17, 18, 25, 26, 27, 28, 29, 30];
 
 export const RM_1V1: LeaderboardId = 3;
+export const RM_TEAM: LeaderboardId = 4;
 
 /** matchtype_id -> ladder a que pertence (null = lobby/não ranqueado). */
 export function leaderboardOfMatchType(matchTypeId: number): LeaderboardId | null {

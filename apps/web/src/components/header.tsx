@@ -19,7 +19,7 @@ export async function Header() {
         </Link>
         <nav className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
           <NavLinks items={[
-            { href: '/leagues', label: t('leagues') }, { href: '/tournaments', label: t('tournaments') }, { href: '/training', label: t('training') },
+            { href: '/leagues', label: t('leagues') }, { href: '/tournaments', label: t('tournaments') }, { href: '/clans', label: t('clans') }, { href: '/training', label: t('training') },
             ...(session ? [{ href: '/following', label: t('following') }] : []),
           ]} />
           <LocaleSwitcher label={t('language')} />

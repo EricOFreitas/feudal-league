@@ -19,6 +19,7 @@
       "snapshot": { "name": "Weekly standings snapshot", "desc": "Saves each division's standings once a week." },
       "notify": { "name": "Discord notices", "desc": "Sends new-member and match notices to Discord." },
       "replays": { "name": "Tournament replays", "desc": "Keeps a copy of each detected tournament game replay on the site. The official game server deletes replays after about 2 months." },
+      "clans": { "name": "Clans", "desc": "Reads the in-game clan rosters every 6 h, member ratings every hour, and saves the ranking every Monday at 00:00." },
       "retention": { "name": "Old match cleanup", "desc": "Once a day, deletes matches older than 45 days from unclaimed profiles. League, tournament and analysed matches stay." }
     },
     "uptimeTitle": "Last 30 days",

@@ -593,6 +593,69 @@ export const tournamentGames = pgTable(
 );
 
 /**
+ * Clã (decisão do Eric, 30/11/2026): ligado ao clã do jogo (`game_clan_id`), de onde vem o elenco. Qualquer visitante
+ * adiciona pelo nome curto; líder e oficiais do clã no jogo administram a página (membros extras e janela de atividade).
+ */
+export const clans = pgTable('clans', {
+  id: serial('id').primaryKey(),
+  gameClanId: integer('game_clan_id').notNull().unique(),
+  slug: varchar('slug', { length: 40 }).notNull().unique(),
+  /** Nome curto no jogo (a tag, ex.: GAX). */
+  name: text('name').notNull(),
+  fullName: text('full_name'),
+  description: text('description'),
+  /** Membros no clã do jogo na última leitura. */
+  gameMemberCount: integer('game_member_count').notNull().default(0),
+  /** Janela de atividade do ranking em dias (30, 60, 90); null = todos. */
+  activityDays: smallint('activity_days').default(90),
+  addedByIpHash: varchar('added_by_ip_hash', { length: 64 }),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  rosterSyncedAt: timestamp('roster_synced_at', { withTimezone: true }),
+  ratingsSyncedAt: timestamp('ratings_synced_at', { withTimezone: true }),
+  /** O clã sumiu do jogo (apagado ou renomeado): a página fica, o elenco congela. */
+  missingSince: timestamp('missing_since', { withTimezone: true }),
+  lastSyncError: text('last_sync_error'),
+});
+
+/** Membro do clã no site: `game` vem do clã do jogo (com o cargo de lá); `manual` foi incluído pelo líder ou por um oficial. */
+export const clanMembers = pgTable(
+  'clan_members',
+  {
+    clanId: integer('clan_id').notNull().references(() => clans.id, { onDelete: 'cascade' }),
+    playerId: integer('player_id').notNull().references(() => players.id, { onDelete: 'cascade' }),
+    source: varchar('source', { length: 8 }).notNull().default('game'),
+    /** 1 = líder, 2 = oficial, 3 = membro (do jogo). null em membro manual. */
+    gameRank: smallint('game_rank'),
+    addedByUserId: integer('added_by_user_id').references(() => users.id, { onDelete: 'set null' }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.clanId, t.playerId] }), index('clan_members_player_idx').on(t.playerId)],
+);
+
+/** Foto do ranking do clã no fechamento da semana (segunda 00:00 de Brasília). `week_start` = segunda da semana fechada. */
+export const clanWeeklyRanks = pgTable(
+  'clan_weekly_ranks',
+  {
+    clanId: integer('clan_id').notNull().references(() => clans.id, { onDelete: 'cascade' }),
+    weekStart: date('week_start').notNull(),
+    /** team | 1v1 */
+    mode: varchar('mode', { length: 8 }).notNull(),
+    playerId: integer('player_id').notNull().references(() => players.id, { onDelete: 'cascade' }),
+    position: smallint('position').notNull(),
+    rating: integer('rating').notNull(),
+    highestRating: integer('highest_rating').notNull(),
+    capturedAt: timestamp('captured_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.clanId, t.weekStart, t.mode, t.playerId] })],
+);
+
+export const clansRelations = relations(clans, ({ many }) => ({ members: many(clanMembers) }));
+export const clanMembersRelations = relations(clanMembers, ({ one }) => ({
+  clan: one(clans, { fields: [clanMembers.clanId], references: [clans.id] }),
+  player: one(players, { fields: [clanMembers.playerId], references: [players.id] }),
+}));
+
+/**
  * Cópia do replay de jogo de torneio no servidor do site (o oficial some depois de uns 2 meses).
  * Arquivo em REPLAY_DIR/<match_id>.zip; sem `stored_at` = ainda não conseguiu (tenta de novo, com espera crescente).
  */
@@ -806,6 +869,8 @@ export type TournamentTeamMember = typeof tournamentTeamMembers.$inferSelect;
 export type TournamentMatch = typeof tournamentMatches.$inferSelect;
 export type TournamentGame = typeof tournamentGames.$inferSelect;
 export type StoredReplay = typeof storedReplays.$inferSelect;
+export type Clan = typeof clans.$inferSelect;
+export type ClanMember = typeof clanMembers.$inferSelect;
 export type PlayerBadge = typeof playerBadges.$inferSelect;
 export type ChallengeAward = typeof challengeAwards.$inferSelect;
 export type PlayerMedal = typeof playerMedals.$inferSelect;

@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { ExternalLink, ShieldCheck } from 'lucide-react';
 import { AoeApiError, LEADERBOARD_ORDER } from '@aoe2/aoe-api';
 import { db, players } from '@aoe2/db';
-import { BENCHMARK_MIN_SAMPLES, analysesForMatches, badgesOf, bestMedal, divisionAbove, kindBenchmarks, playerMainMapKind, type MapKind, findPlayerByProfileId, importPlayerByProfileId, medalsOf, membershipsOf, playerRecentMetrics, syncMatchHistory, syncRatingsByProfileIds, recentMatchesOf, storedReplayIds, challengeAwardsOf, trainingFocus, isFollowing, followCount, FOLLOW_MAX } from '@aoe2/sync';
+import { BENCHMARK_MIN_SAMPLES, analysesForMatches, badgesOf, bestMedal, divisionAbove, kindBenchmarks, playerMainMapKind, type MapKind, findPlayerByProfileId, importPlayerByProfileId, medalsOf, membershipsOf, playerRecentMetrics, syncMatchHistory, syncRatingsByProfileIds, recentMatchesOf, storedReplayIds, challengeAwardsOf, clansOfPlayer, trainingFocus, isFollowing, followCount, FOLLOW_MAX } from '@aoe2/sync';
 import { eq } from 'drizzle-orm';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { Flag } from '@/components/flag';
@@ -127,6 +127,7 @@ export default async function PlayerPage({ params, searchParams }: Props) {
   // abas: mantém a evolução escolhida; a aba não rola a página
   const mapsHref = (k: MapKind) => `/players/${profileId}?${new URLSearchParams({ ...(evoLeagueId ? { evo: String(evoLeagueId) } : {}), maps: k })}`;
   const awards = await challengeAwardsOf(player.id);
+  const playerClans = await clansOfPlayer(player.id);
   const badges = await badgesOf(player.id);
   const medals = await medalsOf(player.id);
   const best = bestMedal(medals);
@@ -144,7 +145,10 @@ export default async function PlayerPage({ params, searchParams }: Props) {
         <div className="flex items-center gap-4">
           <Flag code={player.country} className="text-5xl leading-none" />
           <div>
-            <p className="kicker">{player.clan ? `[${player.clan}]` : countryName ?? ''}</p>
+            <p className="kicker">
+              {playerClans[0] ? <Link href={`/clans/${playerClans[0].slug}`} className="!text-gold-500">[{playerClans[0].name}]</Link>
+                : player.clan ? `[${player.clan}]` : countryName ?? ''}
+            </p>
             <h1 className="flex items-center gap-2 text-3xl font-semibold text-gold-300 sm:text-4xl">{player.alias}{best && <BestMedalIcon medal={best} locale={locale} />}</h1>
             <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-parchment-300">
               <span>{t('profileId')} <span className="font-mono text-parchment-200">{player.profileId}</span></span>

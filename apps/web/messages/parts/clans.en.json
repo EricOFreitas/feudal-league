@@ -1,0 +1,80 @@
+{
+  "nav": { "clans": "Clans" },
+  "clans": {
+    "title": "Clans",
+    "kicker": "Automatic clan ranking",
+    "intro": "Members come from the in-game clan and ratings come from the game server. The ranking closes every Monday at 00:00 (Brasília time) and shows who went up and who went down that week.",
+    "empty": "No clan yet. Add yours by its short in-game name.",
+    "members": "{count, plural, one {# member} other {# members}}",
+    "missing": "gone from the game",
+    "add": {
+      "title": "Add a clan",
+      "label": "Short in-game clan name",
+      "placeholder": "e.g. GAX",
+      "hint": "The tag shown in the game's clan list, not the full name. Members come in automatically.",
+      "submit": "Add"
+    },
+    "detail": {
+      "kicker": "Clan",
+      "membersLine": "{game, plural, one {# member} other {# members}} in the in-game clan",
+      "manualLine": "{count, plural, one {+ # added on the site} other {+ # added on the site}}",
+      "synced": "roster updated {ago}",
+      "missing": "This clan has not appeared in the game since {date} (deleted or renamed). The roster stays as it was."
+    },
+    "tabs": { "team": "Team game", "solo": "1v1" },
+    "live": "Live · week {week} of {year}",
+    "liveHint": "Closes Monday at 00:00 (Brasília time). ▲/▼ compares with the week {week} close.",
+    "liveNoBase": "Closes Monday at 00:00 (Brasília time). Movement (▲/▼) shows up after the first close.",
+    "closed": "Week {week} of {year} close",
+    "closedHint": "Positions on Monday at 00:00. ▲/▼ compares with the previous close.",
+    "weeks": "Closes",
+    "weekLive": "Live",
+    "weekItem": "Week {week}",
+    "col": { "pos": "Pos", "player": "Player", "move": "Mov", "rating": "Rating", "max": "Max" },
+    "moveNew": "new",
+    "moveUp": "up {n}",
+    "moveDown": "down {n}",
+    "moveSame": "same",
+    "ruleDays": "Members who played {mode} in the last {days} days.",
+    "ruleAll": "Every member with a {mode} rating.",
+    "noActive": "No member played {mode} within the activity window.",
+    "inactive": "Inactive ({count})",
+    "inactiveHint": "No {mode} match within the activity window, or no rating in this mode.",
+    "noRating": "no rating",
+    "lastMatch": "last match {ago}",
+    "rank": { "1": "leader", "2": "officer", "manual": "added on the site" },
+    "admin": {
+      "title": "Management",
+      "who": "The in-game clan leader and officers manage this page by signing in with Steam.",
+      "officers": "In-game leader and officers",
+      "loginHint": "Are you a leader or officer of this clan in the game? Sign in with Steam and claim your profile to add members and change the activity window.",
+      "activity": "Activity window",
+      "activityAll": "all",
+      "activityDays": "{n} days",
+      "save": "Save",
+      "add": "Add a member",
+      "addHint": "For people who play with the clan but are not in the in-game clan. Exact nickname, profile_id or Steam link.",
+      "addPlaceholder": "nickname, profile_id or Steam link",
+      "addSubmit": "Add",
+      "manual": "Added on the site",
+      "noManual": "Nobody added by hand.",
+      "remove": "Remove"
+    },
+    "ok": {
+      "created": "Clan added. Members came from the in-game clan.",
+      "added": "{name} added to the clan.",
+      "removed": "Member removed from the clan.",
+      "activity": "Activity window saved."
+    },
+    "err": {
+      "not_found": "No clan with that name in the game. Check the tag in the game's clan list.",
+      "invalid": "Type the short name of the clan or the player.",
+      "rate": "Too many additions from your network in the last hour. Try again later.",
+      "api": "The game server did not respond. Try again in a few minutes.",
+      "forbidden": "Only the in-game clan leader or an officer can do that.",
+      "ambiguous": "More than one player with that nickname. Use the profile_id or the Steam link.",
+      "already": "That player is already in the clan.",
+      "player_not_found": "Player not found."
+    }
+  }
+}

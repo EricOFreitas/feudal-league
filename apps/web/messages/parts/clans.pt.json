@@ -1,0 +1,80 @@
+{
+  "nav": { "clans": "Clãs" },
+  "clans": {
+    "title": "Clãs",
+    "kicker": "Ranking de clã automático",
+    "intro": "Os membros vêm do clã no jogo e o Elo vem do servidor do jogo. O ranking fecha toda segunda à 00:00 (horário de Brasília) e mostra quem subiu e quem desceu na semana.",
+    "empty": "Nenhum clã cadastrado ainda. Adicione o seu pelo nome curto do jogo.",
+    "members": "{count, plural, one {# membro} other {# membros}}",
+    "missing": "sumiu do jogo",
+    "add": {
+      "title": "Adicionar clã",
+      "label": "Nome curto do clã no jogo",
+      "placeholder": "ex.: GAX",
+      "hint": "É a tag que aparece na lista de clãs do jogo, não o nome completo. Os membros entram sozinhos.",
+      "submit": "Adicionar"
+    },
+    "detail": {
+      "kicker": "Clã",
+      "membersLine": "{game, plural, one {# membro} other {# membros}} no clã do jogo",
+      "manualLine": "{count, plural, one {+ # incluído no site} other {+ # incluídos no site}}",
+      "synced": "elenco atualizado {ago}",
+      "missing": "Este clã não aparece mais no jogo desde {date} (apagado ou renomeado). O elenco ficou como estava."
+    },
+    "tabs": { "team": "Team game", "solo": "1v1" },
+    "live": "Ao vivo · semana {week} de {year}",
+    "liveHint": "Fecha segunda à 00:00 (horário de Brasília). ▲/▼ compara com o fechamento da semana {week}.",
+    "liveNoBase": "Fecha segunda à 00:00 (horário de Brasília). O movimento (▲/▼) aparece depois do primeiro fechamento.",
+    "closed": "Fechamento da semana {week} de {year}",
+    "closedHint": "Posições na segunda à 00:00. ▲/▼ compara com o fechamento anterior.",
+    "weeks": "Fechamentos",
+    "weekLive": "Ao vivo",
+    "weekItem": "Semana {week}",
+    "col": { "pos": "Pos", "player": "Jogador", "move": "Mov", "rating": "Elo", "max": "Elo máx." },
+    "moveNew": "novo",
+    "moveUp": "subiu {n}",
+    "moveDown": "desceu {n}",
+    "moveSame": "manteve",
+    "ruleDays": "Entra quem jogou {mode} nos últimos {days} dias.",
+    "ruleAll": "Entra todo membro com Elo de {mode}.",
+    "noActive": "Nenhum membro jogou {mode} dentro da janela de atividade.",
+    "inactive": "Inativos ({count})",
+    "inactiveHint": "Sem partida de {mode} dentro da janela de atividade, ou sem Elo neste modo.",
+    "noRating": "sem Elo",
+    "lastMatch": "última partida {ago}",
+    "rank": { "1": "líder", "2": "oficial", "manual": "incluído no site" },
+    "admin": {
+      "title": "Administração",
+      "who": "Líder e oficiais do clã no jogo administram esta página, entrando com a Steam.",
+      "officers": "Líder e oficiais no jogo",
+      "loginHint": "É líder ou oficial deste clã no jogo? Entre com a Steam e reivindique o seu perfil pra incluir membros e mudar a janela de atividade.",
+      "activity": "Janela de atividade",
+      "activityAll": "todos",
+      "activityDays": "{n} dias",
+      "save": "Salvar",
+      "add": "Incluir membro",
+      "addHint": "Pra quem joga com o clã mas não está no clã do jogo. Nick exato, profile_id ou link da Steam.",
+      "addPlaceholder": "nick, profile_id ou link da Steam",
+      "addSubmit": "Incluir",
+      "manual": "Incluídos no site",
+      "noManual": "Ninguém incluído à mão.",
+      "remove": "Tirar"
+    },
+    "ok": {
+      "created": "Clã adicionado. Os membros vieram do clã do jogo.",
+      "added": "{name} incluído no clã.",
+      "removed": "Membro tirado do clã.",
+      "activity": "Janela de atividade salva."
+    },
+    "err": {
+      "not_found": "Nenhum clã com esse nome no jogo. Confira a tag na lista de clãs do jogo.",
+      "invalid": "Digite o nome curto do clã ou do jogador.",
+      "rate": "Muitas adições vindas da sua rede na última hora. Tente de novo mais tarde.",
+      "api": "O servidor do jogo não respondeu. Tente de novo em alguns minutos.",
+      "forbidden": "Só o líder ou um oficial do clã no jogo pode fazer isso.",
+      "ambiguous": "Mais de um jogador com esse nick. Use o profile_id ou o link da Steam.",
+      "already": "Esse jogador já está no clã.",
+      "player_not_found": "Jogador não encontrado."
+    }
+  }
+}

@@ -367,3 +367,12 @@ analisador, alimentando o prompt. Guias em PT/EN escritos por você.
   Megarandom, água e mapa personalizado ficam fora. Tabela do perfil com abas (?maps=open|closed, abre no tipo mais
   jogado); foco de treino compara cada partida com a divisão no tipo de mapa dela; análise usa os quartis do tipo da
   partida. O desafio da semana segue com todos os mapas.
+- 30/11/2026 — Clãs (decisões do Eric). O elenco vem do clã do jogo (`community/clan/getClanInfoFull?name=<tag>`: membros
+  com profile_id e cargo 1 líder / 2 oficial / 3 membro; o ícone é asset do jogo e não aparece). Qualquer visitante adiciona
+  um clã pelo nome curto (limite por rede); líder e oficiais do jogo administram a página quando entram com a Steam e têm
+  o perfil reivindicado: incluem membros que não estão no clã do jogo e mudam a janela de atividade (30/60/90 dias ou
+  todos; padrão 90). Ranking team game (padrão) e 1v1: entra quem jogou o modo dentro da janela; o resto em "inativos".
+  Fechamento na segunda 00:00 de Brasília (mesmo corte do desafio da semana), rótulo pela semana ISO; o movimento compara
+  com o último fechamento. Medido no GAX: 76 membros no jogo, 51 ativos em team game em 90 dias, igual à lista manual
+  deles. Worker: elenco a cada 6 h, ratings a cada 1 h (só getPersonalStat). Clã que some do jogo fica marcado, sem
+  apagar. Próximos passos (fora do escopo agora): post semanal do ranking no Discord do clã, torneio interno, clã × clã.

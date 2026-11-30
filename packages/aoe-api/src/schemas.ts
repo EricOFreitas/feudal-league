@@ -107,3 +107,22 @@ export const advertisementSchema = z.object({
 });
 export const advertisementsResponse = z.object({ result: resultSchema, matches: z.array(advertisementSchema) });
 export type Advertisement = z.infer<typeof advertisementSchema>;
+
+/** Clã do jogo (community/clan/getClanInfoFull). Rank: 1 = líder, 2 = oficial, 3 = membro. O ícone é asset do jogo: não exibir. */
+export const clanMemberSchema = z.object({
+  avatar: z.object({ profile_id: z.number(), alias: z.string(), name: z.string().optional().default('') }),
+  membershipstatus: z.number().optional(),
+  playerlistpermission_rank: z.number(),
+});
+export const clanInfoResponse = z.object({
+  result: resultSchema,
+  clan: z.object({
+    id: z.number(),
+    name: z.string(),
+    fullname: z.string().optional().default(''),
+    description: z.string().optional().default(''),
+    membercount: z.number().optional().default(0),
+    members: z.array(clanMemberSchema).optional().default([]),
+  }).optional(),
+});
+export type ClanInfo = NonNullable<z.infer<typeof clanInfoResponse>['clan']>;

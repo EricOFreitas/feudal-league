@@ -19,6 +19,7 @@
       "snapshot": { "name": "Retrato semanal da classificação", "desc": "Guarda a classificação de cada divisão uma vez por semana." },
       "notify": { "name": "Avisos no Discord", "desc": "Envia ao Discord os avisos de novos membros e de partidas." },
       "replays": { "name": "Replays de torneio", "desc": "Guarda no site o replay de cada jogo de torneio detectado. O servidor oficial do jogo apaga os replays depois de uns 2 meses." },
+      "clans": { "name": "Clãs", "desc": "Relê o elenco dos clãs no jogo a cada 6 h, os ratings dos membros a cada 1 h e guarda o ranking toda segunda à 00:00." },
       "retention": { "name": "Limpeza de partidas antigas", "desc": "Uma vez por dia apaga partidas com mais de 45 dias de perfis não reivindicados. Partidas de liga, torneio e análise ficam." }
     },
     "uptimeTitle": "Últimos 30 dias",
