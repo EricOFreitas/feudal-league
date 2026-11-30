@@ -627,6 +627,9 @@ export const clanMembers = pgTable(
     /** 1 = líder, 2 = oficial, 3 = membro (do jogo). null em membro manual. */
     gameRank: smallint('game_rank'),
     addedByUserId: integer('added_by_user_id').references(() => users.id, { onDelete: 'set null' }),
+    /** Marcado como inativo à mão pelo líder/oficial (participação no clã): fica fora do ranking mesmo jogando. */
+    markedInactiveAt: timestamp('marked_inactive_at', { withTimezone: true }),
+    markedInactiveByUserId: integer('marked_inactive_by_user_id').references(() => users.id, { onDelete: 'set null' }),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [primaryKey({ columns: [t.clanId, t.playerId] }), index('clan_members_player_idx').on(t.playerId)],

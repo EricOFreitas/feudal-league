@@ -161,6 +161,8 @@ export type ClanRankRow = {
   playerId: number; profileId: number; alias: string; country: string | null;
   source: string; gameRank: number | null;
   rating: number | null; highestRating: number | null; lastMatchAt: Date | null;
+  /** Marcado como inativo à mão pelo líder/oficial. */
+  markedInactive: boolean;
   pos: number | null;
   /** Posições ganhas desde o último fechamento (positivo = subiu); 'new' = não estava no fechamento; null = sem fechamento. */
   move: number | 'new' | null;
@@ -169,7 +171,7 @@ export type ClanRankRow = {
 async function membersWithRating(clanId: number, mode: ClanMode) {
   return db.select({
     playerId: players.id, profileId: players.profileId, alias: players.alias, country: players.country,
-    source: clanMembers.source, gameRank: clanMembers.gameRank,
+    source: clanMembers.source, gameRank: clanMembers.gameRank, markedInactiveAt: clanMembers.markedInactiveAt,
     rating: playerRatings.rating, highestRating: playerRatings.highestRating, lastMatchAt: playerRatings.lastMatchAt,
   }).from(clanMembers)
     .innerJoin(players, eq(players.id, clanMembers.playerId))
@@ -177,24 +179,26 @@ async function membersWithRating(clanId: number, mode: ClanMode) {
     .where(eq(clanMembers.clanId, clanId));
 }
 
-const isActive = (lastMatchAt: Date | null, rating: number | null, activityDays: number | null, at: number) =>
-  rating != null && rating > 0 && (activityDays == null || (lastMatchAt != null && at - lastMatchAt.getTime() <= activityDays * DAY_MS));
+/** Ativo: não marcado como inativo à mão, tem Elo no modo e jogou dentro da janela (null = qualquer data). */
+const isActive = (r: { lastMatchAt: Date | null; rating: number | null; markedInactiveAt: Date | null }, activityDays: number | null, at: number) =>
+  r.markedInactiveAt == null && r.rating != null && r.rating > 0
+  && (activityDays == null || (r.lastMatchAt != null && at - r.lastMatchAt.getTime() <= activityDays * DAY_MS));
 
 const byRating = (a: { rating: number | null; highestRating: number | null; alias: string }, b: typeof a) =>
   (b.rating ?? 0) - (a.rating ?? 0) || (b.highestRating ?? 0) - (a.highestRating ?? 0) || a.alias.localeCompare(b.alias);
 
 /** Ranking ao vivo do clã num modo, com o movimento desde o último fechamento. */
 export async function clanRanking(clan: Pick<Clan, 'id' | 'activityDays'>, mode: ClanMode, at = Date.now()): Promise<{ active: ClanRankRow[]; inactive: ClanRankRow[]; baseWeek: string | null }> {
-  const rows = await membersWithRating(clan.id, mode);
-  const activeRows = rows.filter((r) => isActive(r.lastMatchAt, r.rating, clan.activityDays, at)).sort(byRating);
-  const inactiveRows = rows.filter((r) => !isActive(r.lastMatchAt, r.rating, clan.activityDays, at)).sort(byRating);
+  const rows = (await membersWithRating(clan.id, mode)).map(({ markedInactiveAt, ...r }) => ({ ...r, markedInactiveAt, markedInactive: markedInactiveAt != null }));
+  const activeRows = rows.filter((r) => isActive(r, clan.activityDays, at)).sort(byRating);
+  const inactiveRows = rows.filter((r) => !isActive(r, clan.activityDays, at)).sort(byRating);
   const last = await db.select({ week: clanWeeklyRanks.weekStart }).from(clanWeeklyRanks)
     .where(and(eq(clanWeeklyRanks.clanId, clan.id), eq(clanWeeklyRanks.mode, mode))).orderBy(desc(clanWeeklyRanks.weekStart)).limit(1);
   const baseWeek = last[0]?.week ?? null;
   const prev = baseWeek ? await previousPositions(clan.id, mode, baseWeek) : null;
   return {
-    active: activeRows.map((r, i) => ({ ...r, pos: i + 1, move: movement(prev, r.playerId, i + 1) })),
-    inactive: inactiveRows.map((r) => ({ ...r, pos: null, move: null })),
+    active: activeRows.map(({ markedInactiveAt: _m, ...r }, i) => ({ ...r, pos: i + 1, move: movement(prev, r.playerId, i + 1) })),
+    inactive: inactiveRows.map(({ markedInactiveAt: _m, ...r }) => ({ ...r, pos: null, move: null })),
     baseWeek,
   };
 }
@@ -232,7 +236,7 @@ export async function clanWeekRanking(clanId: number, mode: ClanMode, week: stri
   const prev = before[0] ? await previousPositions(clanId, mode, before[0].week) : null;
   return rows.map((r) => ({
     playerId: r.playerId, profileId: r.profileId, alias: r.alias, country: r.country, source: 'game', gameRank: null,
-    rating: r.rating, highestRating: r.highestRating, lastMatchAt: null, pos: r.position, move: movement(prev, r.playerId, r.position),
+    rating: r.rating, highestRating: r.highestRating, lastMatchAt: null, markedInactive: false, pos: r.position, move: movement(prev, r.playerId, r.position),
   }));
 }
 
@@ -337,6 +341,14 @@ export async function addManualClanMember(clanId: number, raw: string, userId: n
 /** Tira um membro incluído à mão (quem veio do jogo só sai pelo jogo). */
 export async function removeManualClanMember(clanId: number, playerId: number): Promise<boolean> {
   const r = await db.delete(clanMembers).where(and(eq(clanMembers.clanId, clanId), eq(clanMembers.playerId, playerId), eq(clanMembers.source, 'manual'))).returning({ p: clanMembers.playerId });
+  return r.length > 0;
+}
+
+/** Marca ou desmarca um membro como inativo à mão. A marca sobrevive à releitura do elenco do jogo. */
+export async function setClanMemberInactive(clanId: number, playerId: number, inactive: boolean, userId: number): Promise<boolean> {
+  const r = await db.update(clanMembers)
+    .set(inactive ? { markedInactiveAt: new Date(), markedInactiveByUserId: userId } : { markedInactiveAt: null, markedInactiveByUserId: null })
+    .where(and(eq(clanMembers.clanId, clanId), eq(clanMembers.playerId, playerId))).returning({ p: clanMembers.playerId });
   return r.length > 0;
 }
 

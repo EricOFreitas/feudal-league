@@ -1,0 +1,3 @@
+ALTER TABLE "clan_members" ADD COLUMN "marked_inactive_at" timestamp with time zone;--> statement-breakpoint
+ALTER TABLE "clan_members" ADD COLUMN "marked_inactive_by_user_id" integer;--> statement-breakpoint
+ALTER TABLE "clan_members" ADD CONSTRAINT "clan_members_marked_inactive_by_user_id_users_id_fk" FOREIGN KEY ("marked_inactive_by_user_id") REFERENCES "public"."users"("id") ON DELETE set null ON UPDATE no action;

@@ -1,7 +1,7 @@
 'use server';
 
 import { AoeApiError } from '@aoe2/aoe-api';
-import { CLAN_ADDS_PER_HOUR, addClanByName, addManualClanMember, canManageClan, clanAddsByIp, clanBySlug, removeManualClanMember, setClanActivity } from '@aoe2/sync';
+import { CLAN_ADDS_PER_HOUR, addClanByName, addManualClanMember, canManageClan, clanAddsByIp, clanBySlug, removeManualClanMember, setClanActivity, setClanMemberInactive } from '@aoe2/sync';
 import { redirect } from '@/i18n/navigation';
 import { checkAdditionLimit, recordAddition } from '@/lib/additions';
 import { isBot } from '@/lib/bots';
@@ -72,4 +72,16 @@ export async function clanRemoveMemberAction(fd: FormData) {
   if (!session) redirect({ href: `/clans/${clan!.slug}?err=forbidden`, locale });
   await removeManualClanMember(clan!.id, Number(fd.get('playerId')));
   redirect({ href: `/clans/${clan!.slug}?ok=removed#admin`, locale });
+}
+
+/** Marca (op=mark) ou desmarca (op=unmark) um membro como inativo à mão. */
+export async function clanMemberInactiveAction(fd: FormData) {
+  const locale = localeOf(fd);
+  const { clan, session } = await managedClan(fd);
+  if (!clan) redirect({ href: '/clans', locale });
+  if (!session) redirect({ href: `/clans/${clan!.slug}?err=forbidden`, locale });
+  const mark = fd.get('op') === 'mark';
+  await setClanMemberInactive(clan!.id, Number(fd.get('playerId')), mark, session!.uid);
+  const mode = fd.get('mode') === '1v1' ? '&mode=1v1' : '';
+  redirect({ href: `/clans/${clan!.slug}?ok=${mark ? 'marked' : 'unmarked'}${mode}`, locale });
 }

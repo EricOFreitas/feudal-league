@@ -1,5 +1,7 @@
 {
-  "nav": { "clans": "Clãs" },
+  "nav": {
+    "clans": "Clãs"
+  },
   "clans": {
     "title": "Clãs",
     "kicker": "Ranking de clã automático",
@@ -21,7 +23,10 @@
       "synced": "elenco atualizado {ago}",
       "missing": "Este clã não aparece mais no jogo desde {date} (apagado ou renomeado). O elenco ficou como estava."
     },
-    "tabs": { "team": "Team game", "solo": "1v1" },
+    "tabs": {
+      "team": "Team game",
+      "solo": "1v1"
+    },
     "live": "Ao vivo · semana {week} de {year}",
     "liveHint": "Fecha segunda à 00:00 (horário de Brasília). ▲/▼ compara com o fechamento da semana {week}.",
     "liveNoBase": "Fecha segunda à 00:00 (horário de Brasília). O movimento (▲/▼) aparece depois do primeiro fechamento.",
@@ -30,7 +35,13 @@
     "weeks": "Fechamentos",
     "weekLive": "Ao vivo",
     "weekItem": "Semana {week}",
-    "col": { "pos": "Pos", "player": "Jogador", "move": "Mov", "rating": "Elo", "max": "Elo máx." },
+    "col": {
+      "pos": "Pos",
+      "player": "Jogador",
+      "move": "Mov",
+      "rating": "Elo",
+      "max": "Elo máx."
+    },
     "moveNew": "novo",
     "moveUp": "subiu {n}",
     "moveDown": "desceu {n}",
@@ -39,10 +50,14 @@
     "ruleAll": "Entra todo membro com Elo de {mode}.",
     "noActive": "Nenhum membro jogou {mode} dentro da janela de atividade.",
     "inactive": "Inativos ({count})",
-    "inactiveHint": "Sem partida de {mode} dentro da janela de atividade, ou sem Elo neste modo.",
+    "inactiveHint": "Sem partida de {mode} dentro da janela de atividade, sem Elo neste modo ou marcado como inativo pelo líder ou por um oficial.",
     "noRating": "sem Elo",
     "lastMatch": "última partida {ago}",
-    "rank": { "1": "líder", "2": "oficial", "manual": "incluído no site" },
+    "rank": {
+      "1": "líder",
+      "2": "oficial",
+      "manual": "incluído no site"
+    },
     "admin": {
       "title": "Administração",
       "who": "Líder e oficiais do clã no jogo administram esta página, entrando com a Steam.",
@@ -58,13 +73,19 @@
       "addSubmit": "Incluir",
       "manual": "Incluídos no site",
       "noManual": "Ninguém incluído à mão.",
-      "remove": "Tirar"
+      "remove": "Tirar",
+      "mark": "inativar",
+      "markTitle": "Marcar {name} como inativo (sai do ranking mesmo jogando)",
+      "unmark": "reativar",
+      "unmarkTitle": "Reativar {name} no ranking"
     },
     "ok": {
       "created": "Clã adicionado. Os membros vieram do clã do jogo.",
       "added": "{name} incluído no clã.",
       "removed": "Membro tirado do clã.",
-      "activity": "Janela de atividade salva."
+      "activity": "Janela de atividade salva.",
+      "marked": "Membro marcado como inativo. Ele sai do ranking até alguém reativar.",
+      "unmarked": "Membro reativado."
     },
     "err": {
       "not_found": "Nenhum clã com esse nome no jogo. Confira a tag na lista de clãs do jogo.",
@@ -75,6 +96,7 @@
       "ambiguous": "Mais de um jogador com esse nick. Use o profile_id ou o link da Steam.",
       "already": "Esse jogador já está no clã.",
       "player_not_found": "Jogador não encontrado."
-    }
+    },
+    "markedTag": "marcado inativo"
   }
 }

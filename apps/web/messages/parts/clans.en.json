@@ -1,5 +1,7 @@
 {
-  "nav": { "clans": "Clans" },
+  "nav": {
+    "clans": "Clans"
+  },
   "clans": {
     "title": "Clans",
     "kicker": "Automatic clan ranking",
@@ -21,7 +23,10 @@
       "synced": "roster updated {ago}",
       "missing": "This clan has not appeared in the game since {date} (deleted or renamed). The roster stays as it was."
     },
-    "tabs": { "team": "Team game", "solo": "1v1" },
+    "tabs": {
+      "team": "Team game",
+      "solo": "1v1"
+    },
     "live": "Live · week {week} of {year}",
     "liveHint": "Closes Monday at 00:00 (Brasília time). ▲/▼ compares with the week {week} close.",
     "liveNoBase": "Closes Monday at 00:00 (Brasília time). Movement (▲/▼) shows up after the first close.",
@@ -30,7 +35,13 @@
     "weeks": "Closes",
     "weekLive": "Live",
     "weekItem": "Week {week}",
-    "col": { "pos": "Pos", "player": "Player", "move": "Mov", "rating": "Rating", "max": "Max" },
+    "col": {
+      "pos": "Pos",
+      "player": "Player",
+      "move": "Mov",
+      "rating": "Rating",
+      "max": "Max"
+    },
     "moveNew": "new",
     "moveUp": "up {n}",
     "moveDown": "down {n}",
@@ -39,10 +50,14 @@
     "ruleAll": "Every member with a {mode} rating.",
     "noActive": "No member played {mode} within the activity window.",
     "inactive": "Inactive ({count})",
-    "inactiveHint": "No {mode} match within the activity window, or no rating in this mode.",
+    "inactiveHint": "No {mode} match within the activity window, no rating in this mode, or marked inactive by the leader or an officer.",
     "noRating": "no rating",
     "lastMatch": "last match {ago}",
-    "rank": { "1": "leader", "2": "officer", "manual": "added on the site" },
+    "rank": {
+      "1": "leader",
+      "2": "officer",
+      "manual": "added on the site"
+    },
     "admin": {
       "title": "Management",
       "who": "The in-game clan leader and officers manage this page by signing in with Steam.",
@@ -58,13 +73,19 @@
       "addSubmit": "Add",
       "manual": "Added on the site",
       "noManual": "Nobody added by hand.",
-      "remove": "Remove"
+      "remove": "Remove",
+      "mark": "deactivate",
+      "markTitle": "Mark {name} inactive (off the ranking even while playing)",
+      "unmark": "reactivate",
+      "unmarkTitle": "Reactivate {name} in the ranking"
     },
     "ok": {
       "created": "Clan added. Members came from the in-game clan.",
       "added": "{name} added to the clan.",
       "removed": "Member removed from the clan.",
-      "activity": "Activity window saved."
+      "activity": "Activity window saved.",
+      "marked": "Member marked inactive. They stay off the ranking until someone reactivates them.",
+      "unmarked": "Member reactivated."
     },
     "err": {
       "not_found": "No clan with that name in the game. Check the tag in the game's clan list.",
@@ -75,6 +96,7 @@
       "ambiguous": "More than one player with that nickname. Use the profile_id or the Steam link.",
       "already": "That player is already in the clan.",
       "player_not_found": "Player not found."
-    }
+    },
+    "markedTag": "marked inactive"
   }
 }

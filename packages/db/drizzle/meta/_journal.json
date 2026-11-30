@@ -190,6 +190,13 @@
       "when": 1796061565317,
       "tag": "0026_lowly_lady_ursula",
       "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1796068578761,
+      "tag": "0027_faithful_lake",
+      "breakpoints": true
     }
   ]
 }

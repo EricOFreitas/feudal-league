@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
@@ -10,14 +11,14 @@ import { Flag } from '@/components/flag';
 import { Link } from '@/i18n/navigation';
 import { SITE_TZ, agoParts } from '@/lib/format';
 import { getSession } from '@/lib/session';
-import { clanActivityAction, clanAddMemberAction, clanRemoveMemberAction } from '../actions';
+import { clanActivityAction, clanAddMemberAction, clanMemberInactiveAction, clanRemoveMemberAction } from '../actions';
 
 type Props = {
   params: Promise<{ locale: string; slug: string }>;
   searchParams: Promise<{ mode?: string; week?: string; ok?: string; err?: string; name?: string }>;
 };
 
-const OKS = ['created', 'added', 'removed', 'activity'] as const;
+const OKS = ['created', 'added', 'removed', 'activity', 'marked', 'unmarked'] as const;
 const ERRS = ['invalid', 'rate', 'api', 'forbidden', 'ambiguous', 'already', 'player_not_found'] as const;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -116,7 +117,8 @@ export default async function ClanPage({ params, searchParams }: Props) {
             <div className="mt-4">
               {(live ? live.active : closedRows ?? []).length === 0
                 ? <p className="italic text-parchment-400">{t('noActive', { mode: modeLabel })}</p>
-                : <RankTable rows={live ? live.active : closedRows ?? []} t={t} />}
+                : <RankTable rows={live ? live.active : closedRows ?? []} t={t}
+                    manage={canManage && live ? { hidden: <>{hidden}<input type="hidden" name="mode" value={mode} /></>, label: t('admin.mark'), title: (name) => t('admin.markTitle', { name }) } : undefined} />}
             </div>
 
             {live && live.inactive.length > 0 && (
@@ -131,9 +133,18 @@ export default async function ClanPage({ params, searchParams }: Props) {
                         <Link href={`/players/${r.profileId}`} className="flex min-w-0 items-center gap-2 !text-parchment-200">
                           <Flag code={r.country} /><span className="truncate">{r.alias}</span>
                         </Link>
-                        <span className="shrink-0 text-right text-xs text-parchment-400">
-                          {r.rating ? `${r.rating}` : t('noRating')}
-                          {last && <> · {t('lastMatch', { ago: tc(`ago.${last.key}`, { n: last.n }) })}</>}
+                        <span className="flex shrink-0 items-center gap-2 text-right text-xs text-parchment-400">
+                          {r.markedInactive && <span className="rounded-[2px] border border-gold-700/60 px-1.5 text-[0.7rem] text-parchment-300">{t('markedTag')}</span>}
+                          <span>
+                            {r.rating ? `${r.rating}` : t('noRating')}
+                            {last && <> · {t('lastMatch', { ago: tc(`ago.${last.key}`, { n: last.n }) })}</>}
+                          </span>
+                          {canManage && r.markedInactive && (
+                            <form action={clanMemberInactiveAction}>
+                              {hidden}<input type="hidden" name="mode" value={mode} /><input type="hidden" name="playerId" value={r.playerId} /><input type="hidden" name="op" value="unmark" />
+                              <button type="submit" title={t('admin.unmarkTitle', { name: r.alias })} className="cursor-pointer text-gold-300 hover:text-gold-400">{t('admin.unmark')}</button>
+                            </form>
+                          )}
                         </span>
                       </li>
                     );
@@ -220,8 +231,8 @@ export default async function ClanPage({ params, searchParams }: Props) {
 
 type T = (key: string, values?: Record<string, string | number>) => string;
 
-/** Tabela do ranking (mesma linguagem da tabela da liga). */
-function RankTable({ rows, t }: { rows: ClanRankRow[]; t: T }) {
+/** Tabela do ranking (mesma linguagem da tabela da liga). `manage`: botão de inativar por linha, só pro líder/oficial. */
+function RankTable({ rows, t, manage }: { rows: ClanRankRow[]; t: T; manage?: { hidden: ReactNode; label: string; title: (name: string) => string } }) {
   return (
     <table className="w-full border-collapse text-sm">
       <thead className="text-xs uppercase tracking-wider text-parchment-400">
@@ -231,6 +242,7 @@ function RankTable({ rows, t }: { rows: ClanRankRow[]; t: T }) {
           <th className="w-14 py-1 pl-2 text-right font-normal">{t('col.move')}</th>
           <th className="py-1 pl-3 text-right font-normal">{t('col.rating')}</th>
           <th className="py-1 pl-3 text-right font-normal whitespace-nowrap">{t('col.max')}</th>
+          {manage && <th className="py-1 pl-3" aria-hidden />}
         </tr>
       </thead>
       <tbody>
@@ -252,6 +264,14 @@ function RankTable({ rows, t }: { rows: ClanRankRow[]; t: T }) {
             <td className="py-1.5 pl-2 text-right"><Move move={r.move} t={t} /></td>
             <td className="stat-num py-1.5 pl-3 text-right text-lg">{r.rating ?? '–'}</td>
             <td className="py-1.5 pl-3 text-right text-parchment-300">{r.highestRating ?? '–'}</td>
+            {manage && (
+              <td className="py-1.5 pl-3 text-right">
+                <form action={clanMemberInactiveAction}>
+                  {manage.hidden}<input type="hidden" name="playerId" value={r.playerId} /><input type="hidden" name="op" value="mark" />
+                  <button type="submit" title={manage.title(r.alias)} aria-label={manage.title(r.alias)} className="cursor-pointer text-xs text-parchment-400 hover:text-crimson-500">{manage.label}</button>
+                </form>
+              </td>
+            )}
           </tr>
         ))}
       </tbody>
