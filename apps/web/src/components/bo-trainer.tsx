@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslations } from 'next-intl';
 import { ChevronLeft, ChevronRight, Pause, PictureInPicture2, Play, RotateCcw, Volume2, VolumeX } from 'lucide-react';
@@ -15,9 +15,30 @@ const LEAD_S = 5;
 const PREFS = 'feudal-bo-trainer';
 
 type PipApi = { requestWindow(o: { width: number; height: number }): Promise<Window> };
-/** Relógio: segundos de jogo acumulados (`base`), instante real do último ▶ (`since`) e velocidade do jogo. */
-type Clock = { base: number; since: number | null; speed: number };
-const gameOf = (c: Clock, at: number) => c.base + (c.since != null ? ((at - c.since) / 1000) * c.speed : 0);
+/** Relógio: segundos de jogo acumulados (`base`) e instante real do último ▶ (`since`). */
+type Clock = { base: number; since: number | null };
+const gameOf = (c: Clock, at: number, speed: number) => c.base + (c.since != null ? ((at - c.since) / 1000) * speed : 0);
+
+/* Preferências (velocidade e voz) no localStorage, lidas por useSyncExternalStore: o servidor renderiza o padrão e o
+   cliente troca depois, sem setState em efeito. Sem armazenamento (aba anônima, bloqueio), fica só na memória. */
+type Prefs = { speed: number; voice: boolean };
+const prefListeners = new Set<() => void>();
+let prefMem = '{}';
+const readPrefs = () => { try { return localStorage.getItem(PREFS) ?? prefMem; } catch { return prefMem; } };
+const subscribePrefs = (l: () => void) => { prefListeners.add(l); return () => { prefListeners.delete(l); }; };
+function writePrefs(p: Prefs) {
+  prefMem = JSON.stringify(p);
+  try { localStorage.setItem(PREFS, prefMem); } catch { /* fica na memória */ }
+  prefListeners.forEach((l) => l());
+}
+function usePrefs(): Prefs {
+  const raw = useSyncExternalStore(subscribePrefs, readPrefs, () => '{}');
+  return useMemo(() => {
+    let p: { speed?: unknown; voice?: unknown } = {};
+    try { p = JSON.parse(raw) as typeof p; } catch { /* padrão */ }
+    return { speed: SPEEDS.includes(p.speed as (typeof SPEEDS)[number]) ? (p.speed as number) : 1.7, voice: p.voice === true };
+  }, [raw]);
+}
 
 /**
  * Treino de BO: relógio no ritmo do jogo, passo atual e próximo, metas de Feudal/Castelos e voz opcional.
@@ -26,27 +47,17 @@ const gameOf = (c: Clock, at: number) => c.base + (c.since != null ? ((at - c.si
  */
 export function BoTrainer({ name, steps, targets, lang }: Props) {
   const t = useTranslations('buildOrders.trainer');
-  const [clk, setClk] = useState<Clock>({ base: 0, since: null, speed: 1.7 });
+  const prefs = usePrefs();
+  const { speed, voice } = prefs;
+  const [clk, setClk] = useState<Clock>({ base: 0, since: null });
   const [now, setNow] = useState(0);
-  const [voice, setVoice] = useState(false);
   const [manual, setManual] = useState<number | null>(null);
   const [win, setWin] = useState<Window | null>(null);
   const spoken = useRef(-1);
 
-  useEffect(() => {
-    try {
-      const p = JSON.parse(localStorage.getItem(PREFS) ?? '{}') as { speed?: number; voice?: boolean };
-      if (SPEEDS.includes(p.speed as (typeof SPEEDS)[number])) setClk((c) => ({ ...c, speed: p.speed! }));
-      if (typeof p.voice === 'boolean') setVoice(p.voice);
-    } catch { /* sem armazenamento: fica o padrão */ }
-  }, []);
-  useEffect(() => {
-    try { localStorage.setItem(PREFS, JSON.stringify({ speed: clk.speed, voice })); } catch { /* idem */ }
-  }, [clk.speed, voice]);
-
-  const { since, speed } = clk;
+  const { since } = clk;
   const running = since != null;
-  const game = gameOf(clk, now);
+  const game = gameOf(clk, now, speed);
   const indexAt = (sec: number) => { let i = 0; for (let j = 0; j < steps.length; j++) if (steps[j]!.at <= sec) i = j; return i; };
   const autoIdx = useMemo(() => indexAt(game), [steps, game]); // eslint-disable-line react-hooks/exhaustive-deps
   const cur = Math.min(manual ?? autoIdx, steps.length - 1);
@@ -87,24 +98,25 @@ export function BoTrainer({ name, steps, targets, lang }: Props) {
   const toggle = () => {
     const at = Date.now();
     if (!running && clk.base === 0) spoken.current = -1;
-    setClk((c) => (c.since != null ? { ...c, base: gameOf(c, at), since: null } : { ...c, since: at }));
+    setClk((c) => (c.since != null ? { base: gameOf(c, at, speed), since: null } : { ...c, since: at }));
     setNow(at);
   };
   const shift = (d: number) => {
     const at = Date.now();
-    setClk((c) => ({ ...c, base: Math.max(0, gameOf(c, at) + d), since: c.since != null ? at : null }));
+    setClk((c) => ({ base: Math.max(0, gameOf(c, at, speed) + d), since: c.since != null ? at : null }));
     setNow(at);
     spoken.current = indexAt(Math.max(0, game + d));
   };
-  const reset = () => { setClk((c) => ({ ...c, base: 0, since: null })); setManual(null); spoken.current = -1; };
+  const reset = () => { setClk({ base: 0, since: null }); setManual(null); spoken.current = -1; };
   const changeSpeed = (s: number) => {
     const at = Date.now();
-    setClk((c) => ({ base: gameOf(c, at), since: c.since != null ? at : null, speed: s }));
+    setClk((c) => ({ base: gameOf(c, at, speed), since: c.since != null ? at : null }));
     setNow(at);
+    writePrefs({ ...prefs, speed: s });
   };
   const toggleVoice = () => {
     const on = !voice;
-    setVoice(on);
+    writePrefs({ ...prefs, voice: on });
     if (on) { spoken.current = running ? autoIdx : -1; say(t('voiceTest')); } else { try { window.speechSynthesis.cancel(); } catch { /* ok */ } }
   };
 
