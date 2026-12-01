@@ -357,6 +357,18 @@ export async function setClanActivity(clanId: number, days: number | null) {
   await db.update(clans).set({ activityDays: value }).where(eq(clans.id, clanId));
 }
 
+/** Convite do Discord na forma canônica (https://discord.gg/<código>); null = vazio; false = não é convite do Discord. */
+export function normalizeDiscordInvite(raw: string): string | null | false {
+  const s = raw.trim();
+  if (!s) return null;
+  const m = /^(?:https?:\/\/)?(?:www\.)?(?:discord\.gg|discord(?:app)?\.com\/invite)\/([A-Za-z0-9-]{2,40})\/?$/i.exec(s);
+  return m ? `https://discord.gg/${m[1]}` : false;
+}
+
+export async function setClanDiscord(clanId: number, url: string | null) {
+  await db.update(clans).set({ discordUrl: url }).where(eq(clans.id, clanId));
+}
+
 /* ───────────────────────────── duplas ───────────────────────────── */
 
 /** Janela das duplas: partidas de perfil não reivindicado saem do banco com 45 dias (retention.ts). */

@@ -1,0 +1,1 @@
+ALTER TABLE "clans" ADD COLUMN "discord_url" text;

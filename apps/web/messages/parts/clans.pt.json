@@ -21,7 +21,8 @@
       "membersLine": "{game, plural, one {# membro} other {# membros}} no clã do jogo",
       "manualLine": "{count, plural, one {+ # incluído no site} other {+ # incluídos no site}}",
       "synced": "elenco atualizado {ago}",
-      "missing": "Este clã não aparece mais no jogo desde {date} (apagado ou renomeado). O elenco ficou como estava."
+      "missing": "Este clã não aparece mais no jogo desde {date} (apagado ou renomeado). O elenco ficou como estava.",
+      "discord": "Discord do clã"
     },
     "tabs": {
       "team": "Team game",
@@ -78,7 +79,9 @@
       "mark": "inativar",
       "markTitle": "Marcar {name} como inativo (sai do ranking mesmo jogando)",
       "unmark": "reativar",
-      "unmarkTitle": "Reativar {name} no ranking"
+      "unmarkTitle": "Reativar {name} no ranking",
+      "discord": "Link do Discord",
+      "discordHint": "Convite do servidor do clã (discord.gg/…). Aparece no topo da página. Deixe vazio pra tirar."
     },
     "ok": {
       "created": "Clã adicionado. Os membros vieram do clã do jogo.",
@@ -86,7 +89,9 @@
       "removed": "Membro tirado do clã.",
       "activity": "Janela de atividade salva.",
       "marked": "Membro marcado como inativo. Ele sai do ranking até alguém reativar.",
-      "unmarked": "Membro reativado."
+      "unmarked": "Membro reativado.",
+      "discord": "Link do Discord salvo.",
+      "discordRemoved": "Link do Discord tirado."
     },
     "err": {
       "not_found": "Nenhum clã com esse nome no jogo. Confira a tag na lista de clãs do jogo.",
@@ -96,7 +101,8 @@
       "forbidden": "Só o líder ou um oficial do clã no jogo pode fazer isso.",
       "ambiguous": "Mais de um jogador com esse nick. Use o profile_id ou o link da Steam.",
       "already": "Esse jogador já está no clã.",
-      "player_not_found": "Jogador não encontrado."
+      "player_not_found": "Jogador não encontrado.",
+      "discord": "Isso não parece um convite do Discord. Use um link como https://discord.gg/abc123."
     },
     "markedTag": "marcado inativo",
     "duos": {

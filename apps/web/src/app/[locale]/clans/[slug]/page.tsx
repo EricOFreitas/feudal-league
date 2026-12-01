@@ -11,15 +11,15 @@ import { Flag } from '@/components/flag';
 import { Link } from '@/i18n/navigation';
 import { SITE_TZ, agoParts } from '@/lib/format';
 import { getSession } from '@/lib/session';
-import { clanActivityAction, clanAddMemberAction, clanMemberInactiveAction, clanRemoveMemberAction } from '../actions';
+import { clanActivityAction, clanAddMemberAction, clanDiscordAction, clanMemberInactiveAction, clanRemoveMemberAction } from '../actions';
 
 type Props = {
   params: Promise<{ locale: string; slug: string }>;
   searchParams: Promise<{ mode?: string; week?: string; sort?: string; ok?: string; err?: string; name?: string }>;
 };
 
-const OKS = ['created', 'added', 'removed', 'activity', 'marked', 'unmarked'] as const;
-const ERRS = ['invalid', 'rate', 'api', 'forbidden', 'ambiguous', 'already', 'player_not_found'] as const;
+const OKS = ['created', 'added', 'removed', 'activity', 'marked', 'unmarked', 'discord', 'discordRemoved'] as const;
+const ERRS = ['invalid', 'rate', 'api', 'forbidden', 'ambiguous', 'already', 'player_not_found', 'discord'] as const;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
@@ -86,6 +86,11 @@ export default async function ClanPage({ params, searchParams }: Props) {
           {ago && <span className="text-parchment-400">{t('detail.synced', { ago: tc(`ago.${ago.key}`, { n: ago.n }) })}</span>}
         </p>
         {clan.missingSince && <p className="mt-2 text-sm text-crimson-500">{t('detail.missing', { date: dDate.format(clan.missingSince) })}</p>}
+        {clan.discordUrl && (
+          <p className="mt-4">
+            <a href={clan.discordUrl} target="_blank" rel="noopener noreferrer nofollow" className="btn btn-ghost hover:no-underline">{t('detail.discord')} ↗</a>
+          </p>
+        )}
       </header>
 
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_19rem]">
@@ -201,6 +206,18 @@ export default async function ClanPage({ params, searchParams }: Props) {
                     </select>
                     <button type="submit" className="btn btn-ghost shrink-0">{t('admin.save')}</button>
                   </div>
+                </div>
+              </form>
+
+              <form action={clanDiscordAction} className="panel p-5">
+                <div className="relative z-[1] space-y-2 text-sm">
+                  {hidden}
+                  <label htmlFor="clan-discord" className="block text-parchment-200">{t('admin.discord')}</label>
+                  <div className="flex gap-2">
+                    <input id="clan-discord" name="discord" type="text" inputMode="url" maxLength={200} defaultValue={clan.discordUrl ?? ''} placeholder="https://discord.gg/…" autoComplete="off" className={field} />
+                    <button type="submit" className="btn btn-ghost shrink-0">{t('admin.save')}</button>
+                  </div>
+                  <p className="text-xs text-parchment-400">{t('admin.discordHint')}</p>
                 </div>
               </form>
 

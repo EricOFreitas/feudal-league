@@ -21,7 +21,8 @@
       "membersLine": "{game, plural, one {# member} other {# members}} in the in-game clan",
       "manualLine": "{count, plural, one {+ # added on the site} other {+ # added on the site}}",
       "synced": "roster updated {ago}",
-      "missing": "This clan has not appeared in the game since {date} (deleted or renamed). The roster stays as it was."
+      "missing": "This clan has not appeared in the game since {date} (deleted or renamed). The roster stays as it was.",
+      "discord": "Clan Discord"
     },
     "tabs": {
       "team": "Team game",
@@ -78,7 +79,9 @@
       "mark": "deactivate",
       "markTitle": "Mark {name} inactive (off the ranking even while playing)",
       "unmark": "reactivate",
-      "unmarkTitle": "Reactivate {name} in the ranking"
+      "unmarkTitle": "Reactivate {name} in the ranking",
+      "discord": "Discord link",
+      "discordHint": "Invite to the clan server (discord.gg/…). Shows at the top of the page. Leave empty to remove it."
     },
     "ok": {
       "created": "Clan added. Members came from the in-game clan.",
@@ -86,7 +89,9 @@
       "removed": "Member removed from the clan.",
       "activity": "Activity window saved.",
       "marked": "Member marked inactive. They stay off the ranking until someone reactivates them.",
-      "unmarked": "Member reactivated."
+      "unmarked": "Member reactivated.",
+      "discord": "Discord link saved.",
+      "discordRemoved": "Discord link removed."
     },
     "err": {
       "not_found": "No clan with that name in the game. Check the tag in the game's clan list.",
@@ -96,7 +101,8 @@
       "forbidden": "Only the in-game clan leader or an officer can do that.",
       "ambiguous": "More than one player with that nickname. Use the profile_id or the Steam link.",
       "already": "That player is already in the clan.",
-      "player_not_found": "Player not found."
+      "player_not_found": "Player not found.",
+      "discord": "That does not look like a Discord invite. Use a link like https://discord.gg/abc123."
     },
     "markedTag": "marked inactive",
     "duos": {

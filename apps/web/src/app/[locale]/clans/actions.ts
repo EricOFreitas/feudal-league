@@ -1,7 +1,7 @@
 'use server';
 
 import { AoeApiError } from '@aoe2/aoe-api';
-import { CLAN_ADDS_PER_HOUR, addClanByName, addManualClanMember, canManageClan, clanAddsByIp, clanBySlug, removeManualClanMember, setClanActivity, setClanMemberInactive } from '@aoe2/sync';
+import { CLAN_ADDS_PER_HOUR, addClanByName, addManualClanMember, canManageClan, clanAddsByIp, clanBySlug, normalizeDiscordInvite, removeManualClanMember, setClanActivity, setClanDiscord, setClanMemberInactive } from '@aoe2/sync';
 import { redirect } from '@/i18n/navigation';
 import { checkAdditionLimit, recordAddition } from '@/lib/additions';
 import { isBot } from '@/lib/bots';
@@ -44,6 +44,18 @@ export async function clanActivityAction(fd: FormData) {
   const raw = String(fd.get('days') ?? '');
   await setClanActivity(clan!.id, raw === 'all' ? null : Number(raw));
   redirect({ href: `/clans/${clan!.slug}?ok=activity`, locale });
+}
+
+/** Link do convite do Discord; vazio tira o link. */
+export async function clanDiscordAction(fd: FormData) {
+  const locale = localeOf(fd);
+  const { clan, session } = await managedClan(fd);
+  if (!clan) redirect({ href: '/clans', locale });
+  if (!session) redirect({ href: `/clans/${clan!.slug}?err=forbidden`, locale });
+  const url = normalizeDiscordInvite(String(fd.get('discord') ?? '').slice(0, 200));
+  if (url === false) redirect({ href: `/clans/${clan!.slug}?err=discord#admin`, locale });
+  await setClanDiscord(clan!.id, url || null);
+  redirect({ href: `/clans/${clan!.slug}?ok=${url ? 'discord' : 'discordRemoved'}`, locale });
 }
 
 export async function clanAddMemberAction(fd: FormData) {

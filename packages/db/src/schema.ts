@@ -604,6 +604,8 @@ export const clans = pgTable('clans', {
   name: text('name').notNull(),
   fullName: text('full_name'),
   description: text('description'),
+  /** Convite do Discord do clã (https://discord.gg/<código>), posto pelo líder ou por um oficial; a descrição vem do jogo e é sobrescrita. */
+  discordUrl: text('discord_url'),
   /** Membros no clã do jogo na última leitura. */
   gameMemberCount: integer('game_member_count').notNull().default(0),
   /** Janela de atividade do ranking em dias (30, 60, 90); null = todos. */
