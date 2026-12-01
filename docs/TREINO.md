@@ -112,6 +112,13 @@ outras pesquisas do TC usam o início real na fila, não o clique.
 Linhas de match_metrics lidas antes desse deploy não têm `events`
 (a tela avisa).
 
+**Página de BOs e janela flutuante (30/11/2026).** `/build-orders` mostra as BOs passo a passo
+(`packages/sync/src/bo-steps.ts`: aldeões, tempo alvo, instrução; sem tempo, estimado por (aldeões − 3) × 25 s) e
+deixa o usuário montar a dele (`custom-build-orders.ts`, tabela `build_orders`). O treino
+(`apps/web/src/components/bo-trainer.tsx`) tem relógio no ritmo do jogo, passo atual e próximo, metas de Feudal e
+Castelos e voz; "Abrir janela flutuante" usa Document Picture-in-Picture e renderiza o mesmo painel lá por portal.
+Ainda não: conferir a BO do usuário depois da partida em team game (o analyzer lê, mas `match_metrics` só guarda 1v1).
+
 ### T3 — Foco de treino da semana
 
 Das últimas N análises do jogador, extrair o erro mais recorrente

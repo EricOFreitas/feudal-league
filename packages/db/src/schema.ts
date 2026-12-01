@@ -619,6 +619,28 @@ export const clans = pgTable('clans', {
   lastSyncError: text('last_sync_error'),
 });
 
+/** Build order montada por um usuário (/build-orders). Quem tem o link vê; só o dono edita. */
+export const buildOrders = pgTable(
+  'build_orders',
+  {
+    id: serial('id').primaryKey(),
+    /** Id aleatório da URL (8 caracteres; os ids das BOs de referência têm hífen e outro tamanho). */
+    publicId: varchar('public_id', { length: 12 }).notNull().unique(),
+    ownerUserId: integer('owner_user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    description: text('description'),
+    /** Passos: aldeões, tempo alvo em segundos de jogo (null = estimado pelos aldeões) e instrução. */
+    steps: jsonb('steps').$type<{ vils: number | null; at: number | null; text: string }[]>().notNull(),
+    /** Metas de chegada à Feudal e aos Castelos, em segundos de jogo. */
+    feudalAt: integer('feudal_at'),
+    castleAt: integer('castle_at'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index('build_orders_owner_idx').on(t.ownerUserId)],
+);
+export type CustomBuildOrder = typeof buildOrders.$inferSelect;
+
 /** Membro do clã no site: `game` vem do clã do jogo (com o cargo de lá); `manual` foi incluído pelo líder ou por um oficial. */
 export const clanMembers = pgTable(
   'clan_members',

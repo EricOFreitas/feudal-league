@@ -1,0 +1,112 @@
+{
+  "nav": {
+    "buildOrders": "Build orders"
+  },
+  "buildOrders": {
+    "title": "Build orders",
+    "kicker": "Treino",
+    "intro": "Escolha uma BO, abra a janela flutuante e jogue com ela por cima do jogo. Ela segue o relógio do jogo e mostra o passo atual e o próximo.",
+    "reference": "Referência",
+    "referenceHint": "Números genéricos de Arábia, civ sem bônus. Copie e ajuste pros seus tempos.",
+    "mine": "Minhas BOs",
+    "mineEmpty": "Você ainda não montou nenhuma BO. Copie uma de referência ou comece do zero.",
+    "loginHint": "Entre com a Steam pra montar as suas BOs e copiar as de referência.",
+    "create": "Montar uma BO",
+    "steps": "{count, plural, one {# passo} other {# passos}}",
+    "targetFeudal": "Feudal {time}",
+    "targetCastle": "Castelos {time}",
+    "custom": "BO montada por um jogador",
+    "copy": "Copiar e editar",
+    "edit": "Editar",
+    "delete": "Apagar",
+    "deleteConfirm": "Apagar de vez",
+    "shareHint": "Quem tiver o link vê esta BO. Só você edita.",
+    "checkHint": "Em partida 1v1 de liga, a página da análise confere esta BO marco a marco.",
+    "howTitle": "Como usar por cima do jogo",
+    "how": [
+      "No jogo, use o modo de tela cheia em janela (sem bordas). Em tela cheia exclusiva, o jogo cobre a janela.",
+      "A janela flutuante fica por cima de tudo no Chrome e no Edge. Em outros navegadores ela abre como janela comum.",
+      "Clique em ▶ quando a partida começar (0:00). Se atrasar, acerte com −5 e +5.",
+      "O relógio segue a velocidade do jogo: Normal (1,7) é a das ranqueadas.",
+      "Ligue a voz pra ouvir o próximo passo sem tirar o olho da partida."
+    ],
+    "ok": {
+      "created": "BO criada.",
+      "saved": "BO salva.",
+      "deleted": "BO apagada."
+    },
+    "err": {
+      "invalid": "Dê um nome e pelo menos um passo com texto.",
+      "forbidden": "Só quem montou a BO pode mudar.",
+      "limit": "Você chegou ao limite de BOs. Apague alguma pra montar outra."
+    },
+    "trainer": {
+      "title": "Treinar",
+      "start": "Começar",
+      "pause": "Pausar",
+      "reset": "Zerar",
+      "back5": "Voltar 5 s",
+      "fwd5": "Avançar 5 s",
+      "voiceOn": "Ligar voz",
+      "voiceOff": "Desligar voz",
+      "voiceTest": "Voz ligada",
+      "now": "Agora",
+      "next": "Próximo",
+      "in": "em {time}",
+      "vils": "{n} ald.",
+      "left": "faltam {time}",
+      "over": "passou {time}",
+      "prev": "Passo anterior",
+      "nextStep": "Próximo passo",
+      "follow": "Voltar a seguir o relógio",
+      "float": "Abrir janela flutuante",
+      "floatOpen": "A BO está na janela flutuante.",
+      "floatClose": "Fechar janela flutuante",
+      "speed": "Velocidade do jogo",
+      "speeds": {
+        "1": "Lenta (1,0)",
+        "1_5": "Casual (1,5)",
+        "1_7": "Normal (1,7)",
+        "2": "Rápida (2,0)"
+      },
+      "list": "Passos",
+      "col": {
+        "time": "Tempo",
+        "vils": "Ald.",
+        "step": "O que fazer"
+      },
+      "estimated": "estimado pelos aldeões",
+      "end": "Fim da BO."
+    },
+    "editor": {
+      "titleNew": "Montar uma BO",
+      "titleEdit": "Editar BO",
+      "copyOf": "Cópia de {name}",
+      "name": "Nome",
+      "description": "Descrição (opcional)",
+      "feudalAt": "Meta de chegada à Feudal",
+      "castleAt": "Meta de chegada aos Castelos",
+      "targetHint": "m:ss no relógio do jogo. Aparece na janela com quanto falta.",
+      "steps": "Passos",
+      "stepsHint": "Aldeões = quantos aldeões existem quando fazer o passo. Sem tempo, ele é estimado pelos aldeões (um a cada 25 s). Depois do clique pra Feudal, informe o tempo: a subida para o TC por 2:10.",
+      "vils": "Ald.",
+      "time": "Tempo",
+      "text": "O que fazer",
+      "textPlaceholder": "ex.: aldeões 7 a 10 na madeira",
+      "add": "Adicionar passo",
+      "up": "Subir",
+      "down": "Descer",
+      "remove": "Tirar",
+      "save": "Salvar",
+      "cancel": "Cancelar",
+      "badTime": "Tempo no formato m:ss, ex.: 16:40.",
+      "needName": "Dê um nome à BO.",
+      "needStep": "Escreva pelo menos um passo."
+    },
+    "card": {
+      "title": "Build orders por cima do jogo",
+      "text": "Siga uma BO numa janela flutuante que acompanha o relógio do jogo e avisa o próximo passo, até por voz. Monte a sua com os seus tempos.",
+      "link": "Ver as BOs"
+    }
+  }
+}

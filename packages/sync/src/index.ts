@@ -22,3 +22,5 @@ export * from './retention';
 export * from './replays';
 export * from './map-kind';
 export * from './clans';
+export * from './bo-steps';
+export * from './custom-build-orders';

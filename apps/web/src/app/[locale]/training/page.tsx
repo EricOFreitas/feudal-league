@@ -27,6 +27,7 @@ export default async function TrainingPage({ params }: { params: Promise<{ local
   const tn = await getTranslations('nav');
   const td = await getTranslations('division');
   const tch = await getTranslations('challenge');
+  const tb = await getTranslations('buildOrders');
   const site = t.raw('site.items') as SiteItem[];
   const order = t.raw('order.items') as string[];
   // foco de treino do jogador logado (T3)
@@ -52,6 +53,14 @@ export default async function TrainingPage({ params }: { params: Promise<{ local
           {EXT.map((s) => <a key={s} href={`#${s}`} className="tag no-underline hover:border-gold-500 hover:no-underline">{t(`ext.${s}.title`)}</a>)}
         </nav>
       </header>
+
+      <Link href="/build-orders" className="panel flex flex-col gap-4 p-5 !text-parchment-200 hover:border-gold-500 hover:no-underline sm:flex-row sm:items-center sm:justify-between">
+        <span>
+          <span className="block font-display text-lg text-gold-300">{tb('card.title')}</span>
+          <span className="mt-1 block text-sm leading-relaxed">{tb('card.text')}</span>
+        </span>
+        <span className="btn btn-primary flex-none">{tb('card.link')}</span>
+      </Link>
 
       <section id="focus" className="scroll-mt-6">
         <div className="rule mb-5"><span className="kicker">{t('focus.title')}</span></div>

@@ -379,3 +379,11 @@ analisador, alimentando o prompt. Guias em PT/EN escritos por você.
 - 30/11/2026 — Clãs: aba "Duplas" (pares de membros no mesmo time em 2v2 pra cima, ranqueadas e lobbies, 45 dias por
   causa da retenção; ordem por aproveitamento com mínimo de 10 jogos ou por número de jogos; cache de 10 min). Líder e
   oficiais marcam membro como inativo à mão (participação no clã), além da janela automática de atividade.
+- 30/11/2026 — Clãs: link do convite do Discord (`clans.discord_url`), posto pelo líder ou por um oficial; a descrição vem
+  do jogo e é sobrescrita, por isso campo próprio. Só aceita `discord.gg/…` ou `discord.com/invite/…`.
+- 30/11/2026 — Build orders pra seguir durante a partida (pedido do Eric: dificuldade de BO e de Castelos rápido).
+  Página `/build-orders` com as 5 de referência passo a passo e BOs montadas pelo usuário (Steam; quem tem o link vê, só
+  o dono edita; limite de 50). "Janela flutuante" pelo Document Picture-in-Picture do Chrome/Edge (fica por cima do jogo
+  em tela cheia sem bordas; outros navegadores abrem popup comum), relógio no ritmo do jogo (Normal 1,7), voz opcional
+  pelo speechSynthesis do navegador. Nada lê a memória do jogo (risco de anti-cheat): a janela só segue o relógio.
+  Conferir a BO depois da partida em team game fica pra depois do teste do Eric (hoje só 1v1 de liga, na análise).

@@ -1,0 +1,112 @@
+{
+  "nav": {
+    "buildOrders": "Build orders"
+  },
+  "buildOrders": {
+    "title": "Build orders",
+    "kicker": "Training",
+    "intro": "Pick a build order, open the floating window and play with it on top of the game. It follows the game clock and shows the current and the next step.",
+    "reference": "Reference",
+    "referenceHint": "Generic Arabia numbers, civ without bonuses. Copy and adjust to your timings.",
+    "mine": "My build orders",
+    "mineEmpty": "You have not made any build order yet. Copy a reference one or start from scratch.",
+    "loginHint": "Sign in with Steam to make your own build orders and copy the reference ones.",
+    "create": "Make a build order",
+    "steps": "{count, plural, one {# step} other {# steps}}",
+    "targetFeudal": "Feudal {time}",
+    "targetCastle": "Castle {time}",
+    "custom": "Build order made by a player",
+    "copy": "Copy and edit",
+    "edit": "Edit",
+    "delete": "Delete",
+    "deleteConfirm": "Delete for good",
+    "shareHint": "Anyone with the link can see this build order. Only you can edit it.",
+    "checkHint": "In a 1v1 league match, the analysis page checks this build order step by step.",
+    "howTitle": "How to use it on top of the game",
+    "how": [
+      "In the game, use windowed fullscreen (borderless). In exclusive fullscreen the game covers the window.",
+      "The floating window stays on top of everything in Chrome and Edge. Other browsers open it as a regular window.",
+      "Click ▶ when the match starts (0:00). If you are late, fix it with −5 and +5.",
+      "The clock follows the game speed: Normal (1.7) is the ranked speed.",
+      "Turn on the voice to hear the next step without looking away from the match."
+    ],
+    "ok": {
+      "created": "Build order created.",
+      "saved": "Build order saved.",
+      "deleted": "Build order deleted."
+    },
+    "err": {
+      "invalid": "Give it a name and at least one step with text.",
+      "forbidden": "Only whoever made the build order can change it.",
+      "limit": "You reached the build order limit. Delete one to make another."
+    },
+    "trainer": {
+      "title": "Train",
+      "start": "Start",
+      "pause": "Pause",
+      "reset": "Reset",
+      "back5": "Back 5 s",
+      "fwd5": "Forward 5 s",
+      "voiceOn": "Turn voice on",
+      "voiceOff": "Turn voice off",
+      "voiceTest": "Voice on",
+      "now": "Now",
+      "next": "Next",
+      "in": "in {time}",
+      "vils": "{n} vils",
+      "left": "{time} left",
+      "over": "{time} over",
+      "prev": "Previous step",
+      "nextStep": "Next step",
+      "follow": "Follow the clock again",
+      "float": "Open floating window",
+      "floatOpen": "The build order is in the floating window.",
+      "floatClose": "Close floating window",
+      "speed": "Game speed",
+      "speeds": {
+        "1": "Slow (1.0)",
+        "1_5": "Casual (1.5)",
+        "1_7": "Normal (1.7)",
+        "2": "Fast (2.0)"
+      },
+      "list": "Steps",
+      "col": {
+        "time": "Time",
+        "vils": "Vils",
+        "step": "What to do"
+      },
+      "estimated": "estimated from villagers",
+      "end": "End of the build order."
+    },
+    "editor": {
+      "titleNew": "Make a build order",
+      "titleEdit": "Edit build order",
+      "copyOf": "Copy of {name}",
+      "name": "Name",
+      "description": "Description (optional)",
+      "feudalAt": "Feudal Age arrival target",
+      "castleAt": "Castle Age arrival target",
+      "targetHint": "m:ss on the game clock. The window shows how much time is left.",
+      "steps": "Steps",
+      "stepsHint": "Vils = how many villagers exist when you do the step. Without a time, it is estimated from villagers (one every 25 s). After the Feudal click, type the time: advancing stops the TC for 2:10.",
+      "vils": "Vils",
+      "time": "Time",
+      "text": "What to do",
+      "textPlaceholder": "e.g. villagers 7 to 10 on wood",
+      "add": "Add step",
+      "up": "Move up",
+      "down": "Move down",
+      "remove": "Remove",
+      "save": "Save",
+      "cancel": "Cancel",
+      "badTime": "Time as m:ss, e.g. 16:40.",
+      "needName": "Give the build order a name.",
+      "needStep": "Write at least one step."
+    },
+    "card": {
+      "title": "Build orders on top of the game",
+      "text": "Follow a build order in a floating window that tracks the game clock and calls the next step, even by voice. Make your own with your timings.",
+      "link": "See build orders"
+    }
+  }
+}
