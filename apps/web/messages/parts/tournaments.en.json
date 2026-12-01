@@ -91,7 +91,8 @@
       "qualify": "qualify for the knockout",
       "tiebreak": "Tiebreak: head-to-head among tied teams, MB (Median-Buchholz: opponents' points without the best and the worst; 0 until round 2), map difference.",
       "col": {
-        "maps": "Maps",
+        "maps": "Diff",
+        "mapsTitle": "Map difference: maps won minus maps lost across all series. A bye adds no maps.",
         "mb": "MB",
         "mbTitle": "Median-Buchholz: opponents' points, without the best and the worst"
       },

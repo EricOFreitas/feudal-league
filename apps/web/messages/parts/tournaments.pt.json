@@ -91,7 +91,8 @@
       "qualify": "classificam para o mata-mata",
       "tiebreak": "Desempate: confronto direto entre os empatados, MB (Median-Buchholz: soma dos pontos dos adversários sem o melhor e o pior; 0 até a 2ª rodada), saldo de mapas.",
       "col": {
-        "maps": "Mapas",
+        "maps": "Saldo",
+        "mapsTitle": "Saldo de mapas: mapas vencidos menos mapas perdidos em todas as séries. Folga não conta mapa.",
         "mb": "MB",
         "mbTitle": "Median-Buchholz: soma dos pontos dos adversários, sem o melhor e o pior"
       },

@@ -10,7 +10,7 @@ type Labels = {
   report: (name: string) => string;
   undo: string;
   tiebreak: string;
-  col: { rank: string; team: string; w: string; l: string; maps: string; mb: string; mbTitle: string; pts: string };
+  col: { rank: string; team: string; w: string; l: string; maps: string; mapsTitle: string; mb: string; mbTitle: string; pts: string };
   plan: { title: (n: number) => string; hint: string; vs: string; bye: string; submit: (n: number) => string };
   undoRound: (n: number) => string;
   undoRoundHint: string;
@@ -61,7 +61,7 @@ export function SwissStage({ rows, matches, teams, advance, isOwner, plan, activ
                 <th className="py-1 text-left font-normal">{labels.col.team}</th>
                 <th className="py-1 text-center font-normal">{labels.col.w}</th>
                 <th className="py-1 text-center font-normal">{labels.col.l}</th>
-                <th className="py-1 text-center font-normal">{labels.col.maps}</th>
+                <th className="py-1 text-center font-normal" title={labels.col.mapsTitle}>{labels.col.maps}</th>
                 <th className="py-1 text-center font-normal" title={labels.col.mbTitle}>{labels.col.mb}</th>
                 <th className="py-1 text-right font-normal">{labels.col.pts}</th>
               </tr>

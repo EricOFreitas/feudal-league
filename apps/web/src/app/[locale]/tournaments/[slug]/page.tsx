@@ -284,7 +284,7 @@ export default async function TournamentPage({ params, searchParams }: Props) {
                 labels={{
                   roundOf: (n) => t('swiss.roundOf', { n, total: tour.swissRounds }), bye: (name) => t('swiss.bye', { name }),
                   qualify: t('swiss.qualify'), report: (name) => t('groupStage.report', { name }), undo: t('admin.undo'), tiebreak: t('swiss.tiebreak'),
-                  col: { rank: '#', team: t('col.team'), w: t('col.w'), l: t('col.l'), maps: t('swiss.col.maps'), mb: t('swiss.col.mb'), mbTitle: t('swiss.col.mbTitle'), pts: t('col.pts') },
+                  col: { rank: '#', team: t('col.team'), w: t('col.w'), l: t('col.l'), maps: t('swiss.col.maps'), mapsTitle: t('swiss.col.mapsTitle'), mb: t('swiss.col.mb'), mbTitle: t('swiss.col.mbTitle'), pts: t('col.pts') },
                   plan: { title: (n) => t('swiss.plan.title', { n }), hint: t('swiss.plan.hint'), vs: t('next.vs'), bye: t('swiss.plan.bye'), submit: (n) => t('swiss.plan.submit', { n }) },
                   undoRound: (n) => t('swiss.undoRound', { n }), undoRoundHint: t('swiss.undoRoundHint'),
                 }}
