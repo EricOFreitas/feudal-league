@@ -222,6 +222,8 @@ export async function autoLeagueProfileIds(): Promise<number[]> {
 }
 
 export const RM_1V1_MATCHTYPE = 6;
+/** Partidas que entraram no banco há até esse tempo entram na detecção (folga pra ciclos que falharem). */
+const DETECT_WINDOW = '2 days';
 const LOBBY_MATCHTYPE = 0;
 
 /** Tipos de partida que contam em cada escopo; null = qualquer 1v1. */
@@ -271,7 +273,10 @@ export async function detectLeagueMatches(): Promise<number> {
     const divById = new Map(divs.map((d) => [d.id, d]));
     const types = matchTypesOf(league.matchScope);
 
-    // partidas 1v1 terminadas depois do início da temporada em que pelo menos um membro jogou, ainda não registradas
+    // partidas 1v1 terminadas depois do início da temporada em que pelo menos um membro jogou, ainda não registradas,
+    // e que entraram no banco nos últimos DETECT_WINDOW (a detecção roda a cada ciclo logo depois do sync). Sem essa
+    // janela, cada ciclo reprocessava o mês inteiro: ~99 mil partidas que nunca contam (membro × não membro), 13 s
+    // no fim de novembro de 2026.
     const candidates = await db.execute<Candidate>(sql`
       select mm.match_id, m.completed_at, m.matchtype_id,
              array_agg(mm.profile_id order by mm.profile_id) as profiles,
@@ -282,12 +287,13 @@ export async function detectLeagueMatches(): Promise<number> {
       join matches m on m.id = mm.match_id
       where ${types ? sql`m.matchtype_id in ${types} and` : sql``} m.completed_at > ${season.startedAt.toISOString()}::timestamptz
         ${season.endsAt ? sql`and m.completed_at <= ${season.endsAt.toISOString()}::timestamptz` : sql``}
-        and (select count(*) from match_members x where x.match_id = mm.match_id) = 2
+        and m.created_at > now() - ${sql.raw(`interval '${DETECT_WINDOW}'`)}
         and exists (select 1 from match_members y join players p on p.profile_id = y.profile_id
                     join league_members lm on lm.player_id = p.id
                     where y.match_id = mm.match_id and lm.season_id = ${season.id} and lm.left_at is null)
         and not exists (select 1 from league_matches x where x.season_id = ${season.id} and x.match_id = mm.match_id)
       group by mm.match_id, m.completed_at, m.matchtype_id
+      having count(*) = 2
       order by m.completed_at asc
     `);
 

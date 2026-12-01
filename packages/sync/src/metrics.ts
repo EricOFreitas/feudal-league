@@ -173,8 +173,22 @@ const COLUMNS: Record<MetricKey, PgColumn> = {
   tcIdleS: matchMetrics.tcIdleS, firstMilitaryS: matchMetrics.firstMilitaryS, apm: matchMetrics.apm,
 };
 
+/** Medianas mudam devagar (métricas novas entram a cada ciclo do worker) e a consulta leva ~1 s: cache de 10 min. */
+const BENCH_TTL_MS = 10 * 60 * 1000;
+const benchCache = new Map<string, { at: number; value: Promise<Map<number, DivisionBenchmark>> }>();
+
 /** Quartis por divisão de uma liga (últimos 90 dias, só linhas ok), num tipo de mapa ou em todos. divisionId → benchmark. */
-export async function benchmarksForLeague(leagueId: number, kind?: MapKind): Promise<Map<number, DivisionBenchmark>> {
+export function benchmarksForLeague(leagueId: number, kind?: MapKind): Promise<Map<number, DivisionBenchmark>> {
+  const key = `${leagueId}:${kind ?? 'all'}`;
+  const hit = benchCache.get(key);
+  if (hit && Date.now() - hit.at < BENCH_TTL_MS) return hit.value;
+  const value = queryBenchmarks(leagueId, kind);
+  benchCache.set(key, { at: Date.now(), value });
+  value.catch(() => benchCache.delete(key));
+  return value;
+}
+
+async function queryBenchmarks(leagueId: number, kind?: MapKind): Promise<Map<number, DivisionBenchmark>> {
   const since = new Date(Date.now() - BENCHMARK_DAYS * 24 * 60 * 60 * 1000);
   const sel: Record<string, unknown> = { divisionId: matchMetrics.divisionId, samples: sql<number>`count(*)::int` };
   for (const k of METRIC_KEYS) for (const p of [25, 50, 75]) {

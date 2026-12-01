@@ -144,14 +144,18 @@ async function computeShared(period: HomePeriod) {
   const streak = members
     .filter((m) => (m.streak ?? 0) > 0 && m.lastMatchAt != null && m.lastMatchAt > weekAgo)
     .sort((a, b) => b.streak! - a.streak!)[0] ?? null;
+  // começa pelos membros e usa o índice (profile_id, match_id) só a partir do menor id das partidas da semana;
+  // juntar o histórico inteiro e filtrar depois levava 17 s (medido em 01/12/2026)
   const [upset] = await db.execute<{ profile_id: number; opponent: string | null; gap: number }>(sql`
+    with wk as materialized (select id from matches where completed_at > ${weekAgo.toISOString()}::timestamptz),
+         since as materialized (select coalesce(min(id), 9223372036854775807) as id from wk)
     select w.profile_id, l.alias as opponent, (l.old_rating - w.old_rating)::int as gap
-    from match_members w
-    join match_members l on l.match_id = w.match_id and l.profile_id <> w.profile_id
-    join matches m on m.id = w.match_id
-    join players p on p.profile_id = w.profile_id
-    join league_members lm on lm.player_id = p.id and lm.season_id = ${season.id} and lm.left_at is null
-    where m.matchtype_id = ${RM_1V1_MATCHTYPE} and m.completed_at > ${weekAgo.toISOString()}::timestamptz and w.outcome = 1 and l.outcome = 0
+    from league_members lm
+    join players p on p.id = lm.player_id
+    join match_members w on w.profile_id = p.profile_id and w.match_id >= (select id from since) and w.outcome = 1
+    join matches m on m.id = w.match_id and m.matchtype_id = ${RM_1V1_MATCHTYPE} and m.completed_at > ${weekAgo.toISOString()}::timestamptz
+    join match_members l on l.match_id = w.match_id and l.profile_id <> w.profile_id and l.outcome = 0
+    where lm.season_id = ${season.id} and lm.left_at is null
     order by gap desc limit 1
   `);
   const [busiest] = await db.execute<{ player_id: number; n: number }>(sql`

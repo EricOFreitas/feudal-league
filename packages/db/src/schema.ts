@@ -86,7 +86,8 @@ export const matches = pgTable(
     completedAt: timestamp('completed_at', { withTimezone: true }).notNull(),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [index('matches_completed_idx').on(t.completedAt)],
+  // created_at = quando a partida entrou no banco (a detecção de partidas de liga só olha as que entraram há pouco)
+  (t) => [index('matches_completed_idx').on(t.completedAt), index('matches_created_idx').on(t.createdAt)],
 );
 
 /** Participante. Guarda profile_id direto: nem todo participante tem registro em players. */
