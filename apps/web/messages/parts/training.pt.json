@@ -75,35 +75,62 @@
     "title": "Como treinar",
     "intro": "O que o site mede nas suas partidas, o que fazer com isso e as ferramentas de fora que valem a pena. Tudo grátis.",
     "site": {
-      "title": "O que o site faz por você",
+      "title": "No site",
       "items": [
         {
+          "key": "bo",
+          "name": "Build orders por cima do jogo",
+          "what": "Janela flutuante que acompanha o relógio do jogo e avisa o próximo passo, até por voz. Monte a sua com os seus tempos.",
+          "note": "Em breve: cenário de treino dentro do jogo.",
+          "href": "/build-orders",
+          "link": "Ver as BOs"
+        },
+        {
+          "key": "nums",
           "name": "Seus números contra a divisão",
-          "what": "Toda partida de liga tem a gravação lida pelo site, sem IA: chegada às eras, aldeões aos 10, 15 e 20 minutos, Centro da Cidade parado, primeira unidade militar e ações por minuto. A tabela no seu perfil e na análise compara você com a mediana da sua divisão e da de cima. O foco de treino escolhe, dessas, o número que mais ficou atrás.",
+          "what": "Toda partida de liga tem a gravação lida, sem IA: eras, aldeões, Centro parado, primeira unidade militar e APM, ao lado da mediana da sua divisão.",
           "href": "/me",
           "link": "Ver meu perfil"
         },
         {
+          "key": "ai",
           "name": "Análise da partida com IA",
-          "what": "Três por dia, grátis. A IA recebe os seus números e os da divisão e escreve o que decidiu a partida e o que treinar. Peça na lista de partidas do seu perfil.",
+          "what": "A IA recebe os seus números e os da divisão e escreve o que decidiu a partida e o que treinar.",
           "href": "/me",
           "link": "Minhas partidas"
         },
         {
+          "key": "spar",
           "name": "Treino na liga",
-          "what": "Na página da sua divisão, clique em Quero treinar. Quem está disponível aparece na lista por 2 horas; quando um de vocês abre o lobby no jogo, o botão Entrar no lobby aparece e abre o jogo direto nele. Quem é da divisão de cima pode se oferecer como mentor.",
+          "what": "Fique disponível por 2 horas na sua divisão; quando um abre o lobby, o botão Entrar no lobby abre o jogo direto nele. Quem é da divisão de cima pode mentorar.",
           "href": "/leagues/global",
-          "link": "Liga Global"
+          "link": "Ir pra Liga Global"
         }
-      ]
+      ],
+      "read": "{n, plural, =1 {1 partida recente lida} other {# partidas recentes lidas}}",
+      "aiLeft": "{left} de {limit} restantes hoje",
+      "aiFree": "{limit} por dia, grátis",
+      "sparring": "{n, plural, =0 {Ninguém disponível agora na {division}} =1 {1 disponível agora na {division}} other {# disponíveis agora na {division}}}"
     },
     "order": {
       "title": "Em que ordem treinar",
       "items": [
-        "Escolha uma build order só e repita até sair sem pensar. Os sites abaixo têm as mais comuns com a divisão de aldeões em cada passo.",
-        "Jogue e olhe a tabela: Centro da Cidade parado e aldeões aos 10 minutos são os dois números que mais separam divisões. Resolva esses antes de pensar em micro.",
-        "Quando os números da Idade Feudal estiverem na mediana da divisão de cima, passe pra chegada à Idade dos Castelos.",
-        "Peça análise com IA nas derrotas que você não entendeu, não em todas. Treino com alguém da sua divisão vale mais que mais uma ranqueada."
+        {
+          "title": "Uma build order só",
+          "text": "Escolha uma e repita até sair sem pensar. Use a janela de BO por cima do jogo."
+        },
+        {
+          "title": "Centro parado e aldeões",
+          "text": "São os dois números que mais separam divisões. Resolva antes de pensar em micro."
+        },
+        {
+          "title": "Depois, Castelos",
+          "text": "Com a Feudal na mediana da divisão de cima, passe pra chegada aos Castelos."
+        },
+        {
+          "title": "IA e treino na liga",
+          "text": "IA só nas derrotas que você não entendeu. Treino com alguém da divisão vale mais que outra ranqueada."
+        }
       ]
     },
     "ext": {
@@ -218,10 +245,34 @@
     "inGame": "no jogo",
     "roadmap": "O que vem a seguir no site: um cenário de treino de build order feito pelo site, pra jogar dentro do jogo.",
     "focus": {
-      "title": "Seu foco de treino",
+      "title": "Foco de treino",
       "login": "Entre com Steam pra ver o seu foco de treino: o número que mais ficou atrás da sua divisão nas últimas partidas.",
       "noPlayer": "Seu jogador ainda não foi ligado à conta. Abra a sua página pra fazer isso.",
       "profile": "Ver meu perfil"
+    },
+    "now": {
+      "title": "Seu treino agora",
+      "loginTitle": "Seu foco de treino e o desafio da semana",
+      "loginText": "Entre com a Steam pra ver o número que mais ficou atrás da sua divisão e acompanhar o desafio desta semana.",
+      "loginBtn": "Entrar com Steam",
+      "until": "até {date}",
+      "target": "Alvo na {division}: <v>{value}</v>. Vale em {n} partidas de liga; conta sozinho pela gravação.",
+      "badge": "Quem cumpre ganha o badge Desafiante no perfil.",
+      "how": "Como melhorar",
+      "numbers": "Ver meus números"
+    },
+    "outside": {
+      "title": "Ferramentas de fora",
+      "filter": "Tipo de ferramenta",
+      "all": "Todas",
+      "newTab": "(abre em nova aba)",
+      "cat": {
+        "bo": "Build orders",
+        "hotkeys": "Hotkeys",
+        "micro": "Micro",
+        "review": "Rever a partida",
+        "qol": "Mods"
+      }
     }
   },
   "bo": {

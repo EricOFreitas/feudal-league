@@ -35,7 +35,8 @@
       "step1": "Combine com o adversário e crie um lobby {size} no jogo.",
       "step2": "Jogue normalmente. Não precisa de print nem de reporte.",
       "step3": "O resultado aparece aqui na próxima sincronização.",
-      "playAll": "{n} jogos, todos valem ponto"
+      "playAll": "{n} jogos, todos valem ponto",
+      "how": "Como jogar"
     },
     "more": "Ver mais torneios",
     "showing": "Mostrando {n} de {total}",
@@ -51,7 +52,14 @@
       "won": "Venceu {name}",
       "lost": "Perdeu pra {name}",
       "pending": "a definir",
-      "or": "{a} ou {b}"
+      "or": "{a} ou {b}",
+      "mine": "Seu caminho",
+      "wonScore": "Venceu {score}",
+      "lostScore": "Perdeu {score}",
+      "bye": "Folga",
+      "standingLabel": "Classificação",
+      "standing": "{pos}º · top {adv} avança",
+      "groupStanding": "{pos}º no grupo {g} · top {adv} avança"
     },
     "status": {
       "swiss": "Fase suíça"
@@ -86,7 +94,12 @@
       "playAllLine": "rodadas com {n} jogos",
       "nextPlayAll": "{n} jogos, todos jogados; a série vale 1 ponto",
       "roundOf": "Rodada {n} de {total}",
-      "intro": "{rounds} rodadas: quem vence enfrenta quem venceu, sem repetir adversário. Vencer a série vale 1 ponto. Depois da última rodada, os {adv} primeiros vão para o mata-mata: o melhor colocado enfrenta o último classificado, e assim por diante.",
+      "intro": "{rounds} rodadas: quem vence enfrenta quem venceu, sem repetir adversário. Vencer a série vale 1 ponto. Depois da última rodada, os {adv} primeiros vão para o mata-mata.",
+      "tiebreakToggle": "Desempate",
+      "tiebreakBody": "Confronto direto entre os empatados, MB (Median-Buchholz: soma dos pontos dos adversários sem o melhor e o pior; 0 até a 2ª rodada), saldo de mapas.",
+      "cutNote": "A linha dourada marca o corte: do 1º ao {adv}º classificam para o mata-mata.",
+      "empty": "A rodada 1 sai quando a organização montar.",
+      "planNotice": "Você já pode montar a rodada {n} na <a>aba Organização</a>.",
       "bye": "folga: {name} (conta como vitória)",
       "qualify": "classificam para o mata-mata",
       "tiebreak": "Desempate: confronto direto entre os empatados, MB (Median-Buchholz: soma dos pontos dos adversários sem o melhor e o pior; 0 até a 2ª rodada), saldo de mapas.",
@@ -106,7 +119,7 @@
       "undoRoundHint": "Apaga os confrontos desta rodada. Só aparece enquanto nenhum jogo dela foi registrado.",
       "created": "Rodada criada.",
       "undone": "Rodada desfeita.",
-      "startHint": "Monte a rodada 1 na <a>fase suíça</a>. Depois disso não entram mais times.",
+      "startHint": "Depois da rodada 1 não entram mais times.",
       "bracketLater": "A chave fica disponível depois da rodada {total}."
     },
     "err": {
@@ -129,7 +142,92 @@
       "today": "hoje",
       "tomorrow": "amanhã",
       "scheduled": "Horário salvo. Já aparece na agenda.",
-      "unscheduled": "Horário retirado. O confronto voltou para \"a marcar\"."
+      "unscheduled": "Horário retirado. O confronto voltou para \"a marcar\".",
+      "hint": "Horário de Brasília. A organização ou um jogador dos times marca o horário."
+    },
+    "tabs": {
+      "label": "Seções do torneio",
+      "overview": "Visão geral",
+      "swiss": "Fase suíça",
+      "groups": "Grupos",
+      "bracket": "Chave",
+      "teams": "Times",
+      "rules": "Regras",
+      "admin": "Organização"
+    },
+    "rulesLink": "Regras e mapas",
+    "rulesLinkPlain": "Regras completas",
+    "roundsPlayed": "{done} de {total} confrontos jogados",
+    "standingsTop": "Classificação · top {n}",
+    "standingsLeaders": "Líderes dos grupos",
+    "standingsMeta": "{w}V {l}D · {diff}",
+    "leaderMeta": "{pts} pts · {w}V {l}D",
+    "seeFullTable": "Ver tabela completa →",
+    "championTitle": "Campeão",
+    "finalLine": "Final: {a} {sa}–{sb} {b}",
+    "roundChip": "Rodada {n}",
+    "roundChipCurrent": "Rodada {n} · atual",
+    "matchesTitle": "Confrontos",
+    "matchTbd": "a marcar",
+    "bracketEmpty": {
+      "title": "A chave ainda não saiu",
+      "text": "A organização gera a chave com os times confirmados.",
+      "swissTitle": "A chave sai depois da rodada {total}",
+      "swissText": "A organização gera o mata-mata com os {adv} primeiros: o 1º enfrenta o {adv}º, o 2º o {adv2}º, e assim por diante.",
+      "swissTextShort": "A organização gera o mata-mata com os {adv} primeiros da classificação.",
+      "groupsTitle": "A chave sai quando os grupos terminarem",
+      "groupsText": "A organização gera o mata-mata com os {adv} primeiros de cada grupo, cruzando os grupos."
+    },
+    "bracketPreview": "Se acabasse hoje · {round}",
+    "teamsSearch": "Buscar time ou jogador",
+    "teamsInfo": "{n, plural, =0 {nenhum time confirmado} =1 {1 time confirmado} other {# times confirmados}}",
+    "teamsPending": "{n} aguardando confirmação",
+    "teamsShown": "{n} de {total} times",
+    "teamCol": {
+      "seed": "Seed",
+      "team": "Time",
+      "players": "Jogadores",
+      "captain": "Capitão",
+      "status": "Situação",
+      "actions": "Ações"
+    },
+    "overviewEmpty": {
+      "startSwiss": "O torneio começa quando a organização montar a rodada 1.",
+      "startGroups": "O torneio começa quando a organização sortear os grupos.",
+      "startBracket": "O torneio começa quando a organização gerar a chave.",
+      "idle": "Nenhum confronto aberto agora.",
+      "teams": "Ver times →",
+      "bracket": "Ver chave →"
+    },
+    "rulesTab": {
+      "rules": "Regras",
+      "maps": "Mapas",
+      "format": "Formato",
+      "swiss": "Suíço",
+      "groups": "Grupos",
+      "knockout": "Mata-mata",
+      "swissPlayAll": "{rounds} rodadas, {n} jogos cada",
+      "swissBestOf": "{rounds} rodadas, melhor de {n}",
+      "groupsPlayAll": "{n} jogos, todos valem ponto",
+      "knockoutTeams": "{n} times, melhor de {bo}"
+    },
+    "groupStage": {
+      "cutNote": "A linha dourada marca o corte: os {n} primeiros de cada grupo vão para o mata-mata.",
+      "empty": "Os grupos saem quando a organização sortear."
+    },
+    "admin": {
+      "added": "Time adicionado.",
+      "withdrawShort": "Retirar",
+      "captainShort": "Capitão",
+      "teamsNote": "Capitão e retirada de times ficam na aba <a>Times</a>.",
+      "reportHint": "O portal registra sozinho quando acha a partida no histórico. Use só quando o jogo não aparecer.",
+      "match": "Confronto",
+      "gameWinner": "Vencedor do jogo",
+      "tournament": "Torneio",
+      "nextRound": "A rodada {n} é montada quando todos fecharem.",
+      "undoTitle": "Desfazer jogo",
+      "undoHint": "Tira o último jogo registrado do confronto.",
+      "undoShort": "Desfazer"
     }
   }
 }

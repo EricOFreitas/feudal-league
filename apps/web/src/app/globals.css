@@ -187,6 +187,31 @@ a:hover { color: var(--color-gold-400); text-decoration: underline; text-decorat
   background: rgba(0, 0, 0, 0.25);
 }
 
+/* Botão de filtro (rodada, categoria, tipo de partida). Ativo com aria-pressed="true", aria-current ou .chip-on (v5). */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  padding: 0.25rem 0.6rem;
+  border-radius: 3px;
+  border: 1px solid var(--color-gold-700);
+  color: var(--color-parchment-400);
+  background: transparent;
+  cursor: pointer;
+  text-decoration: none;
+}
+.chip:hover { color: var(--color-gold-300); text-decoration: none; }
+.chip[aria-pressed='true'], .chip[aria-current], .chip-on {
+  border-color: var(--color-gold-500);
+  background: rgba(138, 100, 36, 0.3);
+  color: var(--color-gold-300);
+}
+
 .row-win { border-left: 3px solid var(--color-moss-500); }
 .row-loss { border-left: 3px solid var(--color-crimson-500); }
 }

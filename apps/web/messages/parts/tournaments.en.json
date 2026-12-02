@@ -35,7 +35,8 @@
       "step1": "Agree on a time with your opponent and create a {size} lobby in the game.",
       "step2": "Just play. No screenshot or report needed.",
       "step3": "The result shows up here on the next sync.",
-      "playAll": "{n} games, all worth points"
+      "playAll": "{n} games, all worth points",
+      "how": "How to play"
     },
     "more": "Show more tournaments",
     "showing": "Showing {n} of {total}",
@@ -51,7 +52,14 @@
       "won": "Beat {name}",
       "lost": "Lost to {name}",
       "pending": "TBD",
-      "or": "{a} or {b}"
+      "or": "{a} or {b}",
+      "mine": "Your path",
+      "wonScore": "Won {score}",
+      "lostScore": "Lost {score}",
+      "bye": "Bye",
+      "standingLabel": "Standing",
+      "standing": "{pos, selectordinal, one {#st} two {#nd} few {#rd} other {#th}} · top {adv} advance",
+      "groupStanding": "{pos, selectordinal, one {#st} two {#nd} few {#rd} other {#th}} in group {g} · top {adv} advance"
     },
     "status": {
       "swiss": "Swiss stage"
@@ -86,7 +94,12 @@
       "playAllLine": "rounds of {n} games",
       "nextPlayAll": "{n} games, all played; the series is worth 1 point",
       "roundOf": "Round {n} of {total}",
-      "intro": "{rounds} rounds: winners face winners, with no rematches. Winning a series is worth 1 point. After the last round, the top {adv} go to the knockout: the best placed team faces the lowest qualifier, and so on.",
+      "intro": "{rounds} rounds: winners face winners, with no rematches. Winning a series is worth 1 point. After the last round, the top {adv} go to the knockout.",
+      "tiebreakToggle": "Tiebreak",
+      "tiebreakBody": "Head-to-head among tied teams, MB (Median-Buchholz: opponents' points without the best and the worst; 0 until round 2), map difference.",
+      "cutNote": "The gold line marks the cut: 1st to {adv, selectordinal, one {#st} two {#nd} few {#rd} other {#th}} qualify for the knockout.",
+      "empty": "Round 1 comes out when the organizers set it up.",
+      "planNotice": "You can set up round {n} in the <a>Organizer tab</a>.",
       "bye": "bye: {name} (counts as a win)",
       "qualify": "qualify for the knockout",
       "tiebreak": "Tiebreak: head-to-head among tied teams, MB (Median-Buchholz: opponents' points without the best and the worst; 0 until round 2), map difference.",
@@ -106,7 +119,7 @@
       "undoRoundHint": "Deletes this round's matches. Only shown while none of its games has been recorded.",
       "created": "Round created.",
       "undone": "Round undone.",
-      "startHint": "Set up round 1 in the <a>Swiss stage</a>. After that no more teams can join.",
+      "startHint": "After round 1 no more teams can join.",
       "bracketLater": "The bracket becomes available after round {total}."
     },
     "err": {
@@ -129,7 +142,92 @@
       "today": "today",
       "tomorrow": "tomorrow",
       "scheduled": "Time saved. It now shows on the schedule.",
-      "unscheduled": "Time removed. The match is back to \"to be scheduled\"."
+      "unscheduled": "Time removed. The match is back to \"to be scheduled\".",
+      "hint": "Brasília time. The organizers or a player from either team sets the time."
+    },
+    "tabs": {
+      "label": "Tournament sections",
+      "overview": "Overview",
+      "swiss": "Swiss stage",
+      "groups": "Groups",
+      "bracket": "Bracket",
+      "teams": "Teams",
+      "rules": "Rules",
+      "admin": "Organizer"
+    },
+    "rulesLink": "Rules and maps",
+    "rulesLinkPlain": "Full rules",
+    "roundsPlayed": "{done} of {total} matches played",
+    "standingsTop": "Standings · top {n}",
+    "standingsLeaders": "Group leaders",
+    "standingsMeta": "{w}W {l}L · {diff}",
+    "leaderMeta": "{pts} pts · {w}W {l}L",
+    "seeFullTable": "See full table →",
+    "championTitle": "Champion",
+    "finalLine": "Final: {a} {sa}–{sb} {b}",
+    "roundChip": "Round {n}",
+    "roundChipCurrent": "Round {n} · current",
+    "matchesTitle": "Matches",
+    "matchTbd": "to schedule",
+    "bracketEmpty": {
+      "title": "The bracket isn't out yet",
+      "text": "The organizers generate the bracket from the confirmed teams.",
+      "swissTitle": "The bracket comes out after round {total}",
+      "swissText": "The organizers generate the knockout with the top {adv}: 1st plays {adv, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}, 2nd plays {adv2, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}, and so on.",
+      "swissTextShort": "The organizers generate the knockout with the top {adv} of the standings.",
+      "groupsTitle": "The bracket comes out when the groups end",
+      "groupsText": "The organizers generate the knockout with the top {adv} of each group, crossing the groups."
+    },
+    "bracketPreview": "If it ended today · {round}",
+    "teamsSearch": "Search team or player",
+    "teamsInfo": "{n, plural, =0 {no confirmed teams} =1 {1 confirmed team} other {# confirmed teams}}",
+    "teamsPending": "{n} awaiting confirmation",
+    "teamsShown": "{n} of {total} teams",
+    "teamCol": {
+      "seed": "Seed",
+      "team": "Team",
+      "players": "Players",
+      "captain": "Captain",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "overviewEmpty": {
+      "startSwiss": "The tournament starts when the organizers set up round 1.",
+      "startGroups": "The tournament starts when the organizers draw the groups.",
+      "startBracket": "The tournament starts when the organizers generate the bracket.",
+      "idle": "No open matches right now.",
+      "teams": "See teams →",
+      "bracket": "See bracket →"
+    },
+    "rulesTab": {
+      "rules": "Rules",
+      "maps": "Maps",
+      "format": "Format",
+      "swiss": "Swiss",
+      "groups": "Groups",
+      "knockout": "Knockout",
+      "swissPlayAll": "{rounds} rounds, {n} games each",
+      "swissBestOf": "{rounds} rounds, best of {n}",
+      "groupsPlayAll": "{n} games, all worth points",
+      "knockoutTeams": "{n} teams, best of {bo}"
+    },
+    "groupStage": {
+      "cutNote": "The gold line marks the cut: the top {n} of each group go to the knockout.",
+      "empty": "The groups come out when the organizers draw them."
+    },
+    "admin": {
+      "added": "Team added.",
+      "withdrawShort": "Withdraw",
+      "captainShort": "Captain",
+      "teamsNote": "Captains and team withdrawals are in the <a>Teams</a> tab.",
+      "reportHint": "The portal records it by itself when it finds the match in the history. Use this only when the game doesn't show up.",
+      "match": "Match",
+      "gameWinner": "Game winner",
+      "tournament": "Tournament",
+      "nextRound": "Round {n} is set up when all of them close.",
+      "undoTitle": "Undo game",
+      "undoHint": "Removes the last recorded game of the match.",
+      "undoShort": "Undo"
     }
   }
 }

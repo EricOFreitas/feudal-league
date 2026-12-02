@@ -1,6 +1,7 @@
 import { LEADERBOARDS, RM_1V1 } from '@aoe2/aoe-api';
 import { db, divisions, leagueMembers, leagues, matches, matchMembers, playerFollows, playerRatings, players, seasons } from '@aoe2/db';
-import { and, count, desc, eq, gt, inArray, isNull, max, sql } from 'drizzle-orm';
+import { and, asc, count, desc, eq, gt, gte, inArray, isNull, max, sql } from 'drizzle-orm';
+import { weekStartOf } from './challenges';
 
 /** Quantos jogadores um usuário pode seguir. Cada seguido sincroniza a cada 1 h no worker. */
 export const FOLLOW_MAX = 50;
@@ -122,4 +123,25 @@ export async function followedFeed(userId: number, limit = 20) {
     const subject = (mine.find((x) => x.outcome === 1) ?? mine[0])!.profileId;
     return { match: m, subject };
   });
+}
+
+/**
+ * Variação da semana na RM 1v1 de cada profile_id: rating de agora menos o rating antes da primeira partida RM 1v1 desde
+ * segunda 00:00 de Brasília. Uma consulta pra todos. Quem não jogou na semana (ou nunca jogou RM 1v1) fica fora do mapa.
+ */
+export async function weeklyRatingDelta(profileIds: number[]): Promise<Map<number, number>> {
+  if (profileIds.length === 0) return new Map();
+  const rows = await db
+    .selectDistinctOn([matchMembers.profileId], { profileId: matchMembers.profileId, before: matchMembers.oldRating, now: playerRatings.rating })
+    .from(matchMembers)
+    .innerJoin(matches, eq(matches.id, matchMembers.matchId))
+    .innerJoin(players, eq(players.profileId, matchMembers.profileId))
+    .innerJoin(playerRatings, and(eq(playerRatings.playerId, players.id), eq(playerRatings.leaderboardId, RM_1V1)))
+    .where(and(
+      inArray(matchMembers.profileId, profileIds),
+      inArray(matches.matchtypeId, [...LEADERBOARDS[RM_1V1].matchTypes]),
+      gte(matches.completedAt, weekStartOf()),
+    ))
+    .orderBy(matchMembers.profileId, asc(matches.completedAt));
+  return new Map(rows.map((r) => [r.profileId, r.now - r.before]));
 }

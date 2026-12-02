@@ -75,35 +75,62 @@
     "title": "How to train",
     "intro": "What the site measures in your games, what to do with it, and the outside tools worth your time. All free.",
     "site": {
-      "title": "What the site does for you",
+      "title": "On the site",
       "items": [
         {
+          "key": "bo",
+          "name": "Build orders over the game",
+          "what": "A floating window that follows the game clock and announces the next step, even by voice. Make your own with your timings.",
+          "note": "Coming soon: a training scenario inside the game.",
+          "href": "/build-orders",
+          "link": "See the BOs"
+        },
+        {
+          "key": "nums",
           "name": "Your numbers against the division",
-          "what": "Every league game has its recording read by the site, no AI: age-up times, villagers at 10, 15 and 20 minutes, Town Center idle time, first military unit and actions per minute. The table on your profile and on the analysis compares you with the median of your division and the one above. The training focus picks, out of those, the number that fell behind the most.",
+          "what": "Every league game has its recording read, no AI: ages, villagers, idle Town Center, first military unit and APM, next to your division's median.",
           "href": "/me",
           "link": "See my profile"
         },
         {
+          "key": "ai",
           "name": "AI match analysis",
-          "what": "Three a day, free. The AI gets your numbers and the division's and writes what decided the game and what to train. Request it from the match list on your profile.",
+          "what": "The AI gets your numbers and the division's and writes what decided the game and what to train.",
           "href": "/me",
           "link": "My matches"
         },
         {
+          "key": "spar",
           "name": "Sparring in the league",
-          "what": "On your division page, click I want to train. Whoever is available shows up in the list for 2 hours; when one of you opens the lobby in the game, the Join lobby button appears and opens the game straight into it. Players from the division above can offer to mentor.",
+          "what": "Be available for 2 hours in your division; when one of you opens the lobby, the Join lobby button opens the game straight into it. Players from the division above can mentor.",
           "href": "/leagues/global",
-          "link": "Global League"
+          "link": "Go to the Global League"
         }
-      ]
+      ],
+      "read": "{n, plural, =1 {1 recent game read} other {# recent games read}}",
+      "aiLeft": "{left} of {limit} left today",
+      "aiFree": "{limit} a day, free",
+      "sparring": "{n, plural, =0 {Nobody available now in {division}} =1 {1 available now in {division}} other {# available now in {division}}}"
     },
     "order": {
       "title": "What to train, in order",
       "items": [
-        "Pick one build order and repeat it until it runs without thinking. The sites below have the common ones with the villager split at each step.",
-        "Play and look at the table: Town Center idle time and villagers at 10 minutes are the two numbers that separate divisions the most. Fix those before thinking about micro.",
-        "When your Feudal Age numbers reach the median of the division above, move on to the Castle Age timing.",
-        "Request an AI analysis on the losses you did not understand, not on every game. A practice game with someone in your division is worth more than one more ranked game."
+        {
+          "title": "One build order only",
+          "text": "Pick one and repeat it until you play it without thinking. Use the BO window over the game."
+        },
+        {
+          "title": "Idle TC and villagers",
+          "text": "These are the two numbers that most separate divisions. Fix them before thinking about micro."
+        },
+        {
+          "title": "Then, Castle",
+          "text": "With Feudal at the median of the division above, move on to your Castle Age timing."
+        },
+        {
+          "title": "AI and league sparring",
+          "text": "AI only for the losses you did not understand. Sparring with someone from your division beats one more ranked game."
+        }
       ]
     },
     "ext": {
@@ -218,10 +245,34 @@
     "inGame": "in the game",
     "roadmap": "Coming next on the site: a build-order training scenario made by the site, to play inside the game.",
     "focus": {
-      "title": "Your training focus",
+      "title": "Training focus",
       "login": "Sign in with Steam to see your training focus: the number that fell behind your division the most in your last games.",
       "noPlayer": "Your player is not linked to the account yet. Open your page to do it.",
       "profile": "See my profile"
+    },
+    "now": {
+      "title": "Your training now",
+      "loginTitle": "Your training focus and the weekly challenge",
+      "loginText": "Sign in with Steam to see the number that fell the most behind your division and to follow this week's challenge.",
+      "loginBtn": "Sign in with Steam",
+      "until": "until {date}",
+      "target": "Target in {division}: <v>{value}</v>. Counts in {n} league games; it tracks itself from the recording.",
+      "badge": "Whoever completes it gets the Challenger badge on their profile.",
+      "how": "How to improve",
+      "numbers": "See my numbers"
+    },
+    "outside": {
+      "title": "Outside tools",
+      "filter": "Tool type",
+      "all": "All",
+      "newTab": "(opens in a new tab)",
+      "cat": {
+        "bo": "Build orders",
+        "hotkeys": "Hotkeys",
+        "micro": "Micro",
+        "review": "Review a game",
+        "qol": "Mods"
+      }
     }
   },
   "bo": {

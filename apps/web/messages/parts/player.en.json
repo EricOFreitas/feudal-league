@@ -1,0 +1,78 @@
+{
+  "player": {
+    "tabs": {
+      "label": "Profile sections",
+      "overview": "Overview",
+      "matches": "Matches",
+      "numbers": "Numbers",
+      "evolution": "Progress"
+    },
+    "strip": {
+      "rm1v1": "RM 1v1",
+      "rmTeam": "RM team",
+      "atPeak": "peak",
+      "atPeakTitle": "Rating at its peak. Current streak: {streak}",
+      "peak": "peak {n}",
+      "league": "{league} · {division}",
+      "week": "{delta} this week",
+      "focusVs": "{mine} vs {target} {level, select, above {in the division above} other {in the division}}",
+      "ahead": "At the median or better on everything",
+      "goal": {
+        "tcIdle": "Less Town Center idle time",
+        "vils10": "More villagers at 10:00",
+        "feudal": "Earlier Feudal Age",
+        "vils15": "More villagers at 15:00",
+        "castle": "Earlier Castle Age",
+        "vils20": "More villagers at 20:00",
+        "firstMilitary": "Earlier first military unit",
+        "imperial": "Earlier Imperial Age",
+        "apm": "More actions per minute"
+      }
+    },
+    "card": {
+      "winrate": "Win %",
+      "lastMatch": "Last game on {date}"
+    },
+    "overview": {
+      "leagueOf": "of {total} · {points} pts",
+      "refAbove": "{name}, the division above",
+      "focusWhy": "In {worse} of your last {total} games on {mk, select, open {open} other {closed}} maps you were behind the median of {ref} ({target}). Yours was {mine}.",
+      "focusWhyBoth": "In {worse} of your last {total} games you were behind the median of {ref}, each game compared with the same map type. Open maps: {targetOpen} (yours, {mineOpen}). Closed maps: {targetClosed} (yours, {mineClosed}).",
+      "allNumbers": "See all numbers →",
+      "allMatches": "See all {n} →"
+    },
+    "typeShort": {
+      "ranked1v1": "RM 1v1",
+      "rankedTeam": "RM team",
+      "dm": "Deathmatch",
+      "ew": "Empire Wars",
+      "br": "Battle Royale",
+      "console": "Console",
+      "event": "Event",
+      "lobby": "Lobby",
+      "other": "Other"
+    },
+    "filter": {
+      "label": "Match type",
+      "all": "All",
+      "rm1v1": "RM 1v1",
+      "rmTeam": "RM team",
+      "lobby": "Lobby",
+      "other": "Other",
+      "empty": "No match of this type among the last {n}."
+    },
+    "replayNote": "Tournament game replays are kept on this site. The others come from the game's official server, which keeps them for about 2 months.",
+    "numbers": {
+      "mine": "{n, plural, =1 {Your last 1v1 game} other {Median of your last # 1v1 games}}",
+      "mineNone": "No game of yours on {kind, select, open {an open} other {a closed}} map with a parsed recording",
+      "division": "division: {d, plural, one {# game} other {# games}} in 90 days",
+      "aboveCol": "{name} (above)",
+      "range": "{lo} to {hi}",
+      "better": "better than the median",
+      "worse": "worse than the median",
+      "focusRow": "highlighted row = training focus",
+      "how": "How the numbers are measured",
+      "howIntro": "Measured from the recording, no AI. Under each division median is the middle half: the range where half of the games fall."
+    }
+  }
+}

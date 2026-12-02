@@ -86,6 +86,20 @@
         "ratingValue": "{winner} {wr} · {loser} {lr}",
         "detected": "Detected",
         "wrong": "Something wrong? Talk to the league admin. They can void the match."
+      },
+      "side": {
+        "challengeUntil": "until {date}",
+        "challengeTarget": "Target in {division}: <v>{value}</v> · {n} league games",
+        "challengeDone": "{count, plural, =1 {<n>#</n> completed it} other {<n>#</n> completed it}} this week",
+        "viewAll": "See all",
+        "viewLess": "See less",
+        "andMore": " and {n} more",
+        "challengeMore": "See the challenge →",
+        "availableNow": "{count, plural, =1 {1 available now} other {# available now}}: ",
+        "mentorsNow": "{division} mentors: ",
+        "howTraining": "How sparring works",
+        "addNote": "Add a note",
+        "about": "About the league"
       }
     }
   }

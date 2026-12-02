@@ -1,15 +1,20 @@
 import type { ReactNode } from 'react';
 import type { GroupRow, MatchFull, TeamFull } from '@aoe2/sync';
+import { Link } from '@/i18n/navigation';
 import { StageMatchRow, type StageReplays } from './stage-match-row';
+import { BOX, CARD_TITLE, LOSS_TEXT, MINE_ROW, SECTION_TITLE, WIN_TEXT } from './tournament/ui';
 
 type Labels = {
   group: (n: number) => string;
-  round: (n: number) => string;
   bye: (names: string) => string;
-  qualify: string;
+  cutNote: string;
+  matchesTitle: string;
+  /** Rótulo do chip da rodada ("Rodada 2 · atual"). */
+  roundChip: (n: number, current: boolean) => string;
   report: (name: string) => string;
   undo: string;
-  when?: (d: Date) => string;
+  when: (d: Date) => string;
+  tbd: string;
   col: { rank: string; team: string; p: string; w: string; l: string; gd: string; pts: string };
 };
 
@@ -19,97 +24,96 @@ type Props = {
   teams: Map<number, TeamFull>;
   advancePerGroup: number;
   isOwner: boolean;
-  /** Campos escondidos dos formulários do organizador (locale, tournamentId, slug). */
+  /** Campos escondidos dos formulários do organizador (locale, tournamentId, slug, tab). */
   hidden: ReactNode;
   labels: Labels;
   /** Links de replay por jogo. */
   replays?: StageReplays;
+  myTeamId: number | null;
+  /** Rodada mostrada nos confrontos (vem de `?round=`). */
+  round: number;
+  /** Rodada em andamento (a menor com confronto aberto); null fora da fase de grupos. */
+  currentRound: number | null;
+  roundHref: (n: number) => string;
 };
 
 /**
- * Fase de grupos: tabelas lado a lado e, embaixo, os confrontos por rodada com os grupos juntos
+ * Aba Grupos: tabelas lado a lado (linha dourada no corte) e os confrontos de uma rodada por vez, com os grupos juntos
  * (cada rodada = o que precisa ser jogado naquela semana). O organizador registra e desfaz jogos na própria linha.
  */
-export function GroupStage({ standings, matches, teams, advancePerGroup, isOwner, hidden, labels, replays }: Props) {
+export function GroupStage({ standings, matches, teams, advancePerGroup, isOwner, hidden, labels, replays, myTeamId, round, currentRound, roundHref }: Props) {
   const name = (id: number | null) => (id == null ? '?' : teams.get(id)?.name ?? '?');
   const groups = [...standings.entries()].sort((a, b) => a[0] - b[0]);
   const groupMatches = matches.filter((m) => m.stage === 'group');
   const rounds = [...new Set(groupMatches.map((m) => m.round))].sort((a, b) => a - b);
-  const num = 'py-1.5 text-center tabular-nums';
+  const ms = groupMatches.filter((m) => m.round === round).sort((a, b) => (a.groupNo ?? 0) - (b.groupNo ?? 0) || a.position - b.position);
+  const byes = groups.flatMap(([groupNo, rows]) => rows
+    .filter((r) => !ms.some((m) => m.teamAId === r.teamId || m.teamBId === r.teamId))
+    .map((r) => (groups.length > 1 ? `${name(r.teamId)} (G${groupNo})` : name(r.teamId))));
+  const anyCut = groups.some(([, rows]) => rows.length > advancePerGroup);
 
   return (
-    <div className="space-y-8">
-      <div className="grid gap-6 md:grid-cols-2">
-        {groups.map(([groupNo, rows]) => (
-          <div key={groupNo} className="panel p-4">
-            <h3 className="font-display text-lg text-gold-300">{labels.group(groupNo)}</h3>
-            <table className="mt-2 w-full table-fixed border-collapse text-sm">
-              <colgroup>
-                <col className="w-6" /><col /><col className="w-7" /><col className="w-7" /><col className="w-7" /><col className="w-12" /><col className="w-9" />
-              </colgroup>
-              <thead className="text-[0.68rem] uppercase tracking-wider text-parchment-400">
-                <tr>
-                  <th className="py-1 text-left font-normal">{labels.col.rank}</th>
-                  <th className="py-1 text-left font-normal">{labels.col.team}</th>
-                  <th className="py-1 text-center font-normal">{labels.col.p}</th>
-                  <th className="py-1 text-center font-normal">{labels.col.w}</th>
-                  <th className="py-1 text-center font-normal">{labels.col.l}</th>
-                  <th className="py-1 text-center font-normal">{labels.col.gd}</th>
-                  <th className="py-1 text-right font-normal">{labels.col.pts}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((r, i) => (
-                  <GroupLine key={r.teamId} r={r} pos={i + 1} name={name(r.teamId)} top={i < advancePerGroup} divider={i === advancePerGroup - 1 && rows.length > advancePerGroup ? labels.qualify : null} num={num} />
-                ))}
-              </tbody>
-            </table>
+    <div className="flex flex-col gap-7">
+      <div>
+        <div className="grid gap-4 md:grid-cols-2">
+          {groups.map(([groupNo, rows]) => (
+            <div key={groupNo} className={`overflow-x-auto ${BOX}`}>
+              <h3 className={`${CARD_TITLE} px-4 pt-3`}>{labels.group(groupNo)}</h3>
+              <table className="w-full border-collapse text-[0.9rem] tabular-nums">
+                <thead>
+                  <tr className="text-[0.68rem] uppercase tracking-[0.08em] text-parchment-400">
+                    <th className="w-10 px-4 py-[0.6rem] text-left font-normal">{labels.col.rank}</th>
+                    <th className="text-left font-normal">{labels.col.team}</th>
+                    <th className="w-9 text-center font-normal">{labels.col.p}</th>
+                    <th className="w-9 text-center font-normal">{labels.col.w}</th>
+                    <th className="w-9 text-center font-normal">{labels.col.l}</th>
+                    <th className="w-14 text-center font-normal">{labels.col.gd}</th>
+                    <th className="w-12 pr-4 text-right font-normal">{labels.col.pts}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map((r, i) => {
+                    const gd = r.gamesWon - r.gamesLost;
+                    const line = i === 0 ? '' : rows.length > advancePerGroup && i === advancePerGroup ? 'border-t-2 border-gold-500' : 'border-t border-gold-700/40';
+                    return (
+                      <tr key={r.teamId} className={`${line} ${r.teamId === myTeamId ? MINE_ROW : ''}`}>
+                        <td className={`px-4 py-[0.4rem] ${i < advancePerGroup ? 'text-gold-300' : 'text-parchment-400'}`}>{i + 1}</td>
+                        <td className="py-[0.4rem] pr-2 text-parchment-50 [overflow-wrap:anywhere]">{name(r.teamId)}</td>
+                        <td className="text-center text-parchment-200">{r.played}</td>
+                        <td className="text-center text-parchment-200">{r.wins}</td>
+                        <td className="text-center text-parchment-200">{r.losses}</td>
+                        <td className={`text-center ${gd > 0 ? WIN_TEXT : gd < 0 ? LOSS_TEXT : 'text-parchment-200'}`}>{gd > 0 ? `+${gd}` : gd}</td>
+                        <td className="pr-4 text-right font-display text-gold-300">{r.points}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          ))}
+        </div>
+        {anyCut && <p className="mt-2 text-[0.8rem] text-parchment-400">{labels.cutNote}</p>}
+      </div>
+
+      {rounds.length > 0 && (
+        <section>
+          <div className="mb-3 flex flex-wrap items-center gap-2">
+            <h2 className={`${SECTION_TITLE} mr-2`}>{labels.matchesTitle}</h2>
+            {rounds.map((n) => (
+              <Link key={n} href={roundHref(n)} scroll={false} className="chip" aria-current={n === round ? 'true' : undefined}>
+                {labels.roundChip(n, n === currentRound)}
+              </Link>
+            ))}
           </div>
-        ))}
-      </div>
-
-      <div className="space-y-5">
-        {rounds.map((round) => {
-          const ms = groupMatches.filter((m) => m.round === round).sort((a, b) => (a.groupNo ?? 0) - (b.groupNo ?? 0) || a.position - b.position);
-          const byes = groups.flatMap(([groupNo, rows]) => rows
-            .filter((r) => !ms.some((m) => m.teamAId === r.teamId || m.teamBId === r.teamId))
-            .map((r) => (groups.length > 1 ? `${name(r.teamId)} (G${groupNo})` : name(r.teamId))));
-          return (
-            <section key={round}>
-              <p className="kicker mb-2">{labels.round(round)}</p>
-              <ul className="panel divide-y divide-gold-700/30 !p-0">
-                {ms.map((m) => <StageMatchRow key={m.id} m={m} name={name} tag={`G${m.groupNo}`} isOwner={isOwner} hidden={hidden} labels={{ report: labels.report, undo: labels.undo, when: labels.when }} replays={replays} />)}
-                {byes.length > 0 && <li className="px-3 py-2 text-xs text-parchment-400 sm:px-4">{labels.bye(byes.join(' · '))}</li>}
-              </ul>
-            </section>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
-function GroupLine({ r, pos, name, top, divider, num }: { r: GroupRow; pos: number; name: string; top: boolean; divider: string | null; num: string }) {
-  return (
-    <>
-      <tr className={`border-t border-gold-700/30 ${top ? 'text-parchment-50' : 'text-parchment-300'}`}>
-        <td className="py-1.5 tabular-nums text-parchment-400">{pos}</td>
-        <td className="truncate py-1.5 pr-2" title={name}>{name}</td>
-        <td className={num}>{r.played}</td>
-        <td className={num}>{r.wins}</td>
-        <td className={num}>{r.losses}</td>
-        <td className={num}>{r.gamesWon - r.gamesLost > 0 ? `+${r.gamesWon - r.gamesLost}` : r.gamesWon - r.gamesLost}</td>
-        <td className="stat-num py-1.5 text-right font-semibold">{r.points}</td>
-      </tr>
-      {divider && (
-        <tr>
-          <td colSpan={7} className="pt-1 pb-0.5">
-            <span className="flex items-center gap-2 text-[0.62rem] uppercase tracking-[0.18em] text-gold-500">
-              <span className="h-px flex-1 bg-gold-600/60" />{divider}<span className="h-px flex-1 bg-gold-600/60" />
-            </span>
-          </td>
-        </tr>
+          <ul className={`${BOX} divide-y divide-gold-700/40`}>
+            {ms.map((m) => (
+              <StageMatchRow key={m.id} m={m} name={name} tag={`G${m.groupNo}`} isOwner={isOwner} hidden={hidden} replays={replays}
+                labels={{ report: labels.report, undo: labels.undo, when: labels.when, tbd: labels.tbd }} />
+            ))}
+            {byes.length > 0 && <li className="px-4 py-2 text-xs text-parchment-400">{labels.bye(byes.join(' · '))}</li>}
+          </ul>
+        </section>
       )}
-    </>
+    </div>
   );
 }

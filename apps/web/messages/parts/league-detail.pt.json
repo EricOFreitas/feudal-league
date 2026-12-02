@@ -86,6 +86,20 @@
         "ratingValue": "{winner} {wr} · {loser} {lr}",
         "detected": "Detectada",
         "wrong": "Algo errado? Fale com quem administra a liga. Ele pode anular a partida."
+      },
+      "side": {
+        "challengeUntil": "até {date}",
+        "challengeTarget": "Alvo na {division}: <v>{value}</v> · {n} partidas de liga",
+        "challengeDone": "{count, plural, =1 {<n>#</n> cumpriu} other {<n>#</n> cumpriram}} nesta semana",
+        "viewAll": "Ver todos",
+        "viewLess": "Ver menos",
+        "andMore": " e mais {n}",
+        "challengeMore": "Ver o desafio →",
+        "availableNow": "{count, plural, =1 {1 disponível agora} other {# disponíveis agora}}: ",
+        "mentorsNow": "Mentores da {division}: ",
+        "howTraining": "Como funciona o treino",
+        "addNote": "Adicionar nota",
+        "about": "Sobre a liga"
       }
     }
   }

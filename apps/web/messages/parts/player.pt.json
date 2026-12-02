@@ -1,0 +1,78 @@
+{
+  "player": {
+    "tabs": {
+      "label": "Seções do perfil",
+      "overview": "Visão geral",
+      "matches": "Partidas",
+      "numbers": "Números",
+      "evolution": "Evolução"
+    },
+    "strip": {
+      "rm1v1": "RM 1v1",
+      "rmTeam": "RM em time",
+      "atPeak": "pico",
+      "atPeakTitle": "Rating no pico. Sequência atual: {streak}",
+      "peak": "pico {n}",
+      "league": "{league} · {division}",
+      "week": "{delta} na semana",
+      "focusVs": "{mine} contra {target} {level, select, above {da divisão acima} other {da divisão}}",
+      "ahead": "Na mediana ou melhor em tudo",
+      "goal": {
+        "tcIdle": "Menos Centro da Cidade parado",
+        "vils10": "Mais aldeões aos 10:00",
+        "feudal": "Feudal mais cedo",
+        "vils15": "Mais aldeões aos 15:00",
+        "castle": "Castelos mais cedo",
+        "vils20": "Mais aldeões aos 20:00",
+        "firstMilitary": "Primeira unidade militar mais cedo",
+        "imperial": "Imperial mais cedo",
+        "apm": "Mais ações por minuto"
+      }
+    },
+    "card": {
+      "winrate": "Aprov.",
+      "lastMatch": "Última partida em {date}"
+    },
+    "overview": {
+      "leagueOf": "de {total} · {points} pts",
+      "refAbove": "{name}, a divisão acima",
+      "focusWhy": "Em {worse} das últimas {total} partidas em mapa {mk, select, open {aberto} other {fechado}} você ficou atrás da mediana da {ref} ({target}). A sua foi {mine}.",
+      "focusWhyBoth": "Em {worse} das últimas {total} partidas você ficou atrás da mediana da {ref}, cada uma comparada com o mesmo tipo de mapa. Abertos: {targetOpen} (a sua, {mineOpen}). Fechados: {targetClosed} (a sua, {mineClosed}).",
+      "allNumbers": "Ver todos os números →",
+      "allMatches": "Ver as {n} →"
+    },
+    "typeShort": {
+      "ranked1v1": "RM 1v1",
+      "rankedTeam": "RM time",
+      "dm": "Deathmatch",
+      "ew": "Empire Wars",
+      "br": "Battle Royale",
+      "console": "Console",
+      "event": "Evento",
+      "lobby": "Lobby",
+      "other": "Outro"
+    },
+    "filter": {
+      "label": "Tipo de partida",
+      "all": "Todas",
+      "rm1v1": "RM 1v1",
+      "rmTeam": "RM time",
+      "lobby": "Lobby",
+      "other": "Outras",
+      "empty": "Nenhuma partida desse tipo entre as últimas {n}."
+    },
+    "replayNote": "Replay de jogo de torneio fica guardado no site. Os outros vêm do servidor oficial do jogo, que guarda uns 2 meses.",
+    "numbers": {
+      "mine": "{n, plural, =1 {Sua última partida 1v1} other {Mediana das suas últimas # partidas 1v1}}",
+      "mineNone": "Nenhuma partida sua em mapa {kind, select, open {aberto} other {fechado}} com gravação lida",
+      "division": "divisão: {d, plural, one {# partida} other {# partidas}} em 90 dias",
+      "aboveCol": "{name} (acima)",
+      "range": "{lo} a {hi}",
+      "better": "melhor que a mediana",
+      "worse": "pior que a mediana",
+      "focusRow": "linha destacada = foco de treino",
+      "how": "Como os números são medidos",
+      "howIntro": "Medidos na gravação, sem IA. Embaixo de cada mediana da divisão fica a metade do meio: a faixa onde cai metade das partidas."
+    }
+  }
+}

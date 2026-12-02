@@ -55,11 +55,26 @@ export async function removeOrganizerAction(fd: FormData) {
   redirect({ href: `/tournaments/${t.slug}/edit`, locale });
 }
 
-function back(fd: FormData, query = '') {
+/** Abas da página do torneio (`?tab=`); overview é a padrão e fica fora da URL. */
+const TABS = ['overview', 'swiss', 'groups', 'bracket', 'teams', 'rules', 'admin'] as const;
+type Tab = (typeof TABS)[number];
+
+/**
+ * Volta pra página do torneio na aba de onde o formulário saiu (campo escondido `tab`; sem ele, `tab` daqui) e, nas
+ * abas de fase, na rodada que estava aberta (`round`). `hash` vai no fim (ex.: #agenda).
+ */
+function back(fd: FormData, query = '', tab: Tab = 'overview', hash = '') {
   const locale = localeOf(fd);
   const slug = String(fd.get('slug') ?? '');
+  const q = new URLSearchParams(query);
+  const sent = String(fd.get('tab') ?? '');
+  const tb = (TABS as readonly string[]).includes(sent) ? (sent as Tab) : tab;
+  if (tb !== 'overview') q.set('tab', tb);
+  const round = Number(fd.get('round'));
+  if ((tb === 'swiss' || tb === 'groups') && Number.isInteger(round) && round > 0) q.set('round', String(round));
+  const qs = q.toString();
   revalidatePath(`/${locale}/tournaments/${slug}`);
-  redirect({ href: `/tournaments/${slug}${query ? `?${query}` : ''}`, locale });
+  redirect({ href: `/tournaments/${slug}${qs ? `?${qs}` : ''}${hash}`, locale });
 }
 
 function failQuery(r: Extract<AddTeamResult, { ok: false }>) {
@@ -93,7 +108,7 @@ export async function addTeamAction(fd: FormData) {
   const session = await getSession();
   const ids = profileIdsFrom(fd, 'player', t.teamSize);
   const r = await addTeam(t.id, { profileIds: ids, byUserId: session?.uid, status: 'confirmed', name: String(fd.get('name') ?? ''), skipEligibility: fd.get('skipEligibility') === 'on' });
-  return back(fd, r.ok ? 'ok=added' : failQuery(r));
+  return back(fd, r.ok ? 'ok=added' : failQuery(r), 'teams');
 }
 
 export async function teamStatusAction(fd: FormData) {
@@ -101,13 +116,13 @@ export async function teamStatusAction(fd: FormData) {
   if (!t) return;
   const teamId = idOf(fd, 'teamId');
   const team = await db.query.tournamentTeams.findFirst({ where: and(eq(tournamentTeams.id, teamId), eq(tournamentTeams.tournamentId, t.id)) });
-  if (!team) return back(fd);
+  if (!team) return back(fd, '', 'teams');
   const op = String(fd.get('op'));
   if (op === 'remove' && t.status === 'open') await deleteTeam(teamId);
   else if (op === 'confirm') await setTeamStatus(teamId, 'confirmed');
   else if (op === 'unconfirm' && t.status === 'open') await setTeamStatus(teamId, 'pending');
   else if (op === 'withdraw') await setTeamStatus(teamId, 'withdrawn');
-  return back(fd);
+  return back(fd, '', 'teams');
 }
 
 /** Capitão de apoio (não joga) de um time; texto livre, vazio apaga. */
@@ -116,23 +131,23 @@ export async function teamCaptainAction(fd: FormData) {
   if (!t) return;
   const teamId = idOf(fd, 'teamId');
   const team = await db.query.tournamentTeams.findFirst({ where: and(eq(tournamentTeams.id, teamId), eq(tournamentTeams.tournamentId, t.id)) });
-  if (!team) return back(fd);
+  if (!team) return back(fd, '', 'teams');
   await setTeamCaptainName(teamId, String(fd.get('captainName') ?? ''));
-  return back(fd);
+  return back(fd, '', 'teams');
 }
 
 export async function startGroupsAction(fd: FormData) {
   const t = await owned(fd);
   if (!t) return;
   const r = await startGroups(t.id);
-  return back(fd, r.ok ? '' : `err=${r.reason}`);
+  return back(fd, r.ok ? '' : `err=${r.reason}`, 'admin');
 }
 
 export async function redrawGroupsAction(fd: FormData) {
   const t = await owned(fd);
   if (!t) return;
   const r = await redrawGroups(t.id);
-  return back(fd, r.ok ? 'ok=redrawn' : `err=${r.reason}`);
+  return back(fd, r.ok ? 'ok=redrawn' : `err=${r.reason}`, 'admin');
 }
 
 /**
@@ -146,26 +161,26 @@ export async function swissRoundAction(fd: FormData) {
   const pairs: [number, number][] = [];
   for (let i = 0; i < n; i++) {
     const a = idOf(fd, `a.${i}`), b = idOf(fd, `b.${i}`);
-    if (!Number.isInteger(a) || !Number.isInteger(b) || a === b) return back(fd, 'err=pairs');
+    if (!Number.isInteger(a) || !Number.isInteger(b) || a === b) return back(fd, 'err=pairs', 'swiss');
     pairs.push([a, b]);
   }
   const byeRaw = String(fd.get('bye') ?? '').trim();
   const r = await createSwissRound(t.id, { pairs, bye: byeRaw ? Number(byeRaw) : null });
-  return back(fd, r.ok ? 'ok=round' : `err=${r.reason}`);
+  return back(fd, r.ok ? 'ok=round' : `err=${r.reason}`, 'swiss');
 }
 
 export async function undoSwissRoundAction(fd: FormData) {
   const t = await owned(fd);
   if (!t) return;
   const r = await undoSwissRound(t.id);
-  return back(fd, r.ok ? 'ok=round_undone' : `err=${r.reason}`);
+  return back(fd, r.ok ? 'ok=round_undone' : `err=${r.reason}`, 'swiss');
 }
 
 export async function startBracketAction(fd: FormData) {
   const t = await owned(fd);
   if (!t) return;
   const r = await startBracket(t.id);
-  return back(fd, r.ok ? '' : `err=${r.reason}`);
+  return back(fd, r.ok ? '' : `err=${r.reason}`, 'admin');
 }
 
 export async function cancelAction(fd: FormData) {
@@ -183,9 +198,9 @@ export async function reportGameAction(fd: FormData) {
   const session = await getSession();
   const matchId = idOf(fd, 'matchId');
   const m = await db.query.tournamentMatches.findFirst({ where: and(eq(tournamentMatches.id, matchId), eq(tournamentMatches.tournamentId, t.id)) });
-  if (!m) return back(fd);
+  if (!m) return back(fd, '', 'admin');
   await recordGame(m.id, idOf(fd, 'winnerTeamId'), { source: 'manual', byUserId: session?.uid });
-  return back(fd);
+  return back(fd, '', 'admin');
 }
 
 export async function undoGameAction(fd: FormData) {
@@ -194,7 +209,7 @@ export async function undoGameAction(fd: FormData) {
   const matchId = idOf(fd, 'matchId');
   const m = await db.query.tournamentMatches.findFirst({ where: and(eq(tournamentMatches.id, matchId), eq(tournamentMatches.tournamentId, t.id)) });
   if (m) await undoLastGame(m.id);
-  return back(fd);
+  return back(fd, '', 'admin');
 }
 
 /** Marca ou apaga o horário de um confronto aberto: organização ou jogador de um dos dois times. Hora de Brasília. */
@@ -205,15 +220,15 @@ export async function scheduleMatchAction(fd: FormData) {
   const t = await db.query.tournaments.findFirst({ where: eq(tournaments.id, id) });
   if (!t) return;
   const m = await db.query.tournamentMatches.findFirst({ where: and(eq(tournamentMatches.id, idOf(fd, 'matchId')), eq(tournamentMatches.tournamentId, t.id)) });
-  if (!m || m.status !== 'ready') return back(fd);
+  if (!m || m.status !== 'ready') return back(fd, '', 'overview', '#agenda');
   const mine = await teamIdsOfSession(t.id, session);
   const allowed = (m.teamAId != null && mine.has(m.teamAId)) || (m.teamBId != null && mine.has(m.teamBId)) || (await canManageTournament(t, session));
-  if (!allowed) return back(fd);
+  if (!allowed) return back(fd, '', 'overview', '#agenda');
   const raw = String(fd.get('scheduledAt') ?? '').trim();
   const at = fd.get('op') === 'clear' || !raw ? null : parseBrasiliaLocal(raw);
-  if (at === null && fd.get('op') !== 'clear' && raw) return back(fd, 'err=when#agenda');
+  if (at === null && fd.get('op') !== 'clear' && raw) return back(fd, 'err=when', 'overview', '#agenda');
   await setMatchSchedule(m.id, at);
-  return back(fd, `ok=${at ? 'scheduled' : 'unscheduled'}#agenda`);
+  return back(fd, `ok=${at ? 'scheduled' : 'unscheduled'}`, 'overview', '#agenda');
 }
 
 export type CreateState = { error?: 'name' | 'groups' | 'swiss' | 'slug' | 'max_teams' | 'status' | 'image' } | null;

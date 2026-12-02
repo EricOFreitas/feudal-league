@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { Link2, X } from 'lucide-react';
 
 /**
- * Cartão "Convidar" da página da liga: botão que abre um <dialog> nativo com o link público
+ * Link "Convidar para a liga" da lateral da página da liga: botão que abre um <dialog> nativo com o link público
  * e o botão Copiar. O <dialog> dá de graça o Esc, o foco preso e o fundo escuro.
  */
 export function InviteDialog({ url, leagueName, ogUrl, members, description }: { url: string; leagueName: string; ogUrl: string; members: number; description?: string | null }) {
@@ -27,8 +27,8 @@ export function InviteDialog({ url, leagueName, ogUrl, members, description }: {
 
   return (
     <>
-      <button type="button" onClick={() => { setState('idle'); ref.current?.showModal(); }} className="btn btn-ghost relative self-start !px-4 !py-2.5 !text-xs whitespace-nowrap">
-        <Link2 className="h-3.5 w-3.5" />{t('button')}
+      <button type="button" onClick={() => { setState('idle'); ref.current?.showModal(); }} className="relative inline-flex cursor-pointer items-center gap-[0.35rem] self-start border-0 bg-transparent p-0 text-[0.875rem] text-gold-300 hover:text-gold-400">
+        <Link2 className="h-3.5 w-3.5" aria-hidden="true" />{t('dialog')}
       </button>
       <dialog
         ref={ref}

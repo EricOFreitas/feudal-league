@@ -17,8 +17,8 @@ import { InviteDialog } from '@/components/invite-dialog';
 import { LeagueMatchRow } from '@/components/league-match-row';
 import { LeaguePager } from '@/components/league-pager';
 import { LeagueTable } from '@/components/league-table';
-import { SparringPanel } from '@/components/sparring-panel';
-import { ChallengePanel } from '@/components/challenge-card';
+import { ChallengeSide } from '@/components/league/challenge-side';
+import { SparringSide } from '@/components/league/sparring-side';
 import { AutoRefresh } from '@/components/auto-refresh';
 import { divisionName, monthTitle, sessionPlayer } from '@/lib/leagues';
 import { SITE_TZ, monthNames } from '@/lib/format';
@@ -175,6 +175,7 @@ export default async function LeaguePage({ params, searchParams }: Props) {
   );
   const divMap = new Map(divs.map((d) => [d.id, d]));
   const ghostBtn = 'btn btn-ghost w-full !text-xs';
+  const sideCard = 'relative rounded-[4px] border border-gold-600 bg-stone-800 px-[1.1rem] py-4';
 
   return (
     <div>
@@ -320,11 +321,14 @@ export default async function LeaguePage({ params, searchParams }: Props) {
           </div>
 
           {/* ── aside ── */}
-          <aside className="flex flex-[1_1_320px] flex-col gap-4">
+          <aside className="flex flex-[1_1_300px] flex-col gap-3">
+            {season && activeDiv && !searching && challenge && (
+              <ChallengeSide ch={ch} locale={locale} target={challenge.target} divisionLabel={divisionName(activeDiv, td)} completers={challenge.completers} />
+            )}
             {season && activeDiv && !searching && sparring && (
               <>
                 {sparring.trainers.length + sparring.mentors.length > 0 && <AutoRefresh seconds={30} />}
-                <SparringPanel
+                <SparringSide
                   locale={locale}
                   league={{ id: league.id, slug: league.slug }}
                   division={{ id: activeDiv.id, label: divisionName(activeDiv, td) }}
@@ -337,64 +341,62 @@ export default async function LeaguePage({ params, searchParams }: Props) {
                 />
               </>
             )}
-            {season && activeDiv && !searching && challenge && (
-              <ChallengePanel ch={ch} target={challenge.target} divisionLabel={divisionName(activeDiv, td)} completers={challenge.completers} />
-            )}
-            <div className="panel p-5">
-              <p className="kicker">{t('rules.title')}</p>
-              <ul className="mt-3 list-disc space-y-2 pl-4 text-sm text-parchment-200">
-                <li>{league.isGlobal ? t('rules.placementGlobal') : t('rules.placement')}</li>
-                <li>{t('rules.minGames', { n: league.minGames })}</li>
-                <li>{league.matchScope === 'all' ? t('rules.detectAll') : league.matchScope === 'ranked' ? t('rules.detectRanked') : league.matchScope === 'lobby' ? t('rules.detectLobby') : league.countNonMembers ? t('rules.detectNonMembers') : t('rules.detect')}</li>
-                {league.countNonMembers && (league.matchScope === 'all' || league.matchScope === 'ranked') && <li>{t('rules.detectNonMembersExtra')}</li>}
-                {league.autoJoinOpponents && <li>{t('rules.autoJoin', { max: AUTO_JOIN_MAX_MEMBERS })}</li>}
-                {league.isGlobal && <li>{t('rules.claimJoin')}</li>}
-                <li>{t('rules.points', { win: league.pointsWin, loss: league.pointsLoss })}</li>
-                <li>{league.isGlobal ? t('rules.seasonGlobal') : t('rules.season')}</li>
-                {league.isGlobal && <li>{t('rules.podiumGlobal', { min: PODIUM_MIN_GAMES })}</li>}
-              </ul>
-            <p className="mt-3 text-sm"><Link href="/rules#leagues">{tn('rules')} →</Link></p>
-            </div>
 
-            {ended && ended.season.endedAt && (
-              <Link href={`/leagues/${league.slug}/seasons`} className="panel block p-5 hover:!border-gold-500 hover:!no-underline">
-                <p className="kicker">{tx('past.title')}</p>
-                <p className="mt-2 font-display text-lg text-gold-300">{monthTitle(ended.season, locale) ?? tx('past.season', { n: ended.season.number })}</p>
-                <p className="text-sm text-parchment-300">
-                  {tx('past.period', { from: dshort.format(ended.season.startedAt), to: dshort.format(ended.season.endedAt), count: ended.members })}
-                </p>
-              </Link>
-            )}
-
-            <div className="panel flex flex-col gap-3 p-5">
-              <p className="kicker">{tx('invite.title')}</p>
-              <p className="relative text-sm text-parchment-200">{tx('invite.hint')}</p>
-              <InviteDialog url={inviteUrl} leagueName={leagueTitle} ogUrl={`/${locale}/leagues/${league.slug}/opengraph-image`} members={memberTotal} description={league.description} />
-            </div>
-
-            <div className="panel p-5">
+            <div className={`${sideCard} flex flex-col gap-2`}>
               <p className="kicker">{tx('tournaments.title')}</p>
               {tours.length === 0 ? (
-                <p className="mt-2 text-sm italic text-parchment-400">{tx('tournaments.empty')}</p>
+                <p className="text-[0.85rem] italic text-parchment-400">{tx('tournaments.empty')}</p>
               ) : (
-                <ul className="mt-2 space-y-3">
+                <ul className="flex flex-col gap-2">
                   {tours.map((tour) => {
                     const st = TOURNAMENT_STATUS.find((s) => s === tournamentStatusKey({ ...tour, registrationClosed: false }));
                     return (
                       <li key={tour.id}>
-                        <Link href={`/tournaments/${tour.slug}`} className="block hover:!no-underline">
-                          <span className="font-display text-lg text-gold-300">{tour.name}</span>
-                          <span className="block text-sm text-parchment-300">
-                            {tt('format.size', { n: tour.teamSize })} · {tour.format === 'groups_elim' ? tx('tournaments.groups') : tour.format === 'swiss_elim' ? tt('swiss.short') : tx('tournaments.single')}
-                            {st ? ` · ${tt(`status.${st}`)}` : ''}
+                        <Link href={`/tournaments/${tour.slug}`} className="flex items-center justify-between gap-2 hover:!no-underline">
+                          <span className="min-w-0">
+                            <span className="block font-display text-gold-300">{tour.name}</span>
+                            <span className="block text-[0.8rem] text-parchment-300">
+                              {tt('format.size', { n: tour.teamSize })} · {tour.format === 'groups_elim' ? tx('tournaments.groups') : tour.format === 'swiss_elim' ? tt('swiss.short') : tx('tournaments.single')}
+                              {st ? ` · ${tt(`status.${st}`)}` : ''}
+                            </span>
                           </span>
+                          <span className="text-gold-300" aria-hidden="true">→</span>
                         </Link>
                       </li>
                     );
                   })}
                 </ul>
               )}
-              <p className="relative mt-3 text-sm"><Link href="/tournaments">{tx('tournaments.all')}</Link></p>
+              {tours.length !== 1 && <p className="text-[0.85rem]"><Link href="/tournaments">{tx('tournaments.all')}</Link></p>}
+            </div>
+
+            <div className={`${sideCard} flex flex-col gap-2`}>
+              <p className="kicker">{tx('side.about')}</p>
+              <details>
+                <summary className="cursor-pointer text-[0.875rem] text-gold-300">{t('rules.title')}</summary>
+                <ul className="mt-2 list-disc space-y-[0.4rem] pl-4 text-[0.85rem] leading-5 text-parchment-200">
+                  <li>{league.isGlobal ? t('rules.placementGlobal') : t('rules.placement')}</li>
+                  <li>{t('rules.minGames', { n: league.minGames })}</li>
+                  <li>{league.matchScope === 'all' ? t('rules.detectAll') : league.matchScope === 'ranked' ? t('rules.detectRanked') : league.matchScope === 'lobby' ? t('rules.detectLobby') : league.countNonMembers ? t('rules.detectNonMembers') : t('rules.detect')}</li>
+                  {league.countNonMembers && (league.matchScope === 'all' || league.matchScope === 'ranked') && <li>{t('rules.detectNonMembersExtra')}</li>}
+                  {league.autoJoinOpponents && <li>{t('rules.autoJoin', { max: AUTO_JOIN_MAX_MEMBERS })}</li>}
+                  {league.isGlobal && <li>{t('rules.claimJoin')}</li>}
+                  <li>{t('rules.points', { win: league.pointsWin, loss: league.pointsLoss })}</li>
+                  <li>{league.isGlobal ? t('rules.seasonGlobal') : t('rules.season')}</li>
+                  {league.isGlobal && <li>{t('rules.podiumGlobal', { min: PODIUM_MIN_GAMES })}</li>}
+                </ul>
+                <p className="mt-2 text-[0.85rem]"><Link href="/rules#leagues">{tn('rules')} →</Link></p>
+              </details>
+              {ended && ended.season.endedAt && (
+                <Link
+                  href={`/leagues/${league.slug}/seasons`}
+                  className="text-[0.875rem]"
+                  title={`${monthTitle(ended.season, locale) ?? tx('past.season', { n: ended.season.number })} · ${tx('past.period', { from: dshort.format(ended.season.startedAt), to: dshort.format(ended.season.endedAt), count: ended.members })}`}
+                >
+                  {tx('past.title')} →
+                </Link>
+              )}
+              <InviteDialog url={inviteUrl} leagueName={leagueTitle} ogUrl={`/${locale}/leagues/${league.slug}/opengraph-image`} members={memberTotal} description={league.description} />
             </div>
 
             {isOwner && (
@@ -405,15 +407,17 @@ export default async function LeaguePage({ params, searchParams }: Props) {
                   {tx('discord')}
                   <span className={`tag font-body !tracking-normal normal-case ${hookOn ? '!border-moss-500 !text-moss-500' : '!text-parchment-400'}`}>{hookOn ? tx('hookOn') : tx('hookOff')}</span>
                 </Link>
-                <form action={setMatchScopeAction} className="relative">
-                  {hidden}
-                  <label htmlFor="matchScope" className="text-sm text-parchment-200">{t('admin.matchScope')}</label>
-                  <select id="matchScope" name="matchScope" defaultValue={league.matchScope} className="input mt-1">
-                    {MATCH_SCOPES.map((s) => <option key={s} value={s}>{t(`new.scope.${s}`)}</option>)}
-                  </select>
-                  <button className={`${ghostBtn} mt-2`}>{t('admin.matchScopeSave')}</button>
-                  <p className="mt-1 text-xs text-parchment-400">{t('admin.matchScopeHint')}</p>
-                </form>
+                <details className="relative">
+                  <summary className="cursor-pointer text-[0.85rem] text-gold-300">{t('admin.matchScope')}</summary>
+                  <form action={setMatchScopeAction}>
+                    {hidden}
+                    <select id="matchScope" name="matchScope" defaultValue={league.matchScope} aria-label={t('admin.matchScope')} className="input mt-2">
+                      {MATCH_SCOPES.map((s) => <option key={s} value={s}>{t(`new.scope.${s}`)}</option>)}
+                    </select>
+                    <button className={`${ghostBtn} mt-2`}>{t('admin.matchScopeSave')}</button>
+                    <p className="mt-1 text-xs text-parchment-400">{t('admin.matchScopeHint')}</p>
+                  </form>
+                </details>
                 <form action={newSeasonAction} className="relative">
                   {hidden}
                   <button className={`${ghostBtn} text-left`}>{t('admin.newSeason')}</button>

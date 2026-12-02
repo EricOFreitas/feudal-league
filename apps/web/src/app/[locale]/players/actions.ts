@@ -15,12 +15,15 @@ async function target(fd: FormData) {
   return (await db.query.players.findFirst({ where: eq(players.id, playerId), columns: { id: true, profileId: true } })) ?? null;
 }
 
-/** Volta pra página de onde veio: o perfil do jogador ou a lista "Seguindo". */
+/** Volta pra página de onde veio: o perfil do jogador (na aba aberta) ou a lista "Seguindo". */
 function back(fd: FormData, profileId: number, qs = '') {
   const locale = localeOf(fd);
   const href = fd.get('back') === 'following' ? '/following' : `/players/${profileId}`;
   revalidatePath(`/${locale}${href}`);
-  redirect({ href: `${href}${qs}`, locale });
+  const tab = String(fd.get('tab') ?? '');
+  const q = new URLSearchParams(qs.replace(/^\?/, ''));
+  if (href !== '/following' && ['matches', 'numbers', 'evolution'].includes(tab)) q.set('tab', tab);
+  redirect({ href: `${href}${q.size ? `?${q}` : ''}`, locale });
 }
 
 export async function followAction(fd: FormData) {
