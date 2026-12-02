@@ -45,7 +45,7 @@ export function RecentMatchLine({ match, me, locale, first, labels }: { match: P
         <div className="flex flex-wrap items-baseline gap-x-2 gap-y-[0.15rem]">
           <Result mine={v.mine} won={v.won} delta={v.delta} labels={labels} />
           <span className="text-parchment-50">{match.mapName ? mapLabel(match.mapName) : labels.unknownMap}</span>
-          <span className="text-parchment-400">{v.mine && `· ${civName(v.mine.civId)} `}· {labels.type(matchTypeKey(match.matchtypeId))}</span>
+          <span className="text-parchment-400"><span className="hidden sm:inline">· </span>{v.mine && `${civName(v.mine.civId)} · `}{labels.type(matchTypeKey(match.matchtypeId))}</span>
         </div>
         <div className="truncate text-[0.82rem] text-parchment-300">
           {labels.vs}{' '}
@@ -104,7 +104,7 @@ export function MatchLine({ match, me, locale, first, labels, analysis, canAnaly
           <Result mine={v.mine} won={v.won} delta={v.delta} labels={labels} />
           <span className="rounded-[2px] border border-gold-700 px-[0.4rem] text-xs text-parchment-200">{labels.type(matchTypeKey(match.matchtypeId))}</span>
           <span className="text-parchment-50">{match.mapName ? mapLabel(match.mapName) : labels.unknownMap}</span>
-          {v.mine && <span className="text-parchment-400">· {civName(v.mine.civId)}</span>}
+          {v.mine && <span className="text-parchment-400"><span className="hidden sm:inline">· </span>{civName(v.mine.civId)}</span>}
         </div>
         <div className="text-[0.82rem] text-parchment-300 [overflow-wrap:anywhere]">
           {v.allies.length > 0 && <>{labels.team}: {v.allies.map((m, i) => <span key={m.profileId}>{i > 0 && ', '}<Who m={m} /></span>)} · </>}
