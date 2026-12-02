@@ -42,13 +42,10 @@
     "synced": "Synced {ago}",
     "neverSynced": "not synced yet",
     "syncError": "Last sync failed: {error}",
-    "ratings": "Ratings",
     "noRatings": "No ranked games on any ladder.",
     "wins": "W",
     "losses": "L",
-    "rank": "Rank",
     "of": "of {total}",
-    "winrate": "Win rate",
     "peak": "Peak",
     "streak": "Streak",
     "matches": "Recent matches",
@@ -71,8 +68,6 @@
     },
     "leagues": "Leagues",
     "noLeagues": "Not in any league.",
-    "position": "#{pos} of {total}",
-    "points": "{n} pts",
     "analyze": "Analyze with AI",
     "viewAnalysis": "View analysis",
     "analysisPending": "Analysis in progress",
@@ -325,7 +320,6 @@
     },
     "startsAt": "Starts {date}",
     "prize": "Prize",
-    "champion": "Champion: {name}",
     "requirements": {
       "title": "Who can play",
       "peak": "Peak rating ever (RM 1v1) up to {n}",
@@ -342,7 +336,6 @@
         "no_rating": "no RM 1v1 rating"
       }
     },
-    "teamsTitle": "Teams",
     "noTeams": "No teams registered yet.",
     "teamStatus": {
       "pending": "awaiting confirmation",
@@ -351,8 +344,6 @@
     },
     "seed": "seed",
     "group": "Group {n}",
-    "captain": "captain",
-    "captainLine": "Captain: {name}",
     "register": {
       "title": "Register my team",
       "hint": "You join as captain. Enter your partners' profile ids (shown on each player page).",
@@ -380,7 +371,6 @@
       "has_games": "A game has already been recorded; the draw can no longer be redone."
     },
     "admin": {
-      "title": "Organizer",
       "youOwn": "You organize this tournament",
       "addTeam": "Add team",
       "player": "Player {n} (profile id)",
@@ -389,7 +379,6 @@
       "confirm": "Confirm",
       "unconfirm": "Back to pending",
       "remove": "Remove",
-      "withdraw": "Withdraw",
       "startGroups": "Draw groups",
       "startBracket": "Generate bracket",
       "startBracketHint": "Draws the bracket with the confirmed teams. No more teams after this.",
@@ -398,8 +387,6 @@
       "report": "Record game",
       "winner": "Winner",
       "undo": "Undo last game",
-      "manual": "manual",
-      "auto": "detected",
       "edit": "Edit tournament",
       "edited": "Changes saved.",
       "redraw": "Redo the draw",
@@ -410,7 +397,6 @@
     },
     "groupsTitle": "Group stage",
     "bracketTitle": "Bracket",
-    "noBracket": "The bracket shows up here once the organizer generates it.",
     "round": "Round {n}",
     "final": "Final",
     "semis": "Semifinals",
@@ -427,8 +413,6 @@
       "pts": "Pts"
     },
     "games": "Games",
-    "noGames": "no games yet",
-    "gameAuto": "match {id}",
     "new": {
       "title": "New tournament",
       "name": "Name",
@@ -476,7 +460,6 @@
     "groupPlayAllNote": "Group stage with {n} games per match: all are played and each game won is worth 1 point.",
     "groupStage": {
       "bye": "bye: {names}",
-      "qualify": "qualify",
       "report": "Record a win for {name}",
       "bracketLater": "The bracket unlocks when every group match is over ({done} of {total})."
     },

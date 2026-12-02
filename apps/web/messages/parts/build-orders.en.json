@@ -102,11 +102,6 @@
       "badTime": "Time as m:ss, e.g. 16:40.",
       "needName": "Give the build order a name.",
       "needStep": "Write at least one step."
-    },
-    "card": {
-      "title": "Build orders on top of the game",
-      "text": "Follow a build order in a floating window that tracks the game clock and calls the next step, even by voice. Make your own with your timings.",
-      "link": "See build orders"
     }
   }
 }

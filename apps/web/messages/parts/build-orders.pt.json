@@ -102,11 +102,6 @@
       "badTime": "Tempo no formato m:ss, ex.: 16:40.",
       "needName": "Dê um nome à BO.",
       "needStep": "Escreva pelo menos um passo."
-    },
-    "card": {
-      "title": "Build orders por cima do jogo",
-      "text": "Siga uma BO numa janela flutuante que acompanha o relógio do jogo e avisa o próximo passo, até por voz. Monte a sua com os seus tempos.",
-      "link": "Ver as BOs"
     }
   }
 }

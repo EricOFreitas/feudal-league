@@ -48,7 +48,6 @@
     "bestOfLine": "best of {n}",
     "finalBestOfLine": "final best of {n}",
     "path": {
-      "title": "Road to the final",
       "won": "Beat {name}",
       "lost": "Lost to {name}",
       "pending": "TBD",
@@ -101,8 +100,6 @@
       "empty": "Round 1 comes out when the organizers set it up.",
       "planNotice": "You can set up round {n} in the <a>Organizer tab</a>.",
       "bye": "bye: {name} (counts as a win)",
-      "qualify": "qualify for the knockout",
-      "tiebreak": "Tiebreak: head-to-head among tied teams, MB (Median-Buchholz: opponents' points without the best and the worst; 0 until round 2), map difference.",
       "col": {
         "maps": "Diff",
         "mapsTitle": "Map difference: maps won minus maps lost across all series. A bye adds no maps.",
@@ -119,8 +116,7 @@
       "undoRoundHint": "Deletes this round's matches. Only shown while none of its games has been recorded.",
       "created": "Round created.",
       "undone": "Round undone.",
-      "startHint": "After round 1 no more teams can join.",
-      "bracketLater": "The bracket becomes available after round {total}."
+      "startHint": "After round 1 no more teams can join."
     },
     "err": {
       "round_open": "The current round still has open matches.",

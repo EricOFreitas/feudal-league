@@ -27,10 +27,7 @@
     "topDivision": "already the highest",
     "note": "Villagers = starting ones plus those produced by the Town Center, with the queue simulated until Castle Age (after that, with several Town Centers, it is approximate). Idle time is estimated from gaps between queue commands; Loom and age-ups count as busy. Civ bonuses that change these timings (Persians, Malay, Goths, Portuguese, Chinese, Mayans, Bengalis) are applied.",
     "player": {
-      "title": "Recent numbers",
-      "intro": "{kind, select, open {{n, plural, =1 {Your last 1v1 game on an open map with a parsed recording} other {Median of your last # 1v1 games on open maps with a parsed recording}}} other {{n, plural, =1 {Your last 1v1 game on a closed map with a parsed recording} other {Median of your last # 1v1 games on closed maps with a parsed recording}}}}, next to the median of {d} games in your division on those maps over the last 90 days. No AI.",
-      "empty": "No game of yours has a parsed recording yet. League games are read automatically; others, when you request an analysis.",
-      "none": "No game of yours on {kind, select, open {an open} other {a closed}} map has a parsed recording yet. The division column shows the median of {d} games on those maps over the last 90 days."
+      "empty": "No game of yours has a parsed recording yet. League games are read automatically; others, when you request an analysis."
     },
     "few": "Your division has only {n} parsed games so far; below {min} the median still swings. The site reads league game recordings on its own, and the count grows every hour.",
     "allMaps": "This map is outside the open/closed split, so the comparison uses all maps.",
@@ -44,8 +41,6 @@
   "sparring": {
     "title": "Sparring · {division}",
     "intro": "Who is available for a practice game right now. One of you creates the lobby in the game; the join button shows up here within 30 seconds and opens the game straight into the lobby.",
-    "trainers": "Available to train",
-    "mentors": "Mentors from the {division} division",
     "empty": "Nobody available right now.",
     "until": "until {time}",
     "join": "Join lobby",
@@ -135,7 +130,6 @@
     },
     "ext": {
       "bo": {
-        "title": "Build orders",
         "items": [
           {
             "name": "Interactive Build Order Guide",
@@ -155,7 +149,6 @@
         ]
       },
       "hotkeys": {
-        "title": "Hotkeys",
         "items": [
           {
             "name": "AoE2 Hotkeys Practice",
@@ -175,7 +168,6 @@
         ]
       },
       "micro": {
-        "title": "Micro",
         "items": [
           {
             "name": "Art of War",
@@ -190,7 +182,6 @@
         ]
       },
       "review": {
-        "title": "Reviewing a game",
         "items": [
           {
             "name": "CaptureAge",
@@ -215,7 +206,6 @@
         ]
       },
       "qol": {
-        "title": "Quality-of-life mods",
         "intro": "All in the game's Mod Center, free. They help you see better without changing the rules.",
         "items": [
           {
@@ -246,7 +236,6 @@
     "roadmap": "Coming next on the site: a build-order training scenario made by the site, to play inside the game.",
     "focus": {
       "title": "Training focus",
-      "login": "Sign in with Steam to see your training focus: the number that fell behind your division the most in your last games.",
       "noPlayer": "Your player is not linked to the account yet. Open your page to do it.",
       "profile": "See my profile"
     },
@@ -351,22 +340,11 @@
       "vils20": "More villagers at 20:00 than your division's median",
       "apm": "More actions per minute than your division's median"
     },
-    "rule": "In {n} league games by Sunday, {end}. It counts on its own: the site reads the recording of every league game. Whoever completes it gets the Challenger badge on their profile.",
-    "target": "Target in {division}: {value}",
     "targetNone": "{division} does not have enough parsed games yet to have a target.",
     "noDivision": "Join a league to get a target: the goal is your division's median.",
     "progress": "{done} of {n} games",
     "completed": "Challenge completed. The Challenger badge is already on your profile.",
-    "noMatches": "No league game parsed this week yet.",
-    "login": "Sign in with Steam to track your progress.",
-    "match": {
-      "ok": "hit",
-      "miss": "missed",
-      "pending": "no target"
-    },
-    "completers": "Completed this week",
     "nobody": "Nobody yet.",
-    "more": "See the challenge",
     "awards": {
       "title": "Challenges completed",
       "item": "Week of {date}"

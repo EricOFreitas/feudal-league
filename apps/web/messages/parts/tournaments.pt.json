@@ -48,7 +48,6 @@
     "bestOfLine": "melhor de {n}",
     "finalBestOfLine": "final melhor de {n}",
     "path": {
-      "title": "Caminho até a final",
       "won": "Venceu {name}",
       "lost": "Perdeu pra {name}",
       "pending": "a definir",
@@ -101,8 +100,6 @@
       "empty": "A rodada 1 sai quando a organização montar.",
       "planNotice": "Você já pode montar a rodada {n} na <a>aba Organização</a>.",
       "bye": "folga: {name} (conta como vitória)",
-      "qualify": "classificam para o mata-mata",
-      "tiebreak": "Desempate: confronto direto entre os empatados, MB (Median-Buchholz: soma dos pontos dos adversários sem o melhor e o pior; 0 até a 2ª rodada), saldo de mapas.",
       "col": {
         "maps": "Saldo",
         "mapsTitle": "Saldo de mapas: mapas vencidos menos mapas perdidos em todas as séries. Folga não conta mapa.",
@@ -119,8 +116,7 @@
       "undoRoundHint": "Apaga os confrontos desta rodada. Só aparece enquanto nenhum jogo dela foi registrado.",
       "created": "Rodada criada.",
       "undone": "Rodada desfeita.",
-      "startHint": "Depois da rodada 1 não entram mais times.",
-      "bracketLater": "A chave fica disponível depois da rodada {total}."
+      "startHint": "Depois da rodada 1 não entram mais times."
     },
     "err": {
       "round_open": "A rodada atual ainda tem confronto em aberto.",
