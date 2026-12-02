@@ -3,6 +3,7 @@ import { CalendarClock } from 'lucide-react';
 import type { MatchFull, TeamFull } from '@aoe2/sync';
 import { scheduleMatchAction } from '@/app/[locale]/tournaments/actions';
 import { toBrasiliaLocalInput } from '@/lib/format';
+import { DetailsCancel } from './details-cancel';
 
 export type AgendaItem = { m: MatchFull; round: string; canEdit: boolean };
 
@@ -14,7 +15,7 @@ type Props = {
   /** Dia ("sex., 04/12", "hoje") e hora ("21:00") já no horário de Brasília. */
   day: (d: Date) => string;
   time: (d: Date) => string;
-  labels: { tbd: string; captain: (name: string) => string; set: string; edit: string; save: string; clear: string; field: string };
+  labels: { tbd: string; captain: (name: string) => string; set: string; edit: string; save: string; cancel: string; clear: string; field: string };
 };
 
 /**
@@ -61,6 +62,7 @@ export function MatchAgenda({ items, teams, hidden, day, time, labels }: Props) 
                 <input type="datetime-local" name="scheduledAt" required defaultValue={toBrasiliaLocalInput(m.scheduledAt)} aria-label={labels.field}
                   className="rounded border border-gold-700/60 bg-stone-950/60 px-2 py-1 text-sm text-parchment-50 [color-scheme:dark]" />
                 <button type="submit" className="btn btn-primary py-1 text-xs">{labels.save}</button>
+                <DetailsCancel label={labels.cancel} className="btn btn-ghost py-1 text-xs" />
                 {m.scheduledAt && <button type="submit" name="op" value="clear" formNoValidate className="btn btn-ghost py-1 text-xs">{labels.clear}</button>}
               </form>
             </details>

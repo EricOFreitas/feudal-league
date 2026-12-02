@@ -285,7 +285,7 @@ export default async function TournamentPage({ params, searchParams }: Props) {
               <div className="rule mb-5"><span className="kicker">{t('agenda.title')}</span></div>
               <p className="mb-4 text-sm text-parchment-300">{t('agenda.intro')}</p>
               <MatchAgenda items={agenda} teams={teams} hidden={hidden} day={agendaDay} time={(d) => timeFmt.format(d)}
-                labels={{ tbd: t('agenda.tbd'), captain: (name) => t('agenda.captain', { name }), set: t('agenda.set'), edit: t('agenda.edit'), save: t('agenda.save'), clear: t('agenda.clear'), field: t('agenda.field') }} />
+                labels={{ tbd: t('agenda.tbd'), captain: (name) => t('agenda.captain', { name }), set: t('agenda.set'), edit: t('agenda.edit'), save: t('agenda.save'), cancel: t('agenda.cancel'), clear: t('agenda.clear'), field: t('agenda.field') }} />
             </section>
           )}
 
