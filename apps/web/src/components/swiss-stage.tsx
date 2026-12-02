@@ -9,6 +9,7 @@ type Labels = {
   qualify: string;
   report: (name: string) => string;
   undo: string;
+  when?: (d: Date) => string;
   tiebreak: string;
   col: { rank: string; team: string; w: string; l: string; maps: string; mapsTitle: string; mb: string; mbTitle: string; pts: string };
   plan: { title: (n: number) => string; hint: string; vs: string; bye: string; submit: (n: number) => string };
@@ -130,7 +131,7 @@ export function SwissStage({ rows, matches, teams, advance, isOwner, plan, activ
                 )}
               </div>
               <ul className="panel divide-y divide-gold-700/30 !p-0">
-                {games.map((m) => <StageMatchRow key={m.id} m={m} name={name} isOwner={isOwner} hidden={hidden} labels={{ report: labels.report, undo: labels.undo }} replays={replays} />)}
+                {games.map((m) => <StageMatchRow key={m.id} m={m} name={name} isOwner={isOwner} hidden={hidden} labels={{ report: labels.report, undo: labels.undo, when: labels.when }} replays={replays} />)}
                 {byes.map((m) => <li key={m.id} className="px-3 py-2 text-xs text-parchment-400 sm:px-4">{labels.bye(name(m.teamAId))}</li>)}
               </ul>
             </section>

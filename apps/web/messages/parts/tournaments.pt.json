@@ -112,7 +112,23 @@
     "err": {
       "round_open": "A rodada atual ainda tem confronto em aberto.",
       "rounds_done": "Todas as rodadas do suíço já foram criadas.",
-      "pairs": "Os confrontos precisam ter cada time confirmado exatamente uma vez."
+      "pairs": "Os confrontos precisam ter cada time confirmado exatamente uma vez.",
+      "when": "Data e hora inválidas."
+    },
+    "agenda": {
+      "title": "Agenda",
+      "intro": "Confrontos que ainda vão ser jogados, no horário de Brasília. A organização ou um jogador de um dos times marca o horário.",
+      "tbd": "A marcar",
+      "captain": "cap. {name}",
+      "set": "Marcar horário",
+      "edit": "Alterar",
+      "save": "Salvar",
+      "clear": "Tirar horário",
+      "field": "Data e hora do confronto (Brasília)",
+      "today": "hoje",
+      "tomorrow": "amanhã",
+      "scheduled": "Horário salvo. Já aparece na agenda.",
+      "unscheduled": "Horário retirado. O confronto voltou para \"a marcar\"."
     }
   }
 }

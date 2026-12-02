@@ -17,7 +17,8 @@ type Props = {
   isOwner: boolean;
   /** Campos escondidos dos formulários do organizador (locale, tournamentId, slug). */
   hidden: ReactNode;
-  labels: { report: (name: string) => string; undo: string };
+  /** when: horário marcado, já formatado (mostrado embaixo do placar enquanto o confronto está aberto). */
+  labels: { report: (name: string) => string; undo: string; when?: (d: Date) => string };
   replays?: StageReplays;
 };
 
@@ -41,7 +42,10 @@ export function StageMatchRow({ m, name, tag, isOwner, hidden, labels, replays }
         <span className={`truncate ${tone(m.teamAId)}`}>{name(m.teamAId)}</span>
         {isOwner && open && m.teamAId && <ReportButton matchId={m.id} teamId={m.teamAId} title={labels.report(name(m.teamAId))} hidden={hidden} />}
       </span>
-      <span className={`stat-num w-14 text-center ${m.games.length > 0 ? 'text-parchment-50' : 'text-parchment-400'}`}>{m.scoreA} – {m.scoreB}</span>
+      <span className="flex min-w-14 flex-col items-center">
+        <span className={`stat-num text-center ${m.games.length > 0 ? 'text-parchment-50' : 'text-parchment-400'}`}>{m.scoreA} – {m.scoreB}</span>
+        {open && m.scheduledAt && labels.when && <span className="whitespace-nowrap text-[0.68rem] text-gold-300">{labels.when(m.scheduledAt)}</span>}
+      </span>
       <span className="flex min-w-0 items-center gap-2">
         {isOwner && open && m.teamBId && <ReportButton matchId={m.id} teamId={m.teamBId} title={labels.report(name(m.teamBId))} hidden={hidden} />}
         <span className={`truncate ${tone(m.teamBId)}`}>{name(m.teamBId)}</span>

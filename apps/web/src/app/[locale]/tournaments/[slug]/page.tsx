@@ -3,7 +3,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { ExternalLink, ShieldCheck, Trophy, Users } from 'lucide-react';
 import { db, leagues, players } from '@aoe2/db';
-import { canManageTournament, eligibilityOf, groupStandings, replayLinkFresh, rm1v1RatingsOf, storedReplayIds, suggestSwissRound, swissProgress, swissStandings, tournamentBySlug, tournamentImageVersion, tournamentStatusKey, type GroupRow, type MatchFull, type TeamFull, type TournamentStatusKey } from '@aoe2/sync';
+import { canManageTournament, eligibilityOf, groupStandings, replayLinkFresh, rm1v1RatingsOf, storedReplayIds, suggestSwissRound, teamIdsOfSession, swissProgress, swissStandings, tournamentBySlug, tournamentImageVersion, tournamentStatusKey, type GroupRow, type MatchFull, type TeamFull, type TournamentStatusKey } from '@aoe2/sync';
 import { eq } from 'drizzle-orm';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { Bracket } from '@/components/bracket';
@@ -12,6 +12,7 @@ import { GroupStage } from '@/components/group-stage';
 import type { StageReplays } from '@/components/stage-match-row';
 import { SwissStage } from '@/components/swiss-stage';
 import { Linkified } from '@/components/linkified';
+import { MatchAgenda, type AgendaItem } from '@/components/match-agenda';
 import { Link } from '@/i18n/navigation';
 import { sessionPlayer } from '@/lib/leagues';
 import { addTeamAction, cancelAction, redrawGroupsAction, registerTeamAction, reportGameAction, startBracketAction, startGroupsAction, teamCaptainAction, teamStatusAction, undoGameAction } from '../actions';
@@ -19,7 +20,7 @@ import { SITE_TZ } from '@/lib/format';
 
 type Props = { params: Promise<{ locale: string; slug: string }>; searchParams: Promise<{ ok?: string; err?: string; id?: string; rules?: string }> };
 type Status = TournamentStatusKey;
-const ERRS = ['closed', 'full', 'size', 'player_taken', 'player_missing', 'duplicate', 'ineligible', 'few_teams', 'groups_open', 'status', 'no_groups', 'has_games', 'round_open', 'rounds_done', 'pairs'] as const;
+const ERRS = ['closed', 'full', 'size', 'player_taken', 'player_missing', 'duplicate', 'ineligible', 'few_teams', 'groups_open', 'status', 'no_groups', 'has_games', 'round_open', 'rounds_done', 'pairs', 'when'] as const;
 type Err = (typeof ERRS)[number];
 const RULES = ['peak', 'games', 'recent', 'no_rating'] as const;
 type Rule = (typeof RULES)[number];
@@ -92,6 +93,14 @@ export default async function TournamentPage({ params, searchParams }: Props) {
   const imageV = await tournamentImageVersion(tour.id);
   const dt = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short', timeZone: SITE_TZ });
   const dts = new Intl.DateTimeFormat(locale, { dateStyle: 'short', timeStyle: 'short', timeZone: SITE_TZ });
+  // agenda: dia da semana + data (ou hoje/amanhã) e hora, sempre em Brasília
+  const ymd = new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: SITE_TZ });
+  const dayFmt = new Intl.DateTimeFormat(locale, { weekday: 'short', day: '2-digit', month: '2-digit', timeZone: SITE_TZ });
+  const timeFmt = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', timeZone: SITE_TZ });
+  const now = new Date();
+  const today = ymd.format(now), tomorrow = ymd.format(new Date(now.getTime() + 86_400_000));
+  const agendaDay = (d: Date) => { const k = ymd.format(d); return k === today ? t('agenda.today') : k === tomorrow ? t('agenda.tomorrow') : dayFmt.format(d); };
+  const whenShort = (d: Date) => `${agendaDay(d)} · ${timeFmt.format(d)}`;
 
   const ruleNames = (rules?: string) => (rules ?? '').split(',').filter((r): r is Rule => (RULES as readonly string[]).includes(r)).map((r) => t(`requirements.rule.${r}`)).join(', ');
   const errText = (e: string) => {
@@ -104,6 +113,17 @@ export default async function TournamentPage({ params, searchParams }: Props) {
     : tour.status === 'groups' && isSwiss ? t('swiss.roundOf', { n: swiss.round, total: tour.swissRounds })
     : tour.status === 'groups' || !Number.isFinite(currentBracketRound) ? t('status.groups') : roundName(currentBracketRound, bracketRounds);
   const teamName = (id: number | null) => (id == null ? t('tbd') : teams.get(id)?.name ?? '?');
+  // agenda: confrontos abertos com os dois times; marca a organização ou um jogador de um dos times
+  const sessionTeams = await teamIdsOfSession(tour.id, session);
+  const stageRank = { group: 0, swiss: 1, bracket: 2 } as Record<string, number>;
+  const agenda: AgendaItem[] = (tour.status === 'groups' || tour.status === 'running' ? tour.matches : [])
+    .filter((m) => m.status === 'ready' && m.teamAId != null && m.teamBId != null)
+    .sort((a, b) => (a.scheduledAt?.getTime() ?? Infinity) - (b.scheduledAt?.getTime() ?? Infinity) || (stageRank[a.stage] ?? 9) - (stageRank[b.stage] ?? 9) || a.round - b.round || a.position - b.position)
+    .map((m) => ({
+      m,
+      round: m.stage === 'group' ? t('group', { n: m.groupNo ?? 0 }) : m.stage === 'swiss' ? t('swiss.roundOf', { n: m.round, total: tour.swissRounds }) : roundName(m.round, bracketRounds),
+      canEdit: isOwner || sessionTeams.has(m.teamAId!) || sessionTeams.has(m.teamBId!),
+    }));
   const hidden = (
     <>
       <input type="hidden" name="locale" value={locale} />
@@ -164,6 +184,7 @@ export default async function TournamentPage({ params, searchParams }: Props) {
       {flash.ok === 'edited' && isOwner && <div className="panel border-moss-500 p-4 text-parchment-50">{t('admin.edited')}</div>}
       {flash.ok === 'redrawn' && isOwner && <div className="panel border-moss-500 p-4 text-parchment-50">{t('admin.redrawn')}</div>}
       {(flash.ok === 'round' || flash.ok === 'round_undone') && isOwner && <div className="panel border-moss-500 p-4 text-parchment-50">{t(flash.ok === 'round' ? 'swiss.created' : 'swiss.undone')}</div>}
+      {(flash.ok === 'scheduled' || flash.ok === 'unscheduled') && <div className="panel border-moss-500 p-4 text-parchment-50">{t(`agenda.${flash.ok}`)}</div>}
       {flash.err && <div className="panel border-crimson-500 p-4 text-parchment-50">{errText(flash.err)}</div>}
 
       <header className="panel corners p-6">
@@ -259,6 +280,15 @@ export default async function TournamentPage({ params, searchParams }: Props) {
             </section>
           )}
 
+          {agenda.length > 0 && (
+            <section id="agenda" className="scroll-mt-6">
+              <div className="rule mb-5"><span className="kicker">{t('agenda.title')}</span></div>
+              <p className="mb-4 text-sm text-parchment-300">{t('agenda.intro')}</p>
+              <MatchAgenda items={agenda} teams={teams} hidden={hidden} day={agendaDay} time={(d) => timeFmt.format(d)}
+                labels={{ tbd: t('agenda.tbd'), captain: (name) => t('agenda.captain', { name }), set: t('agenda.set'), edit: t('agenda.edit'), save: t('agenda.save'), clear: t('agenda.clear'), field: t('agenda.field') }} />
+            </section>
+          )}
+
           {tour.groupCount > 0 && groupMatches.length > 0 && (
             <section>
               <div className="rule mb-5"><span className="kicker">{t('groupsTitle')}</span></div>
@@ -267,7 +297,7 @@ export default async function TournamentPage({ params, searchParams }: Props) {
                 standings={standings} matches={groupMatches} teams={teams} advancePerGroup={tour.advancePerGroup} isOwner={isOwner} hidden={hidden} replays={replays}
                 labels={{
                   group: (n) => t('group', { n }), round: (n) => t('round', { n }), bye: (names) => t('groupStage.bye', { names }),
-                  qualify: t('groupStage.qualify'), report: (name) => t('groupStage.report', { name }), undo: t('admin.undo'),
+                  qualify: t('groupStage.qualify'), report: (name) => t('groupStage.report', { name }), undo: t('admin.undo'), when: whenShort,
                   col: { rank: '#', team: t('col.team'), p: t('col.p'), w: t('col.w'), l: t('col.l'), gd: t('col.gd'), pts: t('col.pts') },
                 }}
               />
@@ -283,7 +313,7 @@ export default async function TournamentPage({ params, searchParams }: Props) {
                 activeTeams={tour.teams.filter((x) => x.status === 'confirmed')} undoableRound={undoableRound} hidden={hidden} replays={replays}
                 labels={{
                   roundOf: (n) => t('swiss.roundOf', { n, total: tour.swissRounds }), bye: (name) => t('swiss.bye', { name }),
-                  qualify: t('swiss.qualify'), report: (name) => t('groupStage.report', { name }), undo: t('admin.undo'), tiebreak: t('swiss.tiebreak'),
+                  qualify: t('swiss.qualify'), report: (name) => t('groupStage.report', { name }), undo: t('admin.undo'), when: whenShort, tiebreak: t('swiss.tiebreak'),
                   col: { rank: '#', team: t('col.team'), w: t('col.w'), l: t('col.l'), maps: t('swiss.col.maps'), mapsTitle: t('swiss.col.mapsTitle'), mb: t('swiss.col.mb'), mbTitle: t('swiss.col.mbTitle'), pts: t('col.pts') },
                   plan: { title: (n) => t('swiss.plan.title', { n }), hint: t('swiss.plan.hint'), vs: t('next.vs'), bye: t('swiss.plan.bye'), submit: (n) => t('swiss.plan.submit', { n }) },
                   undoRound: (n) => t('swiss.undoRound', { n }), undoRoundHint: t('swiss.undoRoundHint'),

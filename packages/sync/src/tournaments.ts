@@ -6,7 +6,7 @@
  */
 import { RM_1V1 } from '@aoe2/aoe-api';
 import { db, matches, matchMembers, playerRatings, players, tournamentGames, tournamentImages, tournamentMatches, tournamentOrganizers, tournamentTeamMembers, tournamentTeams, tournaments, type Tournament, type TournamentMatch, type TournamentTeam } from '@aoe2/db';
-import { and, asc, desc, eq, gt, inArray, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, gt, inArray, or, sql } from 'drizzle-orm';
 import { findPlayerByProfileId, importPlayerByProfileId } from './players';
 import { pairKey, swissPairings, swissStandings, type SwissPlan } from './swiss';
 
@@ -252,6 +252,27 @@ export async function setTeamSeed(teamId: number, seed: number | null) {
 export async function setTeamCaptainName(teamId: number, name: string | null) {
   const captainName = (name ?? '').trim().slice(0, 60) || null;
   await db.update(tournamentTeams).set({ captainName }).where(eq(tournamentTeams.id, teamId));
+}
+
+/* ───────────────────────────── horário dos confrontos ───────────────────────────── */
+
+/** Times do torneio em que joga quem entrou: perfil reivindicado por ele ou com o mesmo SteamID (sem precisar reivindicar). */
+export async function teamIdsOfSession(tournamentId: number, session: { uid: number; sid: string } | null): Promise<Set<number>> {
+  if (!session) return new Set();
+  const rows = await db.select({ teamId: tournamentTeamMembers.teamId }).from(tournamentTeamMembers)
+    .innerJoin(players, eq(players.id, tournamentTeamMembers.playerId))
+    .where(and(eq(tournamentTeamMembers.tournamentId, tournamentId), or(eq(players.claimedByUserId, session.uid), eq(players.steamId64, session.sid))));
+  return new Set(rows.map((r) => r.teamId));
+}
+
+/**
+ * Marca (ou apaga, com null) o horário de um confronto ainda aberto. Quem pode: organização ou um jogador de um dos
+ * dois times (decisão do Eric, 01/12/2026); a permissão é conferida na ação.
+ */
+export async function setMatchSchedule(tournamentMatchId: number, at: Date | null): Promise<boolean> {
+  const r = await db.update(tournamentMatches).set({ scheduledAt: at })
+    .where(and(eq(tournamentMatches.id, tournamentMatchId), eq(tournamentMatches.status, 'ready'))).returning({ id: tournamentMatches.id });
+  return r.length > 0;
 }
 
 /* ───────────────────────────── fase de grupos ───────────────────────────── */

@@ -9,6 +9,7 @@ type Labels = {
   qualify: string;
   report: (name: string) => string;
   undo: string;
+  when?: (d: Date) => string;
   col: { rank: string; team: string; p: string; w: string; l: string; gd: string; pts: string };
 };
 
@@ -77,7 +78,7 @@ export function GroupStage({ standings, matches, teams, advancePerGroup, isOwner
             <section key={round}>
               <p className="kicker mb-2">{labels.round(round)}</p>
               <ul className="panel divide-y divide-gold-700/30 !p-0">
-                {ms.map((m) => <StageMatchRow key={m.id} m={m} name={name} tag={`G${m.groupNo}`} isOwner={isOwner} hidden={hidden} labels={{ report: labels.report, undo: labels.undo }} replays={replays} />)}
+                {ms.map((m) => <StageMatchRow key={m.id} m={m} name={name} tag={`G${m.groupNo}`} isOwner={isOwner} hidden={hidden} labels={{ report: labels.report, undo: labels.undo, when: labels.when }} replays={replays} />)}
                 {byes.length > 0 && <li className="px-3 py-2 text-xs text-parchment-400 sm:px-4">{labels.bye(byes.join(' · '))}</li>}
               </ul>
             </section>

@@ -112,7 +112,23 @@
     "err": {
       "round_open": "The current round still has open matches.",
       "rounds_done": "All Swiss rounds have already been created.",
-      "pairs": "Each confirmed team must appear exactly once in the pairings."
+      "pairs": "Each confirmed team must appear exactly once in the pairings.",
+      "when": "Invalid date and time."
+    },
+    "agenda": {
+      "title": "Schedule",
+      "intro": "Matches still to be played, in Brasília time (UTC−3). The organizers or a player from either team sets the time.",
+      "tbd": "To be scheduled",
+      "captain": "capt. {name}",
+      "set": "Set time",
+      "edit": "Change",
+      "save": "Save",
+      "clear": "Remove time",
+      "field": "Match date and time (Brasília)",
+      "today": "today",
+      "tomorrow": "tomorrow",
+      "scheduled": "Time saved. It now shows on the schedule.",
+      "unscheduled": "Time removed. The match is back to \"to be scheduled\"."
     }
   }
 }

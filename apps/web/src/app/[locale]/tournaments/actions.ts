@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { db, tournamentMatches, tournamentTeams, tournaments } from '@aoe2/db';
-import { BEST_OFS, TEAM_SIZES, TOURNAMENT_FORMATS, TOURNAMENT_IMAGE_MAX_BYTES, addTeam, addTournamentOrganizer, canManageTournament, createSwissRound, removeTournamentOrganizer, createTournament, deleteTeam, deleteTournamentImage, recordGame, redrawGroups, setTeamCaptainName, setTeamStatus, setTournamentImage, startBracket, startGroups, undoLastGame, undoSwissRound, updateTournament, type AddTeamResult, type TournamentFormat, type TournamentSettings } from '@aoe2/sync';
+import { BEST_OFS, TEAM_SIZES, TOURNAMENT_FORMATS, TOURNAMENT_IMAGE_MAX_BYTES, addTeam, addTournamentOrganizer, canManageTournament, createSwissRound, removeTournamentOrganizer, createTournament, deleteTeam, deleteTournamentImage, recordGame, redrawGroups, setMatchSchedule, setTeamCaptainName, setTeamStatus, setTournamentImage, startBracket, startGroups, teamIdsOfSession, undoLastGame, undoSwissRound, updateTournament, type AddTeamResult, type TournamentFormat, type TournamentSettings } from '@aoe2/sync';
 import { and, eq } from 'drizzle-orm';
 import { redirect } from '@/i18n/navigation';
 import { sessionPlayer, slugify } from '@/lib/leagues';
@@ -195,6 +195,25 @@ export async function undoGameAction(fd: FormData) {
   const m = await db.query.tournamentMatches.findFirst({ where: and(eq(tournamentMatches.id, matchId), eq(tournamentMatches.tournamentId, t.id)) });
   if (m) await undoLastGame(m.id);
   return back(fd);
+}
+
+/** Marca ou apaga o horário de um confronto aberto: organização ou jogador de um dos dois times. Hora de Brasília. */
+export async function scheduleMatchAction(fd: FormData) {
+  const session = await getSession();
+  const id = idOf(fd, 'tournamentId');
+  if (!session || !Number.isInteger(id)) return;
+  const t = await db.query.tournaments.findFirst({ where: eq(tournaments.id, id) });
+  if (!t) return;
+  const m = await db.query.tournamentMatches.findFirst({ where: and(eq(tournamentMatches.id, idOf(fd, 'matchId')), eq(tournamentMatches.tournamentId, t.id)) });
+  if (!m || m.status !== 'ready') return back(fd);
+  const mine = await teamIdsOfSession(t.id, session);
+  const allowed = (m.teamAId != null && mine.has(m.teamAId)) || (m.teamBId != null && mine.has(m.teamBId)) || (await canManageTournament(t, session));
+  if (!allowed) return back(fd);
+  const raw = String(fd.get('scheduledAt') ?? '').trim();
+  const at = fd.get('op') === 'clear' || !raw ? null : parseBrasiliaLocal(raw);
+  if (at === null && fd.get('op') !== 'clear' && raw) return back(fd, 'err=when#agenda');
+  await setMatchSchedule(m.id, at);
+  return back(fd, `ok=${at ? 'scheduled' : 'unscheduled'}#agenda`);
 }
 
 export type CreateState = { error?: 'name' | 'groups' | 'swiss' | 'slug' | 'max_teams' | 'status' | 'image' } | null;
