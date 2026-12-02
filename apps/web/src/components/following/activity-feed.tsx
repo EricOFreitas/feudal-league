@@ -73,7 +73,7 @@ export function ActivityFeed({ items, filter, hasFeed, locale, labels }: Props) 
                       <span className={won ? 'text-moss-500' : 'text-crimson-500'}>
                         {mine ? (won ? labels.won : labels.lost) : '–'}{mine && delta !== 0 ? ` ${delta > 0 ? '+' : ''}${delta}` : ''}
                       </span>
-                      <span className="text-parchment-400">· {match.mapName ? mapLabel(match.mapName) : labels.unknownMap} · {labels.type(k)}</span>
+                      <span className="text-parchment-400"><span className="hidden sm:inline">· </span>{match.mapName ? mapLabel(match.mapName) : labels.unknownMap} · {labels.type(k)}</span>
                     </div>
                     <div className="truncate text-[0.82rem] text-parchment-300">
                       {labels.against} {foes.map((m, j) => (
