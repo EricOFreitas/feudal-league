@@ -4,7 +4,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { ExternalLink, ShieldCheck, Trophy } from 'lucide-react';
 import { db, leagues, players } from '@aoe2/db';
-import { canManageTournament, crossGroupsOrder, eligibilityOf, groupStandings, replayLinkFresh, rm1v1RatingsOf, seedOrder, storedReplayIds, suggestSwissRound, teamIdsOfSession, swissProgress, swissStandings, tournamentBySlug, tournamentImageVersion, tournamentStatusKey, type GroupRow, type MatchFull, type TeamFull, type TournamentStatusKey } from '@aoe2/sync';
+import { canManageTournament, crossGroupsOrder, eligibilityOf, groupStandings, replayLinkFresh, rm1v1RatingsOf, seedOrder, storedReplayIds, suggestSwissRound, teamIdsOfSession, swissOptionsOf, swissProgress, swissStandings, tournamentBySlug, tournamentImageVersion, tournamentStatusKey, type GroupRow, type MatchFull, type TeamFull, type TournamentStatusKey } from '@aoe2/sync';
 import { eq } from 'drizzle-orm';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { Bracket } from '@/components/bracket';
@@ -104,7 +104,12 @@ export default async function TournamentPage({ params, searchParams }: Props) {
     available: new Set(gameMatches.filter((g) => storedReplays.has(g.id) || replayLinkFresh(g.at)).map((g) => g.id)),
     label: trp('games'), gameTitle: (n) => trp('game', { n }),
   };
-  const swissRows = isSwiss ? swissStandings(tour.teams, tour.matches) : [];
+  const swissRows = isSwiss ? swissStandings(tour.teams, tour.matches, swissOptionsOf(tour)) : [];
+  /** Suíço com saída: N vitórias classificam, N derrotas eliminam (null = todos jogam todas as rodadas). */
+  const swissExit = isSwiss ? tour.swissExitAt : null;
+  const swissDecisive = swissExit && tour.swissDecisiveBestOf && tour.swissDecisiveBestOf !== tour.groupBestOf ? tour.swissDecisiveBestOf : null;
+  const swissFormatText = swissExit ? t('swiss.formatExit', { n: swissExit, adv: tour.swissAdvance }) : t('swiss.format', { rounds: tour.swissRounds, adv: tour.swissAdvance });
+  const swissBestOfText = swissDecisive ? t('swiss.bestOfLineExit', { n: tour.groupBestOf, d: swissDecisive }) : tour.groupPlayAll ? t('swiss.playAllLine', { n: tour.groupBestOf }) : t('swiss.bestOfLine', { n: tour.groupBestOf });
   const swissPlayed = swissRows.some((r) => r.played > 0);
   const groupsPlayed = [...standings.values()].some((rows) => rows.some((r) => r.played > 0));
   const swissPlan = isSwiss && isOwner ? suggestSwissRound(tour, teamRatings) : null;
@@ -291,7 +296,9 @@ export default async function TournamentPage({ params, searchParams }: Props) {
   const teamsInfo = [t('teamsInfo', { n: tour.teams.filter((x) => x.status === 'confirmed').length }), pendingN > 0 ? t('teamsPending', { n: pendingN }) : null].filter(Boolean).join(' · ');
 
   const formatRows: [string, string][] = [];
-  if (isSwiss) formatRows.push([t('rulesTab.swiss'), t(tour.groupPlayAll ? 'rulesTab.swissPlayAll' : 'rulesTab.swissBestOf', { rounds: tour.swissRounds, n: tour.groupBestOf })]);
+  if (isSwiss) formatRows.push([t('rulesTab.swiss'), swissExit
+    ? `${t('rulesTab.swissExit', { n: swissExit })} · ${swissDecisive ? t('swiss.bestOfLineExit', { n: tour.groupBestOf, d: swissDecisive }) : t('format.bestOf', { n: tour.groupBestOf })}`
+    : t(tour.groupPlayAll ? 'rulesTab.swissPlayAll' : 'rulesTab.swissBestOf', { rounds: tour.swissRounds, n: tour.groupBestOf })]);
   if (hasGroups) formatRows.push([t('rulesTab.groups'), `${t('format.groups', { n: tour.groupCount, adv: tour.advancePerGroup })} · ${tour.groupPlayAll ? t('rulesTab.groupsPlayAll', { n: tour.groupBestOf }) : t('format.bestOf', { n: tour.groupBestOf })}`]);
   const koTeams = isSwiss ? tour.swissAdvance : hasGroups ? tour.groupCount * tour.advancePerGroup : null;
   formatRows.push([t('rulesTab.knockout'), koTeams ? t('rulesTab.knockoutTeams', { n: koTeams, bo: tour.bestOf }) : t('format.bestOf', { n: tour.bestOf })]);
@@ -334,8 +341,8 @@ export default async function TournamentPage({ params, searchParams }: Props) {
             </form>
           )}
           {swissPlan && (
-            <SwissPlanForm plan={swissPlan} activeTeams={tour.teams.filter((x) => x.status === 'confirmed')} hidden={hidden}
-              labels={{ title: (n) => t('swiss.plan.title', { n }), hint: t('swiss.plan.hint'), vs: t('next.vs'), bye: t('swiss.plan.bye'), submit: (n) => t('swiss.plan.submit', { n }) }} />
+            <SwissPlanForm plan={swissPlan} activeTeams={tour.teams.filter((x) => x.status === 'confirmed' && (!swissExit || swissRows.find((r) => r.teamId === x.id)?.state === 'in'))} hidden={hidden}
+              labels={{ title: (n) => t('swiss.plan.title', { n }), hint: swissExit ? `${t('swiss.plan.hint')} ${t('swiss.plan.exitNote')}` : t('swiss.plan.hint'), vs: t('next.vs'), bye: t('swiss.plan.bye'), submit: (n) => t('swiss.plan.submit', { n }) }} />
           )}
           {tour.status === 'groups' && swissDone && startBracketForm}
         </>
@@ -413,9 +420,9 @@ export default async function TournamentPage({ params, searchParams }: Props) {
                 <span className="tag border-gold-500 text-gold-300"><span className="h-[7px] w-[7px] rounded-full bg-gold-400" aria-hidden />{t(`status.${statusKey as Status}`)}</span>
                 <span className="tag">{t('format.size', { n: tour.teamSize })}</span>
                 <span>{t('formatLine', {
-                  format: isSwiss ? t('swiss.format', { rounds: tour.swissRounds, adv: tour.swissAdvance }) : hasGroups ? t('formatGroups') : t('formatKnockout'),
+                  format: isSwiss ? swissFormatText : hasGroups ? t('formatGroups') : t('formatKnockout'),
                   teams: tour.maxTeams ? t('teamsOf', { count: activeTeamCount, max: tour.maxTeams }) : t('teams', { count: activeTeamCount }),
-                  bestOf: [t('bestOfLine', { n: tour.bestOf }), tour.finalBestOf && tour.finalBestOf !== tour.bestOf ? t('finalBestOfLine', { n: tour.finalBestOf }) : null, isSwiss ? (tour.groupPlayAll ? t('swiss.playAllLine', { n: tour.groupBestOf }) : t('swiss.bestOfLine', { n: tour.groupBestOf })) : hasGroups && tour.groupPlayAll ? t('format.groupPlayAll', { n: tour.groupBestOf }) : hasGroups && tour.groupBestOf !== tour.bestOf ? t('format.groupBestOf', { n: tour.groupBestOf }) : null].filter(Boolean).join(', '),
+                  bestOf: [t('bestOfLine', { n: tour.bestOf }), tour.finalBestOf && tour.finalBestOf !== tour.bestOf ? t('finalBestOfLine', { n: tour.finalBestOf }) : null, isSwiss ? swissBestOfText : hasGroups && tour.groupPlayAll ? t('format.groupPlayAll', { n: tour.groupBestOf }) : hasGroups && tour.groupBestOf !== tour.bestOf ? t('format.groupBestOf', { n: tour.groupBestOf }) : null].filter(Boolean).join(', '),
                 })}</span>
               </p>
               <p className="mt-[0.35rem] flex flex-wrap gap-x-4 gap-y-1 text-sm text-parchment-400">
@@ -550,11 +557,13 @@ export default async function TournamentPage({ params, searchParams }: Props) {
               </p>
             )}
             <SwissStage
-              rows={swissRows} matches={swissMatches} teams={teams} advance={tour.swissAdvance} isOwner={isOwner} hidden={hidden} replays={replays}
+              rows={swissRows} matches={swissMatches} teams={teams} advance={tour.swissAdvance} exit={swissExit != null} showBestOf={swissDecisive != null} isOwner={isOwner} hidden={hidden} replays={replays}
               myTeamId={myTeam?.id ?? null} round={swissSel} currentRound={tour.status === 'groups' ? swiss.round : null} roundHref={(n) => `${base}?tab=swiss&round=${n}`}
               labels={{
-                intro: t('swiss.intro', { rounds: tour.swissRounds, adv: tour.swissAdvance }), tiebreakToggle: t('swiss.tiebreakToggle'), tiebreak: t('swiss.tiebreakBody'),
-                cutNote: t('swiss.cutNote', { adv: tour.swissAdvance }), empty: t('swiss.empty'), matchesTitle: t('matchesTitle'),
+                intro: swissExit ? t('swiss.introExit', { n: swissExit }) : t('swiss.intro', { rounds: tour.swissRounds, adv: tour.swissAdvance }), tiebreakToggle: t('swiss.tiebreakToggle'),
+                tiebreak: `${swissExit ? `${t('swiss.tiebreakExit')} ` : ''}${t(tour.swissTiebreak === 'mb_h2h' ? 'swiss.tiebreakBodyMb' : 'swiss.tiebreakBody')}`,
+                cutNote: swissExit ? t('swiss.cutNoteExit', { n: swissExit }) : t('swiss.cutNote', { adv: tour.swissAdvance }),
+                state: { qualified: t('swiss.state.qualified'), eliminated: t('swiss.state.eliminated') }, bestOfTag: (n) => t('swiss.bestOfTag', { n }), empty: t('swiss.empty'), matchesTitle: t('matchesTitle'),
                 roundChip: (n, cur) => t(cur ? 'roundChipCurrent' : 'roundChip', { n }), bye: (name) => t('swiss.bye', { name }),
                 report: (name) => t('groupStage.report', { name }), undo: t('admin.undo'), when: whenShort, tbd: t('matchTbd'),
                 col: { rank: '#', team: t('col.team'), w: t('col.w'), l: t('col.l'), maps: t('swiss.col.maps'), mapsTitle: t('swiss.col.mapsTitle'), mb: t('swiss.col.mb'), mbTitle: t('swiss.col.mbTitle'), pts: t('col.pts') },

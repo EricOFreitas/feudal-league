@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { db, tournamentMatches, tournamentTeams, tournaments } from '@aoe2/db';
-import { BEST_OFS, TEAM_SIZES, TOURNAMENT_FORMATS, TOURNAMENT_IMAGE_MAX_BYTES, addTeam, addTournamentOrganizer, canManageTournament, createSwissRound, removeTournamentOrganizer, createTournament, deleteTeam, deleteTournamentImage, recordGame, redrawGroups, setMatchSchedule, setTeamCaptainName, setTeamStatus, setTournamentImage, startBracket, startGroups, teamIdsOfSession, undoLastGame, undoSwissRound, updateTournament, type AddTeamResult, type TournamentFormat, type TournamentSettings } from '@aoe2/sync';
+import { BEST_OFS, SWISS_TIEBREAKS, TEAM_SIZES, TOURNAMENT_FORMATS, TOURNAMENT_IMAGE_MAX_BYTES, addTeam, addTournamentOrganizer, canManageTournament, createSwissRound, removeTournamentOrganizer, createTournament, deleteTeam, deleteTournamentImage, recordGame, redrawGroups, setMatchSchedule, setTeamCaptainName, setTeamStatus, setTournamentImage, startBracket, startGroups, teamIdsOfSession, undoLastGame, undoSwissRound, updateTournament, type AddTeamResult, type SwissTiebreak, type TournamentFormat, type TournamentSettings } from '@aoe2/sync';
 import { and, eq } from 'drizzle-orm';
 import { redirect } from '@/i18n/navigation';
 import { sessionPlayer, slugify } from '@/lib/leagues';
@@ -250,9 +250,13 @@ function settingsFrom(fd: FormData): TournamentSettings | { error: 'name' | 'gro
   const groupCount = format === 'groups_elim' ? intOrNull(fd.get('groupCount'), 1, 16) ?? 0 : 0;
   const advancePerGroup = intOrNull(fd.get('advancePerGroup'), 1, 8) ?? 2;
   if (format === 'groups_elim' && groupCount < 1) return { error: 'groups' };
-  const swissRounds = format === 'swiss_elim' ? intOrNull(fd.get('swissRounds'), 1, 12) ?? 0 : 0;
+  const swissRoundsRaw = format === 'swiss_elim' ? intOrNull(fd.get('swissRounds'), 1, 12) ?? 0 : 0;
   const swissAdvance = intOrNull(fd.get('swissAdvance'), 2, 64) ?? 8;
+  // suíço com saída: N vitórias classificam, N derrotas eliminam; aí as rodadas são sempre 2N − 1
+  const swissExitAt = format === 'swiss_elim' ? intOrNull(fd.get('swissExitAt'), 2, 6) : null;
+  const swissRounds = swissExitAt ? swissExitAt * 2 - 1 : swissRoundsRaw;
   if (format === 'swiss_elim' && swissRounds < 1) return { error: 'swiss' };
+  const swissTiebreak = (SWISS_TIEBREAKS as readonly string[]).includes(String(fd.get('swissTiebreak'))) ? (fd.get('swissTiebreak') as SwissTiebreak) : 'h2h_mb';
   const phase1 = format !== 'single_elim';
   const startsRaw = String(fd.get('startsAt') ?? '').trim();
   const startsAt = startsRaw ? parseBrasiliaLocal(startsRaw) : null;
@@ -262,7 +266,8 @@ function settingsFrom(fd: FormData): TournamentSettings | { error: 'name' | 'gro
     registrationClosed: fd.get('registrationClosed') === 'on',
     teamSize: (TEAM_SIZES as readonly number[]).includes(Number(fd.get('teamSize'))) ? Number(fd.get('teamSize')) : 2,
     bestOf: bestOfOr(fd.get('bestOf'), 1), finalBestOf: bestOfOr(fd.get('finalBestOf'), null),
-    format, groupCount, advancePerGroup, groupBestOf: bestOfOr(fd.get('groupBestOf'), 1), groupPlayAll: phase1 && fd.get('groupPlayAll') === 'on', swissRounds, swissAdvance,
+    format, groupCount, advancePerGroup, groupBestOf: bestOfOr(fd.get('groupBestOf'), 1), groupPlayAll: phase1 && !swissExitAt && fd.get('groupPlayAll') === 'on', swissRounds, swissAdvance,
+    swissExitAt, swissDecisiveBestOf: swissExitAt ? bestOfOr(fd.get('swissDecisiveBestOf'), null) : null, swissTiebreak,
     maxTeams: intOrNull(fd.get('maxTeams'), 2, 256), startsAt: startsAt && !Number.isNaN(startsAt.getTime()) ? startsAt : null,
     maxPeakRating: intOrNull(fd.get('maxPeakRating'), 0, 5000), minGames: intOrNull(fd.get('minGames'), 0, 10000), minRecentGames: intOrNull(fd.get('minRecentGames'), 0, 1000),
     prize: String(fd.get('prize') ?? '').trim().slice(0, 300) || null,

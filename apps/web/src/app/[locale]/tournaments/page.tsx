@@ -135,7 +135,7 @@ export default async function TournamentsPage({ params, searchParams }: Props) {
                         {mineMap.has(x.id) && <span className="tag !border-moss-500 text-parchment-50">{t('joined')}</span>}
                       </div>
                       <div className="flex flex-wrap items-center gap-x-2 text-sm text-parchment-300">
-                        <span>{x.format === 'swiss_elim' ? t('swiss.listLine', { rounds: x.swissRounds, adv: x.swissAdvance }) : x.groupCount > 0 ? t('format.groups', { n: x.groupCount, adv: x.advancePerGroup }) : t('format.knockout')}</span>
+                        <span>{x.format === 'swiss_elim' ? (x.swissExitAt ? t('swiss.listLineExit', { n: x.swissExitAt, adv: x.swissAdvance }) : t('swiss.listLine', { rounds: x.swissRounds, adv: x.swissAdvance })) : x.groupCount > 0 ? t('format.groups', { n: x.groupCount, adv: x.advancePerGroup }) : t('format.knockout')}</span>
                         <span>· {t('format.size', { n: x.teamSize })} · {t('format.bestOf', { n: x.bestOf })}</span>
                         <span className="inline-flex items-center gap-1">· <Users className="h-3.5 w-3.5" />{x.maxTeams ? t('teamsOf', { count: teams, max: x.maxTeams }) : t('teams', { count: teams })}</span>
                       </div>

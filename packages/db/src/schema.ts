@@ -462,6 +462,15 @@ export const tournaments = pgTable(
     /** Suíço: quantas rodadas e quantos da classificação final vão pro mata-mata. */
     swissRounds: smallint('swiss_rounds').notNull().default(0),
     swissAdvance: smallint('swiss_advance').notNull().default(8),
+    /**
+     * Suíço com saída (pedido pra Pertupituh Cup, 03/12/2026): com N vitórias o time classifica e para de jogar; com N
+     * derrotas é eliminado e para também (swiss_rounds vira 2N − 1). null = todos jogam todas as rodadas.
+     */
+    swissExitAt: smallint('swiss_exit_at'),
+    /** Suíço com saída: melhor de N na série que vale vaga ou eliminação; as outras usam group_best_of. null = igual. */
+    swissDecisiveBestOf: smallint('swiss_decisive_best_of'),
+    /** Ordem do desempate do suíço: h2h_mb (confronto direto, depois Median-Buchholz) ou mb_h2h (o contrário). */
+    swissTiebreak: varchar('swiss_tiebreak', { length: 8 }).notNull().default('h2h_mb'),
     maxTeams: smallint('max_teams'),
     /** Inscrições encerradas antes de começar: some o formulário de inscrição; só o organizador adiciona times. */
     registrationClosed: boolean('registration_closed').notNull().default(false),

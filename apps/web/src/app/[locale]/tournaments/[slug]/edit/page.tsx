@@ -45,7 +45,7 @@ export default async function EditTournamentPage({ params, searchParams }: Props
           initial={{
             name: tour.name, description: tour.description ?? '', organizerName: tour.organizerName ?? '', organizerUrl: tour.organizerUrl ?? '', registrationClosed: tour.registrationClosed, teamSize: tour.teamSize, maxTeams: tour.maxTeams, bestOf: tour.bestOf, finalBestOf: tour.finalBestOf,
             startsAt: toBrasiliaLocalInput(tour.startsAt), prize: tour.prize ?? '', format: (TOURNAMENT_FORMATS as readonly string[]).includes(tour.format) ? (tour.format as TournamentFormat) : 'single_elim',
-            groupCount: tour.groupCount, advancePerGroup: tour.advancePerGroup, swissRounds: tour.swissRounds, swissAdvance: tour.swissAdvance,
+            groupCount: tour.groupCount, advancePerGroup: tour.advancePerGroup, swissRounds: tour.swissRounds, swissAdvance: tour.swissAdvance, swissExitAt: tour.swissExitAt, swissDecisiveBestOf: tour.swissDecisiveBestOf, swissTiebreak: tour.swissTiebreak === 'mb_h2h' ? 'mb_h2h' : 'h2h_mb',
             groupBestOf: tour.groupBestOf, groupPlayAll: tour.groupPlayAll, maxPeakRating: tour.maxPeakRating, minGames: tour.minGames, minRecentGames: tour.minRecentGames,
           }}
         />

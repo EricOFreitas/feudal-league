@@ -12,7 +12,7 @@ type Format = (typeof FORMATS)[number];
 export type TournamentFormInitial = {
   name: string; description: string; organizerName: string; organizerUrl: string; registrationClosed: boolean; teamSize: number; maxTeams: number | null; bestOf: number; finalBestOf: number | null;
   startsAt: string; prize: string; format: Format; groupCount: number; advancePerGroup: number; groupBestOf: number; groupPlayAll: boolean;
-  swissRounds: number; swissAdvance: number;
+  swissRounds: number; swissAdvance: number; swissExitAt: number | null; swissDecisiveBestOf: number | null; swissTiebreak: 'h2h_mb' | 'mb_h2h';
   maxPeakRating: number | null; minGames: number | null; minRecentGames: number | null;
 };
 
@@ -30,7 +30,7 @@ type Props =
 
 const EMPTY: TournamentFormInitial = {
   name: '', description: '', organizerName: '', organizerUrl: '', registrationClosed: false, teamSize: 2, maxTeams: null, bestOf: 1, finalBestOf: null, startsAt: '', prize: '',
-  format: 'single_elim', groupCount: 2, advancePerGroup: 2, groupBestOf: 1, groupPlayAll: false, swissRounds: 4, swissAdvance: 8, maxPeakRating: null, minGames: null, minRecentGames: null,
+  format: 'single_elim', groupCount: 2, advancePerGroup: 2, groupBestOf: 1, groupPlayAll: false, swissRounds: 4, swissAdvance: 8, swissExitAt: null, swissDecisiveBestOf: null, swissTiebreak: 'h2h_mb', maxPeakRating: null, minGames: null, minRecentGames: null,
 };
 
 /** Formulário de torneio: cria (/tournaments/new) ou edita (/tournaments/[slug]/edit). */
@@ -43,6 +43,7 @@ export function TournamentForm(props: Props) {
   const sizeLocked = formatLocked || (edit && props.sizeLocked);
   const [state, action, pending] = useActionState<CreateState, FormData>(edit ? updateTournamentAction : createTournamentAction, null);
   const [format, setFormat] = useState<Format>(init.format);
+  const [exitAt, setExitAt] = useState<number | null>(init.swissExitAt);
   const field = 'w-full rounded border border-gold-700/60 bg-stone-950/60 px-3 py-2 text-parchment-50 disabled:opacity-50';
   const label = 'block text-sm text-parchment-300';
   const num = (n: number | null) => (n == null ? '' : n);
@@ -106,14 +107,33 @@ export function TournamentForm(props: Props) {
           </div>
         )}
         {format === 'swiss_elim' && (
-          <div className="grid gap-4 sm:grid-cols-3">
-            <label><span className={label}>{t('swissRounds')}</span><input name="swissRounds" type="number" min={1} max={12} defaultValue={init.swissRounds || 4} className={field} /></label>
-            <label><span className={label}>{t('swissAdvance')}</span><input name="swissAdvance" type="number" min={2} max={64} defaultValue={init.swissAdvance} className={field} /></label>
-            <label><span className={label}>{t('swissBestOf')}</span>
-              <select name="groupBestOf" defaultValue={init.groupBestOf} className={field}>{BEST.map((n) => <option key={n} value={n}>{n}</option>)}</select></label>
-          </div>
+          <>
+            <div className="grid gap-4 sm:grid-cols-3">
+              <label><span className={label}>{t('swissExit')}</span>
+                <select name="swissExitAt" value={exitAt ?? ''} onChange={(e) => setExitAt(e.target.value ? Number(e.target.value) : null)} className={field}>
+                  <option value="">{t('swissExitOff')}</option>
+                  {[2, 3, 4].map((n) => <option key={n} value={n}>{t('swissExitOn', { n })}</option>)}
+                </select></label>
+              {exitAt
+                ? <div><span className={label}>{t('swissRounds')}</span><p className="px-3 py-2 text-parchment-50">{exitAt * 2 - 1}</p></div>
+                : <label><span className={label}>{t('swissRounds')}</span><input name="swissRounds" type="number" min={1} max={12} defaultValue={init.swissRounds || 4} className={field} /></label>}
+              <label><span className={label}>{t('swissAdvance')}</span><input name="swissAdvance" type="number" min={2} max={64} defaultValue={init.swissAdvance} className={field} /></label>
+              <label><span className={label}>{t('swissBestOf')}</span>
+                <select name="groupBestOf" defaultValue={init.groupBestOf} className={field}>{BEST.map((n) => <option key={n} value={n}>{n}</option>)}</select></label>
+              {exitAt && (
+                <label><span className={label}>{t('swissDecisiveBestOf')}</span>
+                  <select name="swissDecisiveBestOf" defaultValue={init.swissDecisiveBestOf ?? ''} className={field}><option value="">{t('same')}</option>{BEST.map((n) => <option key={n} value={n}>{n}</option>)}</select></label>
+              )}
+              <label><span className={label}>{t('swissTiebreak')}</span>
+                <select name="swissTiebreak" defaultValue={init.swissTiebreak} className={field}>
+                  <option value="h2h_mb">{t('swissTiebreaks.h2h_mb')}</option>
+                  <option value="mb_h2h">{t('swissTiebreaks.mb_h2h')}</option>
+                </select></label>
+            </div>
+            {exitAt && <p className="text-xs text-parchment-400">{t('swissExitHint', { n: exitAt })}</p>}
+          </>
         )}
-        {format !== 'single_elim' && (
+        {format !== 'single_elim' && !(format === 'swiss_elim' && exitAt) && (
           <label className="flex items-start gap-2 text-sm text-parchment-200">
             <input type="checkbox" name="groupPlayAll" defaultChecked={init.groupPlayAll} className="mt-1" />
             {format === 'swiss_elim'

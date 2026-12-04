@@ -218,6 +218,13 @@
       "when": 1796094473995,
       "tag": "0030_spooky_crusher_hogan",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1796347526686,
+      "tag": "0031_graceful_christian_walker",
+      "breakpoints": true
     }
   ]
 }

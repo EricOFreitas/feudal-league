@@ -73,7 +73,7 @@
       "formatHints": {
         "single_elim": "Single elimination from the first round.",
         "groups_elim": "Round-robin groups; the best of each group go to the knockout.",
-        "swiss_elim": "Everyone plays every round and winners face winners, with no rematches. The best of the final table go to the knockout."
+        "swiss_elim": "Winners face winners, with no rematches. The best of the final table go to the knockout. You choose whether everyone plays every round or a team leaves on reaching a number of wins or losses."
       },
       "swissRounds": "Swiss rounds",
       "swissAdvance": "Advance to the knockout",
@@ -82,6 +82,16 @@
       "swissPlayAllHint": "The series only closes after every game, even if a team already has the majority. Winning the series is worth 1 point; the map score is a tiebreaker.",
       "errors": {
         "swiss": "Swiss needs at least 1 round."
+      },
+      "swissExit": "Swiss exit",
+      "swissExitOff": "Everyone plays every round",
+      "swissExitOn": "{n} wins qualify, {n} losses are out",
+      "swissExitHint": "A team that reaches {n} wins qualifies for the knockout and stops playing; a team that reaches {n} losses is eliminated. The series that decides a spot or an elimination can have a different best of.",
+      "swissDecisiveBestOf": "Series deciding a spot or an elimination: best of",
+      "swissTiebreak": "Tiebreak",
+      "swissTiebreaks": {
+        "h2h_mb": "Head-to-head, then Median-Buchholz",
+        "mb_h2h": "Median-Buchholz, then head-to-head"
       }
     },
     "swiss": {
@@ -110,18 +120,31 @@
         "title": "Set up round {n}",
         "hint": "Site suggestion: teams with the same points, no rematches. If your official table is different, change the teams before creating.",
         "bye": "Bye (counts as a win)",
-        "submit": "Create round {n}"
+        "submit": "Create round {n}",
+        "exitNote": "Only teams still playing are paired, and the site sets each series' best of from both teams' records."
       },
       "undoRound": "Undo round {n}",
       "undoRoundHint": "Deletes this round's matches. Only shown while none of its games has been recorded.",
       "created": "Round created.",
       "undone": "Round undone.",
-      "startHint": "After round 1 no more teams can join."
+      "startHint": "After round 1 no more teams can join.",
+      "formatExit": "Swiss to {n} wins or {n} losses + top {adv} knockout",
+      "listLineExit": "Swiss to {n} wins or {n} losses, {adv} advance",
+      "bestOfLineExit": "Swiss best of {n} (best of {d} when a spot or an elimination is at stake)",
+      "introExit": "Winners face winners, with no rematches. With {n} wins a team qualifies for the knockout and stops playing; with {n} losses it is eliminated.",
+      "tiebreakExit": "Among teams with the same wins, fewer losses come first.",
+      "tiebreakBodyMb": "MB (Median-Buchholz: opponents' points without the best and the worst; 0 until round 2), head-to-head among tied teams, map difference.",
+      "cutNoteExit": "{n} wins: qualified for the knockout; {n} losses: eliminated.",
+      "state": {
+        "qualified": "qualified",
+        "eliminated": "eliminated"
+      },
+      "bestOfTag": "Bo{n}"
     },
     "err": {
       "round_open": "The current round still has open matches.",
       "rounds_done": "All Swiss rounds have already been created.",
-      "pairs": "Each confirmed team must appear exactly once in the pairings.",
+      "pairs": "Each team still playing must appear exactly once in the pairings.",
       "when": "Invalid date and time."
     },
     "agenda": {
@@ -205,7 +228,8 @@
       "swissPlayAll": "{rounds} rounds, {n} games each",
       "swissBestOf": "{rounds} rounds, best of {n}",
       "groupsPlayAll": "{n} games, all worth points",
-      "knockoutTeams": "{n} teams, best of {bo}"
+      "knockoutTeams": "{n} teams, best of {bo}",
+      "swissExit": "to {n} wins or {n} losses"
     },
     "groupStage": {
       "cutNote": "The gold line marks the cut: the top {n} of each group go to the knockout.",

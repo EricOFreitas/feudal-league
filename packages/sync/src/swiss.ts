@@ -1,12 +1,26 @@
 /**
  * Sistema suíço (formato swiss_elim; pedido do Paganini pra PG Cup, 12/11/2026). Todos jogam todas as rodadas e quem
  * vence enfrenta quem venceu. Ponto = série vencida; folga vale vitória sem mapas.
- * Desempate, nesta ordem (a mesma que a tabela dele, no Challonge, usa): confronto direto (vitórias contra times com os
+ * Desempate, na ordem padrão (a mesma que a tabela dele, no Challonge, usa; o torneio pode inverter os dois primeiros): confronto direto (vitórias contra times com os
  * mesmos pontos), Median-Buchholz (pontos dos adversários sem o maior e o menor), saldo de mapas, mapas ganhos, seed.
  * Só funções puras: as que gravam no banco ficam em tournaments.ts.
  */
 
 type SwissTeam = { id: number; status: string; seed: number | null };
+
+export const SWISS_TIEBREAKS = ['h2h_mb', 'mb_h2h'] as const;
+export type SwissTiebreak = (typeof SWISS_TIEBREAKS)[number];
+/**
+ * Opções do suíço de um torneio. `exitAt` = N do suíço com saída (com N vitórias classifica, com N derrotas sai; os dois
+ * param de jogar); `tiebreak` = quem vem primeiro, confronto direto ou Median-Buchholz.
+ */
+export type SwissOptions = { exitAt?: number | null; tiebreak?: SwissTiebreak };
+export const swissOptionsOf = (t: { swissExitAt: number | null; swissTiebreak: string }): SwissOptions =>
+  ({ exitAt: t.swissExitAt, tiebreak: t.swissTiebreak === 'mb_h2h' ? 'mb_h2h' : 'h2h_mb' });
+/** Situação no suíço com saída: `in` segue jogando. Sem saída, todo mundo é `in`. */
+export type SwissState = 'in' | 'qualified' | 'eliminated';
+export const swissStateOf = (r: { wins: number; losses: number }, exitAt?: number | null): SwissState =>
+  (!exitAt ? 'in' : r.wins >= exitAt ? 'qualified' : r.losses >= exitAt ? 'eliminated' : 'in');
 type SwissMatch = { stage: string; round: number; teamAId: number | null; teamBId: number | null; winnerTeamId: number | null; status: string; scoreA: number; scoreB: number };
 
 export type SwissRow = {
@@ -17,18 +31,22 @@ export type SwissRow = {
   /** Median-Buchholz: soma dos pontos dos adversários sem o maior e o menor (com até 2 adversários, 0, como no Challonge). */
   buchholz: number;
   opponents: number[];
+  state: SwissState;
 };
 
 const closed = (m: SwissMatch) => m.status === 'done' || m.status === 'walkover';
 export const pairKey = (a: number, b: number) => (a < b ? `${a}-${b}` : `${b}-${a}`);
 
-/** Classificação do suíço. Times desistentes contam pro Buchholz de quem jogou com eles, mas saem da lista. */
-export function swissStandings(teams: SwissTeam[], matches: SwissMatch[]): SwissRow[] {
+/**
+ * Classificação do suíço. Times desistentes contam pro Buchholz de quem jogou com eles, mas saem da lista.
+ * No suíço com saída, entre times com os mesmos pontos vem primeiro quem perdeu menos (3-0 antes de 3-1 e de 3-2).
+ */
+export function swissStandings(teams: SwissTeam[], matches: SwissMatch[], opts: SwissOptions = {}): SwissRow[] {
   const swiss = matches.filter((m) => m.stage === 'swiss');
   const rows = new Map<number, SwissRow>();
   const row = (id: number) => {
     let r = rows.get(id);
-    if (!r) { r = { teamId: id, played: 0, wins: 0, losses: 0, byes: 0, points: 0, gamesWon: 0, gamesLost: 0, h2h: 0, buchholz: 0, opponents: [] }; rows.set(id, r); }
+    if (!r) { r = { teamId: id, played: 0, wins: 0, losses: 0, byes: 0, points: 0, gamesWon: 0, gamesLost: 0, h2h: 0, buchholz: 0, opponents: [], state: 'in' }; rows.set(id, r); }
     return r;
   };
   for (const t of teams) if (t.status === 'confirmed') row(t.id);
@@ -60,8 +78,11 @@ export function swissStandings(teams: SwissTeam[], matches: SwissMatch[]): Swiss
   }
   const seedOf = new Map(teams.map((t) => [t.id, t.seed ?? Number.MAX_SAFE_INTEGER]));
   const active = new Set(teams.filter((t) => t.status === 'confirmed').map((t) => t.id));
+  for (const r of rows.values()) r.state = swissStateOf(r, opts.exitAt);
+  const mbFirst = opts.tiebreak === 'mb_h2h';
   return [...rows.values()].filter((r) => active.has(r.teamId)).sort((x, y) =>
-    y.points - x.points || y.h2h - x.h2h || y.buchholz - x.buchholz
+    y.points - x.points || (opts.exitAt ? x.losses - y.losses : 0)
+    || (mbFirst ? y.buchholz - x.buchholz || y.h2h - x.h2h : y.h2h - x.h2h || y.buchholz - x.buchholz)
     || (y.gamesWon - y.gamesLost) - (x.gamesWon - x.gamesLost) || y.gamesWon - x.gamesWon
     || (seedOf.get(x.teamId) ?? 0) - (seedOf.get(y.teamId) ?? 0) || x.teamId - y.teamId);
 }

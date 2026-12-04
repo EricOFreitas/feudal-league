@@ -8,7 +8,7 @@ import { RM_1V1 } from '@aoe2/aoe-api';
 import { db, matches, matchMembers, playerRatings, players, tournamentGames, tournamentImages, tournamentMatches, tournamentOrganizers, tournamentTeamMembers, tournamentTeams, tournaments, type Tournament, type TournamentMatch, type TournamentTeam } from '@aoe2/db';
 import { and, asc, desc, eq, gt, inArray, or, sql } from 'drizzle-orm';
 import { findPlayerByProfileId, importPlayerByProfileId } from './players';
-import { pairKey, swissPairings, swissStandings, type SwissPlan } from './swiss';
+import { pairKey, swissOptionsOf, swissPairings, swissStandings, type SwissPlan, type SwissTiebreak } from './swiss';
 
 export const TEAM_SIZES = [1, 2, 3, 4] as const;
 export const BEST_OFS = [1, 3, 5] as const;
@@ -20,6 +20,7 @@ export type TournamentSettings = {
   name: string; description: string | null; organizerName: string | null; organizerUrl: string | null; registrationClosed: boolean;
   teamSize: number; bestOf: number; finalBestOf: number | null; format: TournamentFormat;
   groupCount: number; advancePerGroup: number; groupBestOf: number; groupPlayAll: boolean; swissRounds: number; swissAdvance: number;
+  swissExitAt: number | null; swissDecisiveBestOf: number | null; swissTiebreak: SwissTiebreak;
   maxTeams: number | null; startsAt: Date | null;
   maxPeakRating: number | null; minGames: number | null; minRecentGames: number | null; prize: string | null;
 };
@@ -33,6 +34,7 @@ export async function createTournament(input: NewTournamentInput): Promise<numbe
     teamSize: input.teamSize, format: input.format, bestOf: input.bestOf, finalBestOf: input.finalBestOf,
     groupCount: input.groupCount, advancePerGroup: input.advancePerGroup, groupBestOf: input.groupBestOf, groupPlayAll: input.groupPlayAll,
     swissRounds: input.swissRounds, swissAdvance: input.swissAdvance,
+    swissExitAt: input.swissExitAt, swissDecisiveBestOf: input.swissDecisiveBestOf, swissTiebreak: input.swissTiebreak,
     maxTeams: input.maxTeams, startsAt: input.startsAt,
     maxPeakRating: input.maxPeakRating, minGames: input.minGames, minRecentGames: input.minRecentGames, prize: input.prize,
   }).onConflictDoNothing().returning({ id: tournaments.id });
@@ -62,6 +64,7 @@ export async function updateTournament(tournamentId: number, input: TournamentSe
     format: input.format, bestOf: input.bestOf, finalBestOf: input.finalBestOf,
     groupCount: input.groupCount, advancePerGroup: input.advancePerGroup, groupBestOf: input.groupBestOf, groupPlayAll: input.groupPlayAll,
     swissRounds: input.swissRounds, swissAdvance: input.swissAdvance,
+    swissExitAt: input.swissExitAt, swissDecisiveBestOf: input.swissDecisiveBestOf, swissTiebreak: input.swissTiebreak,
     maxTeams: input.maxTeams, maxPeakRating: input.maxPeakRating, minGames: input.minGames, minRecentGames: input.minRecentGames,
   }).where(eq(tournaments.id, tournamentId));
   return { ok: true };
@@ -423,24 +426,39 @@ export function suggestSwissRound(t: TournamentFull, ratings?: Map<number, numbe
   const active = t.teams.filter((x) => x.status === 'confirmed');
   if (active.length < 2) return null;
   const swiss = t.matches.filter((m) => m.stage === 'swiss');
+  const rows = swissStandings(t.teams, swiss, swissOptionsOf(t));
+  // suíço com saída: só entra quem ainda não classificou nem foi eliminado
+  const playing = new Set(rows.filter((r) => r.state === 'in').map((r) => r.teamId));
+  if (playing.size < 2) return null;
   let order: number[];
   if (round === 0) {
     order = [...active].sort((a, b) => (a.seed ?? Infinity) - (b.seed ?? Infinity) || (ratings?.get(b.id) ?? -1) - (ratings?.get(a.id) ?? -1) || a.id - b.id).map((x) => x.id);
   } else {
-    order = swissStandings(t.teams, swiss).map((r) => r.teamId);
+    order = rows.map((r) => r.teamId).filter((id) => playing.has(id));
   }
-  const rows = swissStandings(t.teams, swiss);
   const points = new Map(rows.map((r) => [r.teamId, r.points]));
   const met = new Set(swiss.filter((m) => m.teamAId && m.teamBId).map((m) => pairKey(m.teamAId!, m.teamBId!)));
   const hadBye = new Set(swiss.filter((m) => m.teamAId && !m.teamBId).map((m) => m.teamAId!));
   return { round: round + 1, ...swissPairings(order, points, met, hadBye) };
 }
 
+/**
+ * Melhor de N de um confronto do suíço. No suíço com saída, a série que vale vaga ou eliminação (um dos dois está a uma
+ * vitória de classificar ou a uma derrota de sair) usa swiss_decisive_best_of; as outras, group_best_of.
+ */
+export function swissBestOfFor(t: Pick<Tournament, 'groupBestOf' | 'swissExitAt' | 'swissDecisiveBestOf'>, a: { wins: number; losses: number } | undefined, b: { wins: number; losses: number } | undefined): number {
+  if (!t.swissExitAt || !t.swissDecisiveBestOf) return t.groupBestOf;
+  const edge = t.swissExitAt - 1;
+  const decisive = [a, b].some((r) => (r?.wins ?? 0) >= edge || (r?.losses ?? 0) >= edge);
+  return decisive ? t.swissDecisiveBestOf : t.groupBestOf;
+}
+
 export type SwissRoundResult = { ok: true } | { ok: false; reason: 'status' | 'round_open' | 'rounds_done' | 'few_teams' | 'pairs' };
 
 /**
  * Cria a próxima rodada do suíço com os confrontos escolhidos pelo organizador (a sugestão ou a tabela oficial dele).
- * Cada time confirmado aparece uma vez; folga só com número ímpar. A 1ª rodada abre a fase (status groups).
+ * Cada time confirmado aparece uma vez (no suíço com saída, cada time que ainda joga); folga só com número ímpar.
+ * A 1ª rodada abre a fase (status groups).
  */
 export async function createSwissRound(tournamentId: number, plan: SwissPlan): Promise<SwissRoundResult> {
   const t = await db.query.tournaments.findFirst({ where: eq(tournaments.id, tournamentId), with: { teams: true, matches: true } });
@@ -448,8 +466,10 @@ export async function createSwissRound(tournamentId: number, plan: SwissPlan): P
   const { round, open } = swissProgress(t);
   if (open > 0) return { ok: false, reason: 'round_open' };
   if (round >= t.swissRounds) return { ok: false, reason: 'rounds_done' };
-  const active = new Set(t.teams.filter((x) => x.status === 'confirmed').map((x) => x.id));
-  if (active.size < 2) return { ok: false, reason: 'few_teams' };
+  const rows = swissStandings(t.teams, t.matches, swissOptionsOf(t));
+  const rowOf = new Map(rows.map((r) => [r.teamId, r]));
+  const active = new Set(rows.filter((r) => r.state === 'in').map((r) => r.teamId));
+  if (active.size < 2) return { ok: false, reason: round === 0 ? 'few_teams' : 'rounds_done' };
   const ids = [...plan.pairs.flat(), ...(plan.bye != null ? [plan.bye] : [])];
   const valid = ids.length === active.size && new Set(ids).size === ids.length && ids.every((id) => active.has(id))
     && (plan.bye != null) === (active.size % 2 === 1);
@@ -458,7 +478,7 @@ export async function createSwissRound(tournamentId: number, plan: SwissPlan): P
   await db.transaction(async (tx) => {
     let pos = 0;
     for (const [a, b] of plan.pairs) {
-      await tx.insert(tournamentMatches).values({ tournamentId, stage: 'swiss', round: next, position: pos++, teamAId: a, teamBId: b, bestOf: t.groupBestOf, status: 'ready' });
+      await tx.insert(tournamentMatches).values({ tournamentId, stage: 'swiss', round: next, position: pos++, teamAId: a, teamBId: b, bestOf: swissBestOfFor(t, rowOf.get(a), rowOf.get(b)), status: 'ready' });
     }
     if (plan.bye != null) {
       await tx.insert(tournamentMatches).values({ tournamentId, stage: 'swiss', round: next, position: pos++, teamAId: plan.bye, teamBId: null, winnerTeamId: plan.bye, bestOf: t.groupBestOf, status: 'walkover' });
@@ -532,7 +552,7 @@ export async function startBracket(tournamentId: number): Promise<{ ok: true } |
     const swiss = full.matches.filter((m) => m.stage === 'swiss');
     const played = Math.max(0, ...swiss.map((m) => m.round));
     if (played < full.swissRounds || swiss.some((m) => m.status !== 'done' && m.status !== 'walkover')) return { ok: false, reason: 'groups_open' };
-    ordered = swissStandings(full.teams, swiss).slice(0, full.swissAdvance).map((r) => full.teams.find((t) => t.id === r.teamId)!);
+    ordered = swissStandings(full.teams, swiss, swissOptionsOf(full)).slice(0, full.swissAdvance).map((r) => full.teams.find((t) => t.id === r.teamId)!);
   } else if (full.status === 'groups') {
     if (full.matches.some((m) => m.stage === 'group' && m.status !== 'done' && m.status !== 'walkover')) return { ok: false, reason: 'groups_open' };
     const tf = await tournamentBySlug(full.slug);
