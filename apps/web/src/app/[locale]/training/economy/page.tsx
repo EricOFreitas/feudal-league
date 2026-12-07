@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { BUILD_ORDERS, referenceSteps, timeline } from '@aoe2/sync';
 import { Breadcrumbs } from '@/components/breadcrumbs';
-import { EcoSim, type SimBo } from '@/components/eco-sim';
+import { EcoScene, type SimBo } from '@/components/eco-scene';
 import { langOf } from '@/lib/build-orders';
 
 type Props = { params: Promise<{ locale: string }> };
@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: t('title'), description: t('intro') };
 }
 
-/** Simulador de economia da Idade das Trevas: roda no cliente (lib/eco-sim.ts e components/eco-sim.tsx), sem banco. */
+/** Simulador de economia da Idade das Trevas: roda no cliente (lib/eco-world.ts e components/eco-scene.tsx), sem banco. */
 export default async function EconomyPage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
@@ -31,7 +31,7 @@ export default async function EconomyPage({ params }: Props) {
   }));
 
   return (
-    <div className="mx-auto max-w-4xl space-y-8">
+    <div className="mx-auto max-w-5xl space-y-8">
       <Breadcrumbs items={[{ label: tn('training'), href: '/training' }, { label: tn('economy') }]} />
       <header>
         <p className="kicker">{t('kicker')}</p>
@@ -39,7 +39,7 @@ export default async function EconomyPage({ params }: Props) {
         <p className="mt-3 max-w-2xl text-lg text-parchment-200">{t('intro')}</p>
       </header>
 
-      <EcoSim bos={bos} />
+      <EcoScene bos={bos} />
 
       <section className="panel p-5">
         <div className="relative z-[1] text-sm">

@@ -281,70 +281,17 @@ Onde dá pra desenvolver algo adicional, em ordem de valor:
 3. **Mapa RMS de treino.** Baixo valor: o mod do Cicero já traz "Build
    Order Arabia". Só se o item 1 precisar de um mapa próprio.
 4. **Simulador de economia da Idade das Trevas** (feito). `/training/economy`:
-   sem mapa; o relógio corre, o Centro produz e o jogador decide fila, casas,
-   construções e onde cada aldeão trabalha, até clicar a Idade Feudal. No fim:
-   tempo do clique contra o ideal, Centro parado (e quanto por falta de casa),
-   aldeões ociosos e sobra. Motor puro em `apps/web/src/lib/eco-sim.ts`; custos
-   e tempos do jogo, taxas de coleta aproximadas por um fator de caminhada.
-   Sem batedor, cervo, peixe nem risco no javali. Só cliente, sem banco.
-   Comando como no jogo: mapa simples com o Centro no meio e um marcador por
-   aldeão; seleção e menus pelos atalhos do treino de hotkeys (inclusive os
-   trocados pelo jogador) ou pelo mouse. O marcador andando é só visual: no
-   motor o aldeão troca de tarefa na hora.
-
-Regras do jogo: cenário e mapa são conteúdo de usuário, permitidos pelas
-Game Content Usage Rules sem monetização. O site não hospeda asset do
-jogo; cenário vai pelo Mod Center, o site só linka.
-
-Cobrança (conferido em 03/11/2026 em xbox.com/developers/rules): as
-regras proíbem cobrar, assinatura pra ver, anúncio em app gratuito e
-página que vende outros serviços. Permitem doação opcional e receita de
-anúncio no YouTube/Twitch. O AoE2 Insights cobra assinatura e mostra
-anúncios mesmo assim; é tolerância da Microsoft, não permissão. As regras
-tratam de asset do jogo (imagem, som, footage); nosso site não usa nenhum,
-então o que nos prende é a decisão de não cobrar sem autorização da
-World's Edge, já tomada no PLANO. Mantém: grátis + limite diário + doação.
-
-## 5. Ordem sugerida
-
-1. T1 benchmarks (base de tudo)
-2. T5 sparring (barato, sem dependência, dá pra fazer em paralelo)
-3. Página "Como treinar" com os links de §3 (barato)
-4. T2 formato de BO + conferidor
-5. T3 foco da semana
-6. T4 desafios (depois de decidir custo da análise automática)
-7. Cenário gerado por código (§4 item 1), quando T2 tiver o formato
-
-## 6. Treinos fora do jogo, no navegador (07/12/2026)
-
-Pedido do Eric: simular situações do jogo fora dele. Treinam decisão e
-memória muscular; micro de unidade fica de fora (depende do motor do jogo).
-Visual próprio, sem asset do jogo. Ordem aprovada:
-
-1. **Treino de hotkeys** (feito). `/training/hotkeys`: a página pede uma
-   ação, o jogador aperta a sequência, mede tempo por tecla e erro. Teclas
-   padrão do perfil "definitive" do `hotkeys.json` do jogo, editáveis e
-   salvas no navegador (`apps/web/src/lib/hotkeys.ts`,
-   `components/hotkey-trainer.tsx`). Sem banco e sem login. Ctrl+W/T/N são
-   do navegador: só em tela cheia no Chrome/Edge (Keyboard Lock).
-   Para depois: importar o `.hkp` do jogador; virar desafio da semana.
-2. **Quiz de leitura de jogo** (feito). `/training/reading`: mostra o que
-   um jogador de uma partida real fez até 1 min depois da chegada à Feudal
-   e pergunta o que ele fez nos 5 min seguintes (batedores, arqueiros,
-   escaramuçadores, milícia, lanceiros, torres, subida sem exército ou só
-   economia). Resposta tirada de `match_metrics.events`, sem IA e sem
-   identificar o jogador (`packages/sync/src/reading-quiz.ts`, banco de 60
-   perguntas com cache de 10 min; `components/reading-quiz.tsx`). Regra
-   testada em 31 gravações RM 1v1 lidas pelo analyzer local: 34 de 62
-   linhas do tempo viram pergunta. A distribuição das respostas com as
-   partidas de liga do site ainda não foi medida.
-3. **Quiz de counter com relógio** (feito). `/training/counters`: aparece
-   o exército do adversário e quatro opções, uma boa; 5, 8 ou 12 s por
-   pergunta, tempo esgotado conta como erro. Tabela de 31 confrontos de
-   consenso escrita à mão em `apps/web/src/lib/counters.ts` (Feudal,
-   Castelos, Imperial), só com unidades comuns; a página avisa que
-   civilização e melhorias mudam o resultado. Só cliente, sem banco.
-4. **Simulador de economia da Idade das Trevas**: evolução do treino de BO.
+   cena vista de cima, em canvas, com arte própria: Centro no meio, bosque,
+   frutas, ovelhas, javalis, ouro e pedra. Aldeões são objetos que andam,
+   coletam, carregam 10 e entregam, então a caminhada conta. Comando como no
+   jogo: atalhos do treino de hotkeys (inclusive os trocados pelo jogador),
+   clique pra selecionar e mandar, bandeira no destino dos novos aldeões, anel
+   no alvo da ordem e fila do Centro em quadrinhos. Termina no clique da
+   Feudal: tempo contra o ideal, Centro parado (e quanto por falta de casa),
+   aldeões ociosos e sobra. Mundo em `apps/web/src/lib/eco-world.ts`, cena em
+   `components/eco-scene.tsx`. Custos, tempos, taxas, carga e velocidade do
+   jogo. Simplificações: edifício em lugar fixo, andar em linha reta, sem
+   seleção múltipla, batedor, cervo ou peixe, javali não fere. Só cliente.
 5. **Calculadora de sustentação** (feito). `/training/sustain`: o jogador diz
    quantos edifícios produzem cada unidade sem parar e a página devolve o
    gasto por minuto e os aldeões por recurso (fazenda, madeira, ouro), com a

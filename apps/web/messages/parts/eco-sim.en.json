@@ -5,17 +5,16 @@
   "ecoSim": {
     "kicker": "Train outside the game",
     "title": "Economy simulator",
-    "intro": "The Dark Age on a simple map: the clock runs and you command with the game's hotkeys or the mouse, until you click the Feudal Age.",
+    "intro": "The Dark Age in a top-down scene: you command with the game's hotkeys and the mouse, until you click the Feudal Age.",
     "howTitle": "How it works",
     "how": [
-      "The hotkeys are the game's, the same as the hotkey trainer: if you changed a key there, it applies here. By default, H selects the Town Center and Q queues a villager; period selects an idle villager and Q, Q builds a house.",
-      "With a villager selected, click a resource to send them to work there. With nothing selected, clicking a resource selects one of its villagers.",
-      "With the Town Center selected, clicking a resource sets where new villagers go (the flag marks the place).",
-      "Boar: send a villager to it to lure; in 35 s the food arrives near the Town Center and the villager stays on it.",
-      "You start with 3 idle villagers, 200 food and 200 wood, and population 4 of 5: the first two houses are urgent.",
-      "Without a Lumber Camp, Mill or Mining Camp gathering is much slower, because the villager walks to the Town Center.",
+      "The clock starts on your first key or click. The hotkeys are the game's, the same as the hotkey trainer: if you changed a key there, it applies here. By default, H selects the Town Center and Q queues a villager; period selects an idle villager and Q, Q builds a house.",
+      "Left-click a villager to select. With one selected, click (right or left) a resource to send them gathering; a ring marks the target.",
+      "With the Town Center selected, clicking a resource sets where new villagers go; a flag marks the place.",
+      "Boar: send a villager to it to lure. The boar comes to the Town Center and becomes food.",
+      "Whoever finishes a house or the Barracks goes idle (in red, with a “!”). Whoever finishes a camp, mill or farm starts gathering there.",
       "The Feudal Age needs 500 food and 2 buildings among Lumber Camp, Mill, Mining Camp and Barracks.",
-      "Costs and times are the game's. Gather rates are approximate, a villager switches task instantly (the walking marker is only visual), there is no scout, deer or fish, and the boar comes with no risk."
+      "Costs, times, gather rates, carry capacity and villager speed are the game's. Differences: buildings land on a fixed spot, villagers walk in a straight line, there is no multi-select, scout, deer or fish, and the boar does no damage."
     ],
     "start": "Start",
     "pause": "Pause",
@@ -35,7 +34,6 @@
       "g": "Gold",
       "s": "Stone"
     },
-    "perMin": "+{n}/min",
     "pop": "Population",
     "vils": "{n, plural, =1 {1 villager} other {# villagers}}",
     "secs": "{n} s",
@@ -52,7 +50,6 @@
     },
     "tc": {
       "title": "Town Center",
-      "idle": "idle: {n} s",
       "stopped": "Idle: the queue is empty.",
       "housed": "Idle: you need a house.",
       "cancel": "Cancel the last one"
@@ -80,15 +77,6 @@
       "req": "Buildings for the Feudal Age: {have} of 2",
       "doing": "in progress"
     },
-    "work": {
-      "left": "{n} left",
-      "farms": "{n} farms"
-    },
-    "alerts": {
-      "outSheep": "The sheep ran out: the villagers went idle.",
-      "outBoar": "The boar ran out: the villagers went idle.",
-      "outBerries": "The berries ran out: the villagers went idle."
-    },
     "bo": {
       "title": "Build order alongside",
       "none": "None"
@@ -107,9 +95,7 @@
       "best": "Best with {vils} villagers: {time}"
     },
     "map": {
-      "idle": "{n} idle",
-      "boars": "{n, plural, =0 {gone} other {# to lure}}",
-      "rally": "Where new villagers go"
+      "idle": "{n} idle"
     },
     "cmd": {
       "none": "Nothing selected",
