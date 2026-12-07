@@ -280,8 +280,8 @@ Onde dá pra desenvolver algo adicional, em ordem de valor:
    que cubra isso. Mesma ferramenta do item 1.
 3. **Mapa RMS de treino.** Baixo valor: o mod do Cicero já traz "Build
    Order Arabia". Só se o item 1 precisar de um mapa próprio.
-4. **Treino de hotkey.** Não fazer. Três ferramentas gratuitas cobrem, e
-   uma é open source. Linkar.
+4. **Treino de hotkey.** Feito em 07/12/2026 (`/training/hotkeys`), por
+   decisão do Eric, que reverteu o "não fazer" de 03/11. Ver §6.
 
 Regras do jogo: cenário e mapa são conteúdo de usuário, permitidos pelas
 Game Content Usage Rules sem monetização. O site não hospeda asset do
@@ -305,3 +305,21 @@ World's Edge, já tomada no PLANO. Mantém: grátis + limite diário + doação.
 5. T3 foco da semana
 6. T4 desafios (depois de decidir custo da análise automática)
 7. Cenário gerado por código (§4 item 1), quando T2 tiver o formato
+
+## 6. Treinos fora do jogo, no navegador (07/12/2026)
+
+Pedido do Eric: simular situações do jogo fora dele. Treinam decisão e
+memória muscular; micro de unidade fica de fora (depende do motor do jogo).
+Visual próprio, sem asset do jogo. Ordem aprovada:
+
+1. **Treino de hotkeys** (feito). `/training/hotkeys`: a página pede uma
+   ação, o jogador aperta a sequência, mede tempo por tecla e erro. Teclas
+   padrão do perfil "definitive" do `hotkeys.json` do jogo, editáveis e
+   salvas no navegador (`apps/web/src/lib/hotkeys.ts`,
+   `components/hotkey-trainer.tsx`). Sem banco e sem login. Ctrl+W/T/N são
+   do navegador: só em tela cheia no Chrome/Edge (Keyboard Lock).
+   Para depois: importar o `.hkp` do jogador; virar desafio da semana.
+2. **Quiz de leitura de jogo**: situações tiradas dos replays lidos.
+3. **Quiz de counter com relógio.**
+4. **Simulador de economia da Idade das Trevas**: evolução do treino de BO.
+5. **Calculadora de sustentação** (fazendeiros por produção contínua).

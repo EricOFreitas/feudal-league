@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { BarChart3, ExternalLink, Monitor, Sparkles, Swords } from 'lucide-react';
+import { BarChart3, ExternalLink, Keyboard, Monitor, Sparkles, Swords } from 'lucide-react';
 import { ANALYSIS_DAILY_LIMIT, CHALLENGE_MATCHES, benchmarksForLeague, challengeOf, challengeProgress, challengeTarget, findPlayerBySteamId, playerMetricRows, remainingToday, sparringFor, trainingFocusOf } from '@aoe2/sync';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { ChallengeNow, FocusNow } from '@/components/training/now-cards';
@@ -9,11 +9,13 @@ import { divisionName } from '@/lib/leagues';
 import { getSession } from '@/lib/session';
 
 type SiteItem = { key: 'bo' | 'nums' | 'ai' | 'spar'; name: string; what: string; note?: string; href: string; link: string };
+type SimItem = { key: 'hotkeys'; name: string; what: string; href: string; link: string };
 type ExtItem = { name: string; what: string; url: string | null };
 type OrderItem = { title: string; text: string };
 const EXT = ['bo', 'hotkeys', 'micro', 'review', 'qol'] as const;
 type ExtCat = (typeof EXT)[number];
 const SITE_ICON = { bo: Monitor, nums: BarChart3, ai: Sparkles, spar: Swords } as const;
+const SIM_ICON = { hotkeys: Keyboard } as const;
 const RECENT_READ = 10;
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -36,6 +38,7 @@ export default async function TrainingPage({ params, searchParams }: { params: P
   const tn = await getTranslations('nav');
   const td = await getTranslations('division');
   const site = t.raw('site.items') as SiteItem[];
+  const sim = t.raw('sim.items') as SimItem[];
   const order = t.raw('order.items') as OrderItem[];
 
   // filtro de ferramentas de fora pela URL (?cat=); padrão: build orders, como no protótipo
@@ -109,6 +112,25 @@ export default async function TrainingPage({ params, searchParams }: { params: P
                 <p className="flex-1 text-sm leading-[1.3rem] text-parchment-200">{it.what}</p>
                 {it.note && <p className="text-[0.8rem] text-parchment-400">{it.note}</p>}
                 {st && <p className={`text-[0.8rem] ${st.className}`}>{st.text}</p>}
+                <p className="text-sm"><Link href={it.href}>{it.link} →</Link></p>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+
+      <section id="sim" className="scroll-mt-6">
+        <SectionTitle>{t('sim.title')}</SectionTitle>
+        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {sim.map((it) => {
+            const Icon = SIM_ICON[it.key];
+            return (
+              <li key={it.key} className="flex flex-col gap-[0.4rem] rounded-[4px] border border-gold-600 bg-stone-800 p-4">
+                <div className="flex items-center gap-2">
+                  <Icon className="h-5 w-5 flex-none text-gold-400" strokeWidth={1.6} aria-hidden />
+                  <span className="font-display text-base leading-tight text-gold-300">{it.name}</span>
+                </div>
+                <p className="flex-1 text-sm leading-[1.3rem] text-parchment-200">{it.what}</p>
                 <p className="text-sm"><Link href={it.href}>{it.link} →</Link></p>
               </li>
             );

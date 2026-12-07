@@ -387,3 +387,6 @@ analisador, alimentando o prompt. Guias em PT/EN escritos por você.
   em tela cheia sem bordas; outros navegadores abrem popup comum), relógio no ritmo do jogo (Normal 1,7), voz opcional
   pelo speechSynthesis do navegador. Nada lê a memória do jogo (risco de anti-cheat): a janela só segue o relógio.
   Conferir a BO depois da partida em team game fica pra depois do teste do Eric (hoje só 1v1 de liga, na análise).
+- 07/12/2026 — Treinos fora do jogo, no navegador (pedido do Eric; lista e ordem em `docs/TREINO.md` §6). Primeiro: treino
+  de hotkeys em `/training/hotkeys`, só no cliente (sem banco, sem login), com as teclas padrão do jogo editáveis e salvas
+  no navegador. Reverte o "não fazer treino de hotkey" de 03/11. Visual próprio, sem asset do jogo.
