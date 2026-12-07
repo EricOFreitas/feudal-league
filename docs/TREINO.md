@@ -287,6 +287,10 @@ Onde dá pra desenvolver algo adicional, em ordem de valor:
    aldeões ociosos e sobra. Motor puro em `apps/web/src/lib/eco-sim.ts`; custos
    e tempos do jogo, taxas de coleta aproximadas por um fator de caminhada.
    Sem batedor, cervo, peixe nem risco no javali. Só cliente, sem banco.
+   Comando como no jogo: mapa simples com o Centro no meio e um marcador por
+   aldeão; seleção e menus pelos atalhos do treino de hotkeys (inclusive os
+   trocados pelo jogador) ou pelo mouse. O marcador andando é só visual: no
+   motor o aldeão troca de tarefa na hora.
 
 Regras do jogo: cenário e mapa são conteúdo de usuário, permitidos pelas
 Game Content Usage Rules sem monetização. O site não hospeda asset do

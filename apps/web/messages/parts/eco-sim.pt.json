@@ -5,16 +5,17 @@
   "ecoSim": {
     "kicker": "Treino fora do jogo",
     "title": "Simulador de economia",
-    "intro": "A Idade das Trevas sem mapa: o relógio corre, o Centro da Cidade produz e você decide a fila, as casas e onde cada aldeão trabalha, até clicar a Idade Feudal.",
+    "intro": "A Idade das Trevas num mapa simples: o relógio corre e você comanda com os atalhos do jogo ou com o mouse, até clicar a Idade Feudal.",
     "howTitle": "Como funciona",
     "how": [
+      "Os atalhos são os do jogo, os mesmos do treino de hotkeys: se você trocou alguma tecla lá, ela vale aqui. No padrão, H seleciona o Centro da Cidade e Q põe um aldeão na fila; ponto seleciona um aldeão ocioso e Q, Q faz uma casa.",
+      "Com um aldeão selecionado, clique num recurso para mandá-lo trabalhar ali. Sem nada selecionado, clicar num recurso seleciona um aldeão dele.",
+      "Com o Centro selecionado, clicar num recurso define para onde vão os novos aldeões (a bandeira marca o lugar).",
+      "Javali: mande um aldeão nele para atrair; em 35 s a comida chega perto do Centro e o aldeão fica nela.",
       "Você começa com 3 aldeões ociosos, 200 de comida e 200 de madeira, e população 4 de 5: as duas primeiras casas são urgentes.",
-      "Aldeão novo vai pra onde o campo “Novos aldeões vão para” manda. Os botões − e + tiram e põem um aldeão em cada tarefa.",
-      "Construção usa um aldeão ocioso; se não houver, tira um da madeira. Ele volta pra tarefa quando termina. Quem constrói fazenda fica nela.",
       "Sem Campo Madeireiro, Moinho ou Campo de Mineração a coleta é bem mais lenta, porque o aldeão anda até o Centro.",
       "A Idade Feudal pede 500 de comida e 2 edifícios entre Campo Madeireiro, Moinho, Campo de Mineração e Quartel.",
-      "Custos e tempos são os do jogo. As taxas de coleta são aproximadas: no jogo dependem da distância até o ponto de entrega. Não há batedor, cervo nem peixe, e o javali vem sem risco.",
-      "Teclas: Q põe um aldeão na fila, C faz uma casa, Espaço pausa."
+      "Custos e tempos são os do jogo. As taxas de coleta são aproximadas, o aldeão troca de tarefa na hora (o marcador andando é só visual), não há batedor, cervo nem peixe, e o javali vem sem risco."
     ],
     "start": "Começar",
     "pause": "Pausar",
@@ -52,11 +53,9 @@
     "tc": {
       "title": "Centro da Cidade",
       "idle": "parado: {n} s",
-      "more": "mais {n} na fila",
       "stopped": "Parado: a fila está vazia.",
       "housed": "Parado: falta casa.",
-      "cancel": "Cancelar o último",
-      "rally": "Novos aldeões vão para"
+      "cancel": "Cancelar o último"
     },
     "tasks": {
       "idle": "Ociosos",
@@ -77,22 +76,13 @@
       "farm": "Fazenda"
     },
     "build": {
-      "title": "Construir",
       "houses": "{n} casas · {farms} fazendas",
-      "lure": "Atrair javali",
-      "lureNote": "restam {n} · {food} de comida cada",
-      "luring": "Buscando o javali",
-      "who": "Usa um aldeão ocioso; sem ocioso, sai um da madeira.",
       "req": "Edifícios para a Idade Feudal: {have} de 2",
-      "doing": "em obra",
-      "missing": "falta"
+      "doing": "em obra"
     },
     "work": {
-      "title": "Aldeões por tarefa",
       "left": "restam {n}",
-      "farms": "{n} fazendas",
-      "remove": "Tirar um aldeão de {task}",
-      "add": "Pôr um aldeão em {task}"
+      "farms": "{n} fazendas"
     },
     "alerts": {
       "outSheep": "As ovelhas acabaram: os aldeões ficaram ociosos.",
@@ -115,6 +105,29 @@
       "float": "Sobra no clique",
       "floatNote": "comida · madeira",
       "best": "Recorde com {vils} aldeões: {time}"
+    },
+    "map": {
+      "idle": "{n, plural, =1 {1 ocioso} other {# ociosos}}",
+      "boars": "{n, plural, =0 {acabou} =1 {1 para atrair} other {# para atrair}}",
+      "rally": "Destino dos novos aldeões"
+    },
+    "cmd": {
+      "none": "Nada selecionado",
+      "noneHint": "Selecione o Centro ou um aldeão, por atalho ou clique.",
+      "idleVil": "Aldeão ocioso",
+      "vil": "Aldeão selecionado ({from})",
+      "eco": "Edifícios econômicos",
+      "ecoNote": "Casa, Moinho, campos, Fazenda",
+      "mil": "Edifícios militares",
+      "milNote": "Quartel",
+      "back": "Voltar",
+      "queued": "{n} na fila",
+      "tcHint": "Novos aldeões vão para: {to}. Clique num recurso para mudar.",
+      "vilHint": "Clique num recurso para mandar o aldeão. No javali, ele vai atrair ({food} de comida)."
+    },
+    "notes": {
+      "noIdle": "Nenhum aldeão ocioso.",
+      "cant": "Não dá agora: falta recurso, o lugar não aceita ou já existe."
     }
   }
 }

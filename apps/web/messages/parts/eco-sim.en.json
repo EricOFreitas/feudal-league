@@ -5,16 +5,17 @@
   "ecoSim": {
     "kicker": "Train outside the game",
     "title": "Economy simulator",
-    "intro": "The Dark Age with no map: the clock runs, the Town Center produces and you decide the queue, the houses and where each villager works, until you click the Feudal Age.",
+    "intro": "The Dark Age on a simple map: the clock runs and you command with the game's hotkeys or the mouse, until you click the Feudal Age.",
     "howTitle": "How it works",
     "how": [
+      "The hotkeys are the game's, the same as the hotkey trainer: if you changed a key there, it applies here. By default, H selects the Town Center and Q queues a villager; period selects an idle villager and Q, Q builds a house.",
+      "With a villager selected, click a resource to send them to work there. With nothing selected, clicking a resource selects one of its villagers.",
+      "With the Town Center selected, clicking a resource sets where new villagers go (the flag marks the place).",
+      "Boar: send a villager to it to lure; in 35 s the food arrives near the Town Center and the villager stays on it.",
       "You start with 3 idle villagers, 200 food and 200 wood, and population 4 of 5: the first two houses are urgent.",
-      "A new villager goes where the “New villagers go to” field says. The − and + buttons take one villager off or put one on each task.",
-      "Building uses an idle villager; if there is none, it takes one from wood. They return to their task when done. Whoever builds a farm stays on it.",
       "Without a Lumber Camp, Mill or Mining Camp gathering is much slower, because the villager walks to the Town Center.",
       "The Feudal Age needs 500 food and 2 buildings among Lumber Camp, Mill, Mining Camp and Barracks.",
-      "Costs and times are the game's. Gather rates are approximate: in the game they depend on the distance to the drop-off point. There is no scout, deer or fish, and the boar comes with no risk.",
-      "Keys: Q queues a villager, C builds a house, Space pauses."
+      "Costs and times are the game's. Gather rates are approximate, a villager switches task instantly (the walking marker is only visual), there is no scout, deer or fish, and the boar comes with no risk."
     ],
     "start": "Start",
     "pause": "Pause",
@@ -52,11 +53,9 @@
     "tc": {
       "title": "Town Center",
       "idle": "idle: {n} s",
-      "more": "{n} more queued",
       "stopped": "Idle: the queue is empty.",
       "housed": "Idle: you need a house.",
-      "cancel": "Cancel the last one",
-      "rally": "New villagers go to"
+      "cancel": "Cancel the last one"
     },
     "tasks": {
       "idle": "Idle",
@@ -77,22 +76,13 @@
       "farm": "Farm"
     },
     "build": {
-      "title": "Build",
       "houses": "{n} houses · {farms} farms",
-      "lure": "Lure boar",
-      "lureNote": "{n} left · {food} food each",
-      "luring": "Fetching the boar",
-      "who": "Uses an idle villager; with none idle, one leaves wood.",
       "req": "Buildings for the Feudal Age: {have} of 2",
-      "doing": "in progress",
-      "missing": "missing"
+      "doing": "in progress"
     },
     "work": {
-      "title": "Villagers by task",
       "left": "{n} left",
-      "farms": "{n} farms",
-      "remove": "Take one villager off {task}",
-      "add": "Put one villager on {task}"
+      "farms": "{n} farms"
     },
     "alerts": {
       "outSheep": "The sheep ran out: the villagers went idle.",
@@ -115,6 +105,29 @@
       "float": "Left over at the click",
       "floatNote": "food · wood",
       "best": "Best with {vils} villagers: {time}"
+    },
+    "map": {
+      "idle": "{n} idle",
+      "boars": "{n, plural, =0 {gone} other {# to lure}}",
+      "rally": "Where new villagers go"
+    },
+    "cmd": {
+      "none": "Nothing selected",
+      "noneHint": "Select the Town Center or a villager, by hotkey or click.",
+      "idleVil": "Idle villager",
+      "vil": "Villager selected ({from})",
+      "eco": "Economic buildings",
+      "ecoNote": "House, Mill, camps, Farm",
+      "mil": "Military buildings",
+      "milNote": "Barracks",
+      "back": "Back",
+      "queued": "{n} queued",
+      "tcHint": "New villagers go to: {to}. Click a resource to change.",
+      "vilHint": "Click a resource to send the villager. On the boar, they lure it ({food} food)."
+    },
+    "notes": {
+      "noIdle": "No idle villager.",
+      "cant": "Not possible now: missing resources, the place does not accept it, or it already exists."
     }
   }
 }

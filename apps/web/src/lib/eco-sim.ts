@@ -198,16 +198,17 @@ export function canBuild(s: Sim, kind: Building): boolean {
   if (kind === 'house' || kind === 'farm') return true;
   return !s.built[kind] && !s.jobs.some((j) => j.kind === kind);
 }
-export function build(s: Sim, kind: Building): Sim {
-  const from = canBuild(s, kind) ? pickWorker(s) : null;
+/** `worker`: de onde sai o aldeão (o selecionado); sem ele, vale a ordem de `pickWorker`. */
+export function build(s: Sim, kind: Building, worker?: Place): Sim {
+  const from = !canBuild(s, kind) ? null : worker && s.vils[worker] > 0 ? worker : pickWorker(s);
   if (!from) return s;
   const job: Job = { kind, left: BUILD[kind].s, total: BUILD[kind].s, back: from };
   return { ...s, res: { ...s.res, w: s.res.w - BUILD[kind].wood }, vils: { ...s.vils, [from]: s.vils[from] - 1 }, jobs: [...s.jobs, job] };
 }
 export const canLure = (s: Sim) => s.clickedAt == null && s.boarsLeft > 0 && pickWorker(s) != null;
 /** Um aldeão vai buscar o javali; quando chega, a comida entra e ele fica no javali. */
-export function lure(s: Sim): Sim {
-  const from = canLure(s) ? pickWorker(s) : null;
+export function lure(s: Sim, worker?: Place): Sim {
+  const from = !canLure(s) ? null : worker && s.vils[worker] > 0 ? worker : pickWorker(s);
   if (!from) return s;
   return { ...s, boarsLeft: s.boarsLeft - 1, vils: { ...s.vils, [from]: s.vils[from] - 1 }, jobs: [...s.jobs, { kind: 'lure', left: LURE_S, total: LURE_S, back: 'boar' }] };
 }
