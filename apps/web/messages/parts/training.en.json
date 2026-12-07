@@ -286,6 +286,13 @@
           "what": "The opponent shows up with an army and you pick the best answer before time runs out.",
           "href": "/training/counters",
           "link": "Answer"
+        },
+        {
+          "key": "economy",
+          "name": "Economy simulator",
+          "what": "The clock runs and you decide the queue, the houses and where each villager works, until you click the Feudal Age.",
+          "href": "/training/economy",
+          "link": "Simulate"
         }
       ]
     }

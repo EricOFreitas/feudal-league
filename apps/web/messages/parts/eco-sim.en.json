@@ -1,0 +1,117 @@
+{
+  "nav": {
+    "economy": "Economy simulator"
+  },
+  "ecoSim": {
+    "kicker": "Train outside the game",
+    "title": "Economy simulator",
+    "intro": "The Dark Age with no map: the clock runs, the Town Center produces and you decide the queue, the houses and where each villager works, until you click the Feudal Age.",
+    "howTitle": "How it works",
+    "how": [
+      "You start with 3 idle villagers, 200 food and 200 wood, and population 4 of 5: the first two houses are urgent.",
+      "A new villager goes where the “New villagers go to” field says. The − and + buttons take one villager off or put one on each task.",
+      "Building uses an idle villager; if there is none, it takes one from wood. They return to their task when done. Whoever builds a farm stays on it.",
+      "Without a Lumber Camp, Mill or Mining Camp gathering is much slower, because the villager walks to the Town Center.",
+      "The Feudal Age needs 500 food and 2 buildings among Lumber Camp, Mill, Mining Camp and Barracks.",
+      "Costs and times are the game's. Gather rates are approximate: in the game they depend on the distance to the drop-off point. There is no scout, deer or fish, and the boar comes with no risk.",
+      "Keys: Q queues a villager, C builds a house, Space pauses."
+    ],
+    "start": "Start",
+    "pause": "Pause",
+    "resume": "Resume",
+    "reset": "Restart",
+    "again": "Again",
+    "speed": "Speed",
+    "speeds": {
+      "1": "1× (slow)",
+      "1_7": "1.7× (game)",
+      "3": "3×",
+      "5": "5×"
+    },
+    "res": {
+      "f": "Food",
+      "w": "Wood",
+      "g": "Gold",
+      "s": "Stone"
+    },
+    "perMin": "+{n}/min",
+    "pop": "Population",
+    "vils": "{n} villagers",
+    "secs": "{n} s",
+    "foodCost": "{n} food",
+    "goldCost": "{n} gold",
+    "woodCost": "{n} wood",
+    "feudalCost": "{n} food and 2 buildings ({have} of 2)",
+    "doneMark": "researched",
+    "builtMark": "built",
+    "queue": {
+      "vil": "Villager",
+      "loom": "Loom",
+      "feudal": "Feudal Age"
+    },
+    "tc": {
+      "title": "Town Center",
+      "idle": "idle: {n} s",
+      "more": "{n} more queued",
+      "stopped": "Idle: the queue is empty.",
+      "housed": "Idle: you need a house.",
+      "cancel": "Cancel the last one",
+      "rally": "New villagers go to"
+    },
+    "tasks": {
+      "idle": "Idle",
+      "sheep": "Sheep",
+      "boar": "Boar",
+      "berries": "Berries",
+      "farm": "Farms",
+      "wood": "Wood",
+      "gold": "Gold",
+      "stone": "Stone"
+    },
+    "buildings": {
+      "house": "House",
+      "lumberCamp": "Lumber Camp",
+      "mill": "Mill",
+      "miningCamp": "Mining Camp",
+      "barracks": "Barracks",
+      "farm": "Farm"
+    },
+    "build": {
+      "title": "Build",
+      "houses": "{n} houses · {farms} farms",
+      "lure": "Lure boar",
+      "lureNote": "{n} left · {food} food each",
+      "luring": "Fetching the boar",
+      "who": "Uses an idle villager; with none idle, one leaves wood."
+    },
+    "work": {
+      "title": "Villagers by task",
+      "left": "{n} left",
+      "farms": "{n} farms",
+      "remove": "Take one villager off {task}",
+      "add": "Put one villager on {task}"
+    },
+    "alerts": {
+      "outSheep": "The sheep ran out: the villagers went idle.",
+      "outBoar": "The boar ran out: the villagers went idle.",
+      "outBerries": "The berries ran out: the villagers went idle."
+    },
+    "bo": {
+      "title": "Build order alongside",
+      "none": "None"
+    },
+    "result": {
+      "title": "Result",
+      "click": "Feudal Age clicked at {time}, with {vils} villagers.",
+      "ideal": "Ideal click",
+      "idealNote": "with that many villagers and the Town Center never idle",
+      "tcIdle": "Town Center idle",
+      "housed": "{n} s for lack of houses",
+      "idleVil": "Idle villagers",
+      "idleVilNote": "sum of everyone's time",
+      "float": "Left over at the click",
+      "floatNote": "food · wood",
+      "best": "Best with {vils} villagers: {time}"
+    }
+  }
+}

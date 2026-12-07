@@ -1,0 +1,117 @@
+{
+  "nav": {
+    "economy": "Simulador de economia"
+  },
+  "ecoSim": {
+    "kicker": "Treino fora do jogo",
+    "title": "Simulador de economia",
+    "intro": "A Idade das Trevas sem mapa: o relógio corre, o Centro da Cidade produz e você decide a fila, as casas e onde cada aldeão trabalha, até clicar a Idade Feudal.",
+    "howTitle": "Como funciona",
+    "how": [
+      "Você começa com 3 aldeões ociosos, 200 de comida e 200 de madeira, e população 4 de 5: as duas primeiras casas são urgentes.",
+      "Aldeão novo vai pra onde o campo “Novos aldeões vão para” manda. Os botões − e + tiram e põem um aldeão em cada tarefa.",
+      "Construção usa um aldeão ocioso; se não houver, tira um da madeira. Ele volta pra tarefa quando termina. Quem constrói fazenda fica nela.",
+      "Sem Campo Madeireiro, Moinho ou Campo de Mineração a coleta é bem mais lenta, porque o aldeão anda até o Centro.",
+      "A Idade Feudal pede 500 de comida e 2 edifícios entre Campo Madeireiro, Moinho, Campo de Mineração e Quartel.",
+      "Custos e tempos são os do jogo. As taxas de coleta são aproximadas: no jogo dependem da distância até o ponto de entrega. Não há batedor, cervo nem peixe, e o javali vem sem risco.",
+      "Teclas: Q põe um aldeão na fila, C faz uma casa, Espaço pausa."
+    ],
+    "start": "Começar",
+    "pause": "Pausar",
+    "resume": "Continuar",
+    "reset": "Recomeçar",
+    "again": "De novo",
+    "speed": "Velocidade",
+    "speeds": {
+      "1": "1× (lento)",
+      "1_7": "1,7× (jogo)",
+      "3": "3×",
+      "5": "5×"
+    },
+    "res": {
+      "f": "Comida",
+      "w": "Madeira",
+      "g": "Ouro",
+      "s": "Pedra"
+    },
+    "perMin": "+{n}/min",
+    "pop": "População",
+    "vils": "{n} aldeões",
+    "secs": "{n} s",
+    "foodCost": "{n} de comida",
+    "goldCost": "{n} de ouro",
+    "woodCost": "{n} de madeira",
+    "feudalCost": "{n} de comida e 2 edifícios ({have} de 2)",
+    "doneMark": "pesquisado",
+    "builtMark": "feito",
+    "queue": {
+      "vil": "Aldeão",
+      "loom": "Tear",
+      "feudal": "Idade Feudal"
+    },
+    "tc": {
+      "title": "Centro da Cidade",
+      "idle": "parado: {n} s",
+      "more": "mais {n} na fila",
+      "stopped": "Parado: a fila está vazia.",
+      "housed": "Parado: falta casa.",
+      "cancel": "Cancelar o último",
+      "rally": "Novos aldeões vão para"
+    },
+    "tasks": {
+      "idle": "Ociosos",
+      "sheep": "Ovelhas",
+      "boar": "Javali",
+      "berries": "Frutas",
+      "farm": "Fazendas",
+      "wood": "Madeira",
+      "gold": "Ouro",
+      "stone": "Pedra"
+    },
+    "buildings": {
+      "house": "Casa",
+      "lumberCamp": "Campo Madeireiro",
+      "mill": "Moinho",
+      "miningCamp": "Campo de Mineração",
+      "barracks": "Quartel",
+      "farm": "Fazenda"
+    },
+    "build": {
+      "title": "Construir",
+      "houses": "{n} casas · {farms} fazendas",
+      "lure": "Atrair javali",
+      "lureNote": "restam {n} · {food} de comida cada",
+      "luring": "Buscando o javali",
+      "who": "Usa um aldeão ocioso; sem ocioso, sai um da madeira."
+    },
+    "work": {
+      "title": "Aldeões por tarefa",
+      "left": "restam {n}",
+      "farms": "{n} fazendas",
+      "remove": "Tirar um aldeão de {task}",
+      "add": "Pôr um aldeão em {task}"
+    },
+    "alerts": {
+      "outSheep": "As ovelhas acabaram: os aldeões ficaram ociosos.",
+      "outBoar": "O javali acabou: os aldeões ficaram ociosos.",
+      "outBerries": "As frutas acabaram: os aldeões ficaram ociosos."
+    },
+    "bo": {
+      "title": "Build order ao lado",
+      "none": "Nenhuma"
+    },
+    "result": {
+      "title": "Resultado",
+      "click": "Idade Feudal clicada em {time}, com {vils} aldeões.",
+      "ideal": "Clique ideal",
+      "idealNote": "com esse número de aldeões e o Centro sem parar",
+      "tcIdle": "Centro parado",
+      "housed": "{n} s por falta de casa",
+      "idleVil": "Aldeões ociosos",
+      "idleVilNote": "soma do tempo de todos",
+      "float": "Sobra no clique",
+      "floatNote": "comida · madeira",
+      "best": "Recorde com {vils} aldeões: {time}"
+    }
+  }
+}

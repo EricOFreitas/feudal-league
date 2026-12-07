@@ -280,8 +280,13 @@ Onde dá pra desenvolver algo adicional, em ordem de valor:
    que cubra isso. Mesma ferramenta do item 1.
 3. **Mapa RMS de treino.** Baixo valor: o mod do Cicero já traz "Build
    Order Arabia". Só se o item 1 precisar de um mapa próprio.
-4. **Treino de hotkey.** Feito em 07/12/2026 (`/training/hotkeys`), por
-   decisão do Eric, que reverteu o "não fazer" de 03/11. Ver §6.
+4. **Simulador de economia da Idade das Trevas** (feito). `/training/economy`:
+   sem mapa; o relógio corre, o Centro produz e o jogador decide fila, casas,
+   construções e onde cada aldeão trabalha, até clicar a Idade Feudal. No fim:
+   tempo do clique contra o ideal, Centro parado (e quanto por falta de casa),
+   aldeões ociosos e sobra. Motor puro em `apps/web/src/lib/eco-sim.ts`; custos
+   e tempos do jogo, taxas de coleta aproximadas por um fator de caminhada.
+   Sem batedor, cervo, peixe nem risco no javali. Só cliente, sem banco.
 
 Regras do jogo: cenário e mapa são conteúdo de usuário, permitidos pelas
 Game Content Usage Rules sem monetização. O site não hospeda asset do

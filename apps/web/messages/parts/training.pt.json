@@ -286,6 +286,13 @@
           "what": "O adversário aparece com um exército e você escolhe a melhor resposta antes de o tempo acabar.",
           "href": "/training/counters",
           "link": "Responder"
+        },
+        {
+          "key": "economy",
+          "name": "Simulador de economia",
+          "what": "O relógio corre e você decide fila, casas e onde cada aldeão trabalha, até clicar a Idade Feudal.",
+          "href": "/training/economy",
+          "link": "Simular"
         }
       ]
     }
