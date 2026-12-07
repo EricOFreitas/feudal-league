@@ -36,7 +36,7 @@
     },
     "perMin": "+{n}/min",
     "pop": "Population",
-    "vils": "{n} villagers",
+    "vils": "{n, plural, =1 {1 villager} other {# villagers}}",
     "secs": "{n} s",
     "foodCost": "{n} food",
     "goldCost": "{n} gold",
@@ -82,7 +82,10 @@
       "lure": "Lure boar",
       "lureNote": "{n} left · {food} food each",
       "luring": "Fetching the boar",
-      "who": "Uses an idle villager; with none idle, one leaves wood."
+      "who": "Uses an idle villager; with none idle, one leaves wood.",
+      "req": "Buildings for the Feudal Age: {have} of 2",
+      "doing": "in progress",
+      "missing": "missing"
     },
     "work": {
       "title": "Villagers by task",

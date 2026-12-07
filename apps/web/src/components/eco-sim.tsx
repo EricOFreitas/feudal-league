@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useReducer, useState, useSyncExternalStore } from 'react';
 import { useTranslations } from 'next-intl';
-import { Minus, Pause, Play, Plus, RotateCcw, Undo2 } from 'lucide-react';
+import { Check, Minus, Pause, Play, Plus, RotateCcw, Undo2 } from 'lucide-react';
 import { mmss } from '@/lib/bo-time';
 import {
   BOAR_FOOD, BUILD, BUILDINGS, FEUDAL_COST, LOOM_COST, LOOM_S, TASKS, VIL_COST, VIL_S,
@@ -61,7 +61,10 @@ function parseBest(raw: string): Record<string, number> {
   return out;
 }
 
-const RES = ['f', 'w', 'g', 's'] as const;
+/** Ordem do jogo: madeira, comida, ouro, pedra. */
+const RES = ['w', 'f', 'g', 's'] as const;
+const TASK_ORDER: Task[] = ['wood', 'sheep', 'boar', 'berries', 'farm', 'gold', 'stone'];
+const FEUDAL_REQ = ['lumberCamp', 'mill', 'miningCamp', 'barracks'] as const;
 const taskRes = (t: Task) => (t === 'wood' ? 'w' : t === 'gold' ? 'g' : t === 'stone' ? 's' : 'f');
 
 /**
@@ -114,6 +117,7 @@ export function EcoSim({ bos }: { bos: SimBo[] }) {
   const boIdx = bo ? bo.steps.reduce((idx, s, i) => (s.vils != null && s.vils <= vils ? i : idx), 0) : 0;
   const perMin = (task: Task) => Math.round(sim.vils[task] * rateOf(sim, task) * 60);
   const income = (r: (typeof RES)[number]) => TASKS.filter((k) => taskRes(k) === r).reduce((n, k) => n + perMin(k), 0);
+  const vilsOn = (r: (typeof RES)[number]) => TASKS.filter((k) => taskRes(k) === r).reduce((n, k) => n + sim.vils[k], 0);
   const poolLeft = (task: Task) => (task === 'sheep' || task === 'boar' || task === 'berries' ? Math.round(sim.pools[task]) : null);
 
   const queueBtn = (item: QueueItem, label: string, cost: string, key?: string) => (
@@ -125,7 +129,7 @@ export function EcoSim({ bos }: { bos: SimBo[] }) {
   );
   const buildBtn = (kind: Building) => (
     <button key={kind} type="button" disabled={!canBuild(sim, kind)} onClick={() => act((s) => build(s, kind))}
-      className="flex flex-col items-start rounded-[4px] border border-gold-700 px-3 py-2 text-left enabled:cursor-pointer enabled:hover:border-gold-400 disabled:opacity-45">
+      className={`flex flex-col items-start rounded-[4px] border px-3 py-2 text-left enabled:cursor-pointer enabled:hover:border-gold-400 ${kind !== 'house' && kind !== 'farm' && sim.built[kind] ? 'border-[#7fa865]' : 'border-gold-700 disabled:opacity-45'}`}>
       <span className="text-sm text-parchment-50">
         {t(`buildings.${kind}`)}{kind === 'house' && <kbd className="ml-2 rounded-[3px] border border-gold-700 px-1 font-mono text-[0.65rem] text-parchment-300">C</kbd>}
         {kind !== 'house' && kind !== 'farm' && sim.built[kind] && <span className="ml-2 text-xs text-[#7fa865]">{t('builtMark')}</span>}
@@ -157,6 +161,7 @@ export function EcoSim({ bos }: { bos: SimBo[] }) {
               <div key={r} className="text-right">
                 <dt className="text-[0.65rem] tracking-[0.12em] text-parchment-400 uppercase">{t(`res.${r}`)}</dt>
                 <dd className="stat-num text-xl text-parchment-50 tabular-nums">{Math.floor(sim.res[r])}</dd>
+                <dd className={`text-[0.7rem] tabular-nums ${vilsOn(r) > 0 ? 'text-parchment-100' : 'text-parchment-400'}`}>{t('vils', { n: vilsOn(r) })}</dd>
                 <dd className="text-[0.7rem] text-parchment-400 tabular-nums">{t('perMin', { n: income(r) })}</dd>
               </div>
             ))}
@@ -225,6 +230,21 @@ export function EcoSim({ bos }: { bos: SimBo[] }) {
                 <p className="kicker">{t('build.title')}</p>
                 <p className="text-xs text-parchment-400">{t('build.houses', { n: sim.houses, farms: sim.farms })}</p>
               </div>
+              <div className="rounded-[4px] border border-gold-700 bg-stone-950 px-3 py-2">
+                <p className="text-xs text-parchment-300">{t('build.req', { have: Math.min(2, feudalBuildings(sim)) })}</p>
+                <ul className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+                  {FEUDAL_REQ.map((k) => {
+                    const doing = sim.jobs.some((j) => j.kind === k);
+                    return (
+                      <li key={k} className={`flex items-center gap-1 ${sim.built[k] ? 'text-[#7fa865]' : doing ? 'text-gold-300' : 'text-parchment-400'}`}>
+                        {sim.built[k] ? <Check className="h-3.5 w-3.5" aria-hidden /> : <span aria-hidden>–</span>}
+                        {t(`buildings.${k}`)}{doing && <span className="text-xs"> ({t('build.doing')})</span>}
+                        <span className="sr-only">{sim.built[k] ? t('builtMark') : doing ? '' : t('build.missing')}</span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
               <div className="grid grid-cols-2 gap-2">
                 {BUILDINGS.map(buildBtn)}
                 <button type="button" disabled={!canLure(sim)} onClick={() => act(lure)}
@@ -251,7 +271,7 @@ export function EcoSim({ bos }: { bos: SimBo[] }) {
                   <span>{t('tasks.idle')}</span>
                   <span className="stat-num text-lg tabular-nums">{sim.vils.idle}</span>
                 </li>
-                {TASKS.map((task) => {
+                {TASK_ORDER.map((task) => {
                   const left = poolLeft(task);
                   const can = accepts(sim, task);
                   return (

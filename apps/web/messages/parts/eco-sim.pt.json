@@ -36,7 +36,7 @@
     },
     "perMin": "+{n}/min",
     "pop": "População",
-    "vils": "{n} aldeões",
+    "vils": "{n, plural, =1 {1 aldeão} other {# aldeões}}",
     "secs": "{n} s",
     "foodCost": "{n} de comida",
     "goldCost": "{n} de ouro",
@@ -82,7 +82,10 @@
       "lure": "Atrair javali",
       "lureNote": "restam {n} · {food} de comida cada",
       "luring": "Buscando o javali",
-      "who": "Usa um aldeão ocioso; sem ocioso, sai um da madeira."
+      "who": "Usa um aldeão ocioso; sem ocioso, sai um da madeira.",
+      "req": "Edifícios para a Idade Feudal: {have} de 2",
+      "doing": "em obra",
+      "missing": "falta"
     },
     "work": {
       "title": "Aldeões por tarefa",
