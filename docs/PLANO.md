@@ -390,3 +390,5 @@ analisador, alimentando o prompt. Guias em PT/EN escritos por você.
 - 07/12/2026 — Treinos fora do jogo, no navegador (pedido do Eric; lista e ordem em `docs/TREINO.md` §6). Primeiro: treino
   de hotkeys em `/training/hotkeys`, só no cliente (sem banco, sem login), com as teclas padrão do jogo editáveis e salvas
   no navegador. Reverte o "não fazer treino de hotkey" de 03/11. Visual próprio, sem asset do jogo.
+- 07/12/2026 — Quiz de leitura de jogo em `/training/reading` (item 2 dos treinos fora do jogo): perguntas montadas das
+  linhas do tempo já lidas (`match_metrics.events`), sem IA, sem nick e sem id da partida. Sem login; recorde no navegador.

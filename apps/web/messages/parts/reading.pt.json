@@ -1,0 +1,74 @@
+{
+  "nav": {
+    "reading": "Leitura de jogo"
+  },
+  "reading": {
+    "kicker": "Treino fora do jogo",
+    "title": "Leitura de jogo",
+    "intro": "Você vê o que um jogador fez até chegar à Idade Feudal, numa partida real, e diz o que ele fez em seguida.",
+    "howTitle": "Como funciona",
+    "how": [
+      "Cada pergunta sai de uma partida 1v1 de liga lida pelo site. O jogador não é identificado.",
+      "A lista mostra edifícios militares, Ferraria, Mercado, torres, pesquisas e unidades pedidas até 1 minuto depois da chegada à Feudal. Na partida você só vê o que o seu batedor encontra; aqui a lista vem completa.",
+      "A resposta certa é o que a gravação mostra nos 5 minutos seguintes: a unidade mais produzida, torres ou só economia. Subida pra Idade dos Castelos sem exército conta quando o clique vem em até 8 minutos.",
+      "Teclas 1 a 8 respondem e Enter passa pra próxima."
+    ],
+    "empty": "Ainda não há partidas lidas suficientes pra montar as perguntas. Volte mais tarde.",
+    "idle": "{n} perguntas por rodada, tiradas de partidas dos últimos 90 dias.",
+    "start": "Começar",
+    "again": "De novo",
+    "best": "Recorde: {n} de {total}",
+    "seenTitle": "O que ele fez até {time}",
+    "feudalVils": "Chegou à Idade Feudal em {time}, com {vils} aldeões no clique da subida.",
+    "feudal": "Chegou à Idade Feudal em {time}.",
+    "seenNone": "Nenhum edifício militar, Ferraria, Mercado, torre, pesquisa ou unidade.",
+    "kind": {
+      "b": "construção",
+      "r": "pesquisa",
+      "q": "na fila"
+    },
+    "question": "O que ele fez daí até {time}?",
+    "answers": {
+      "scouts": "Batedores",
+      "archers": "Arqueiros",
+      "skirms": "Escaramuçadores",
+      "militia": "Milícia ou homens de armas",
+      "spears": "Lanceiros",
+      "towers": "Torres",
+      "fc": "Subiu pra Idade dos Castelos sem exército",
+      "eco": "Só economia: nem exército nem subida"
+    },
+    "right": "Certo",
+    "wrong": "Errado. Resposta: {answer}",
+    "afterTitle": "O que ele fez de {from} a {to}",
+    "afterNone": "Nenhum edifício militar, pesquisa ou unidade nesse intervalo.",
+    "whyLabel": "Sinal típico:",
+    "tipLabel": "Como responder:",
+    "why": {
+      "scouts": "Estábulo colocado na chegada à Feudal quase sempre é batedor.",
+      "archers": "Campo de Arqueiros na chegada dá arqueiro ou escaramuçador. Arqueiro custa ouro: procure aldeões no ouro.",
+      "skirms": "Campo de Arqueiros sem aldeões no ouro costuma dar escaramuçador, que custa só comida e madeira.",
+      "militia": "Quartel cedo, milícia antes da Feudal e a pesquisa de Homem de Armas: ele continua na infantaria.",
+      "spears": "Só o Quartel de pé. Lanceiro é a unidade barata pra se defender de cavalaria.",
+      "towers": "Pedra minerada cedo e aldeões saindo da base anunciam torres.",
+      "fc": "Mercado e Ferraria logo depois da chegada são os dois edifícios que liberam a subida, e nenhum produz exército.",
+      "eco": "Nenhum edifício militar novo e nenhuma pressa pra subir: ele ficou na economia."
+    },
+    "tip": {
+      "scouts": "Lanceiros perto da madeira e do ouro, e paliçada fechando a base. Não persiga batedor com aldeão.",
+      "archers": "Escaramuçadores com armadura, ou batedores pra pegar os arqueiros antes de eles se juntarem. Infantaria perde.",
+      "skirms": "Batedores ou homens de armas ganham de escaramuçador. Arqueiros perdem.",
+      "militia": "Arqueiros ganham de homem de armas. Feche a base com paliçada e mantenha os aldeões perto do Centro da Cidade.",
+      "spears": "Arqueiros ou escaramuçadores ganham de lanceiro. Não faça batedores.",
+      "towers": "Tire os aldeões do alcance e leve a coleta pra outro ponto. Ataque os aldeões que constroem antes de a torre ficar pronta.",
+      "fc": "Ele chega aos Castelos sem exército. Pressione agora, enquanto não há defesa, ou suba junto. Um exército pequeno de Feudal perde pro cavaleiro e pro besteiro.",
+      "eco": "Ele está sem exército e sem subir. Pressão agora obriga a parar a economia pra responder."
+    },
+    "next": "Próxima",
+    "finish": "Ver resultado",
+    "result": {
+      "title": "Acertos",
+      "byAnswer": "Por tipo de resposta"
+    }
+  }
+}

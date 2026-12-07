@@ -228,19 +228,5 @@
       "groupAttackMove": "Group 1 on Attack Move",
       "groupFlank": "Group 1 in flank formation"
     }
-  },
-  "training": {
-    "sim": {
-      "title": "Train outside the game",
-      "items": [
-        {
-          "key": "hotkeys",
-          "name": "Hotkey trainer",
-          "what": "The page asks for an action and you press the keys. It measures time per key and shows where you slip.",
-          "href": "/training/hotkeys",
-          "link": "Train"
-        }
-      ]
-    }
   }
 }

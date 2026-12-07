@@ -319,7 +319,16 @@ Visual próprio, sem asset do jogo. Ordem aprovada:
    `components/hotkey-trainer.tsx`). Sem banco e sem login. Ctrl+W/T/N são
    do navegador: só em tela cheia no Chrome/Edge (Keyboard Lock).
    Para depois: importar o `.hkp` do jogador; virar desafio da semana.
-2. **Quiz de leitura de jogo**: situações tiradas dos replays lidos.
+2. **Quiz de leitura de jogo** (feito). `/training/reading`: mostra o que
+   um jogador de uma partida real fez até 1 min depois da chegada à Feudal
+   e pergunta o que ele fez nos 5 min seguintes (batedores, arqueiros,
+   escaramuçadores, milícia, lanceiros, torres, subida sem exército ou só
+   economia). Resposta tirada de `match_metrics.events`, sem IA e sem
+   identificar o jogador (`packages/sync/src/reading-quiz.ts`, banco de 60
+   perguntas com cache de 10 min; `components/reading-quiz.tsx`). Regra
+   testada em 31 gravações RM 1v1 lidas pelo analyzer local: 34 de 62
+   linhas do tempo viram pergunta. A distribuição das respostas com as
+   partidas de liga do site ainda não foi medida.
 3. **Quiz de counter com relógio.**
 4. **Simulador de economia da Idade das Trevas**: evolução do treino de BO.
 5. **Calculadora de sustentação** (fazendeiros por produção contínua).

@@ -9,6 +9,7 @@ export * from './metrics';
 export * from './sparring';
 export * from './build-orders';
 export * from './bo-check';
+export * from './reading-quiz';
 export * from './focus';
 export * from './challenges';
 export * from './tournaments';

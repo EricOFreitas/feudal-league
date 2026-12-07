@@ -1,0 +1,74 @@
+{
+  "nav": {
+    "reading": "Game reading"
+  },
+  "reading": {
+    "kicker": "Train outside the game",
+    "title": "Game reading",
+    "intro": "You see what a player did up to reaching the Feudal Age, in a real match, and say what they did next.",
+    "howTitle": "How it works",
+    "how": [
+      "Each question comes from a 1v1 league match read by the site. The player is not identified.",
+      "The list shows military buildings, Blacksmith, Market, towers, research and units queued up to 1 minute after reaching Feudal. In a match you only see what your scout finds; here the list is complete.",
+      "The right answer is what the recording shows in the next 5 minutes: the most produced unit, towers or economy only. Going up to the Castle Age with no army counts when the click comes within 8 minutes.",
+      "Keys 1 to 8 answer and Enter goes to the next one."
+    ],
+    "empty": "There are not enough read matches yet to build the questions. Come back later.",
+    "idle": "{n} questions per round, taken from matches of the last 90 days.",
+    "start": "Start",
+    "again": "Again",
+    "best": "Best: {n} of {total}",
+    "seenTitle": "What they did up to {time}",
+    "feudalVils": "Reached the Feudal Age at {time}, with {vils} villagers when clicking up.",
+    "feudal": "Reached the Feudal Age at {time}.",
+    "seenNone": "No military building, Blacksmith, Market, tower, research or unit.",
+    "kind": {
+      "b": "building",
+      "r": "research",
+      "q": "queued"
+    },
+    "question": "What did they do from there until {time}?",
+    "answers": {
+      "scouts": "Scouts",
+      "archers": "Archers",
+      "skirms": "Skirmishers",
+      "militia": "Militia or men-at-arms",
+      "spears": "Spearmen",
+      "towers": "Towers",
+      "fc": "Went up to the Castle Age with no army",
+      "eco": "Economy only: no army and no age up"
+    },
+    "right": "Correct",
+    "wrong": "Wrong. Answer: {answer}",
+    "afterTitle": "What they did from {from} to {to}",
+    "afterNone": "No military building, research or unit in that span.",
+    "whyLabel": "Typical sign:",
+    "tipLabel": "How to respond:",
+    "why": {
+      "scouts": "A Stable placed on reaching Feudal almost always means scouts.",
+      "archers": "An Archery Range on arrival means archers or skirmishers. Archers cost gold: look for villagers on gold.",
+      "skirms": "An Archery Range with no villagers on gold usually means skirmishers, which cost only food and wood.",
+      "militia": "Early Barracks, militia before Feudal and the Man-at-Arms research: they stay on infantry.",
+      "spears": "Only the Barracks is up. Spearmen are the cheap unit to defend against cavalry.",
+      "towers": "Early stone mining and villagers leaving the base announce towers.",
+      "fc": "Market and Blacksmith right after arriving are the two buildings that unlock the age up, and neither makes army.",
+      "eco": "No new military building and no rush to go up: they stayed on economy."
+    },
+    "tip": {
+      "scouts": "Spearmen near wood and gold, and palisades closing the base. Do not chase scouts with villagers.",
+      "archers": "Skirmishers with armor, or scouts to catch the archers before they group up. Infantry loses.",
+      "skirms": "Scouts or men-at-arms beat skirmishers. Archers lose.",
+      "militia": "Archers beat men-at-arms. Close the base with palisades and keep villagers near the Town Center.",
+      "spears": "Archers or skirmishers beat spearmen. Do not make scouts.",
+      "towers": "Pull villagers out of range and move gathering elsewhere. Attack the building villagers before the tower is done.",
+      "fc": "They reach Castle with no army. Pressure now, while there is no defense, or go up too. A small Feudal army loses to knights and crossbows.",
+      "eco": "They have no army and are not going up. Pressure now forces them to stop the economy to respond."
+    },
+    "next": "Next",
+    "finish": "See result",
+    "result": {
+      "title": "Correct answers",
+      "byAnswer": "By type of answer"
+    }
+  }
+}

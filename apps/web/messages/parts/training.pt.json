@@ -262,6 +262,25 @@
         "review": "Rever a partida",
         "qol": "Mods"
       }
+    },
+    "sim": {
+      "title": "Treinar fora do jogo",
+      "items": [
+        {
+          "key": "hotkeys",
+          "name": "Treino de hotkeys",
+          "what": "A página pede uma ação e você aperta as teclas. Mede o tempo por tecla e mostra onde você erra.",
+          "href": "/training/hotkeys",
+          "link": "Treinar"
+        },
+        {
+          "key": "reading",
+          "name": "Leitura de jogo",
+          "what": "Você vê o que um jogador fez até chegar à Idade Feudal, numa partida real, e diz o que ele fez em seguida.",
+          "href": "/training/reading",
+          "link": "Responder"
+        }
+      ]
     }
   },
   "bo": {

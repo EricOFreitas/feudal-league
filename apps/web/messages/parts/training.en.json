@@ -262,6 +262,25 @@
         "review": "Review a game",
         "qol": "Mods"
       }
+    },
+    "sim": {
+      "title": "Train outside the game",
+      "items": [
+        {
+          "key": "hotkeys",
+          "name": "Hotkey trainer",
+          "what": "The page asks for an action and you press the keys. It measures time per key and shows where you slip.",
+          "href": "/training/hotkeys",
+          "link": "Train"
+        },
+        {
+          "key": "reading",
+          "name": "Game reading",
+          "what": "You see what a player did up to reaching the Feudal Age, in a real match, and say what they did next.",
+          "href": "/training/reading",
+          "link": "Answer"
+        }
+      ]
     }
   },
   "bo": {
