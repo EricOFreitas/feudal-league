@@ -279,6 +279,13 @@
           "what": "You see what a player did up to reaching the Feudal Age, in a real match, and say what they did next.",
           "href": "/training/reading",
           "link": "Answer"
+        },
+        {
+          "key": "counters",
+          "name": "Counter quiz",
+          "what": "The opponent shows up with an army and you pick the best answer before time runs out.",
+          "href": "/training/counters",
+          "link": "Answer"
         }
       ]
     }

@@ -392,3 +392,5 @@ analisador, alimentando o prompt. Guias em PT/EN escritos por você.
   no navegador. Reverte o "não fazer treino de hotkey" de 03/11. Visual próprio, sem asset do jogo.
 - 07/12/2026 — Quiz de leitura de jogo em `/training/reading` (item 2 dos treinos fora do jogo): perguntas montadas das
   linhas do tempo já lidas (`match_metrics.events`), sem IA, sem nick e sem id da partida. Sem login; recorde no navegador.
+- 07/12/2026 — Quiz de counter com relógio em `/training/counters` (item 3 dos treinos fora do jogo): tabela de confrontos
+  escrita à mão, só no cliente. Regra geral com unidades comuns; não considera civilização nem melhorias.

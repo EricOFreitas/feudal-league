@@ -215,3 +215,9 @@ a:hover { color: var(--color-gold-400); text-decoration: underline; text-decorat
 .row-win { border-left: 3px solid var(--color-moss-500); }
 .row-loss { border-left: 3px solid var(--color-crimson-500); }
 }
+
+/* Barra do relógio dos quizzes de treino: encolhe da direita pra esquerda no tempo dado em animation-duration. */
+@keyframes quiz-countdown {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}

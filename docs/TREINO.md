@@ -329,6 +329,11 @@ Visual próprio, sem asset do jogo. Ordem aprovada:
    testada em 31 gravações RM 1v1 lidas pelo analyzer local: 34 de 62
    linhas do tempo viram pergunta. A distribuição das respostas com as
    partidas de liga do site ainda não foi medida.
-3. **Quiz de counter com relógio.**
+3. **Quiz de counter com relógio** (feito). `/training/counters`: aparece
+   o exército do adversário e quatro opções, uma boa; 5, 8 ou 12 s por
+   pergunta, tempo esgotado conta como erro. Tabela de 31 confrontos de
+   consenso escrita à mão em `apps/web/src/lib/counters.ts` (Feudal,
+   Castelos, Imperial), só com unidades comuns; a página avisa que
+   civilização e melhorias mudam o resultado. Só cliente, sem banco.
 4. **Simulador de economia da Idade das Trevas**: evolução do treino de BO.
 5. **Calculadora de sustentação** (fazendeiros por produção contínua).

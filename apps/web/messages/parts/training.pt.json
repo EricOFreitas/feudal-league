@@ -279,6 +279,13 @@
           "what": "Você vê o que um jogador fez até chegar à Idade Feudal, numa partida real, e diz o que ele fez em seguida.",
           "href": "/training/reading",
           "link": "Responder"
+        },
+        {
+          "key": "counters",
+          "name": "Quiz de counter",
+          "what": "O adversário aparece com um exército e você escolhe a melhor resposta antes de o tempo acabar.",
+          "href": "/training/counters",
+          "link": "Responder"
         }
       ]
     }
