@@ -1,0 +1,67 @@
+{
+  "nav": {
+    "sustain": "Sustain calculator"
+  },
+  "sustain": {
+    "kicker": "Train outside the game",
+    "title": "Sustain calculator",
+    "intro": "Say how many buildings you want producing nonstop and see how many villagers each resource needs.",
+    "howTitle": "How it works",
+    "how": [
+      "The number next to each unit is how many buildings produce that unit nonstop. Villager counts Town Centers.",
+      "Costs and training times are the game's, for generic units, with no civilization bonus.",
+      "Food counts as farms, and the wood to reseed the farms is already included.",
+      "Gather rates are approximate and already include walking. If you know yours, change the numbers.",
+      "The math leaves out houses, buildings, upgrades and aging up: keep extra villagers for those."
+    ],
+    "age": "Age",
+    "ages": {
+      "feudal": "Feudal",
+      "castle": "Castle",
+      "imperial": "Imperial"
+    },
+    "clear": "Clear",
+    "prodTitle": "Nonstop production",
+    "prodNote": "Buildings producing each unit nonstop.",
+    "secs": "{n} s",
+    "resShort": {
+      "f": "food",
+      "w": "wood",
+      "g": "gold"
+    },
+    "less": "One fewer building of {unit}",
+    "more": "One more building of {unit}",
+    "needTitle": "Villagers needed",
+    "jobs": {
+      "f": "Farmers",
+      "w": "Lumberjacks",
+      "g": "Gold miners"
+    },
+    "perMin": "{n} per minute",
+    "total": "{n} villagers in total.",
+    "reseed": "Includes {n} wood per minute to reseed the farms.",
+    "ratesTitle": "Gathering per villager per minute",
+    "ratesNote": {
+      "feudal": "With Double-Bit Axe, Horse Collar and Gold Mining.",
+      "castle": "With Bow Saw, Wheelbarrow, Heavy Plow and both gold upgrades.",
+      "imperial": "With every economic upgrade."
+    },
+    "ratesReset": "Back to default",
+    "units": {
+      "villager": "Villager",
+      "militia": "Militia-line",
+      "spear": "Spearman-line",
+      "archer": "Archer-line",
+      "skirm": "Skirmisher",
+      "scout": "Scout-line",
+      "knight": "Knight-line",
+      "camel": "Camel Rider",
+      "cavArcher": "Cavalry Archer",
+      "monk": "Monk",
+      "ram": "Battering Ram",
+      "mangonel": "Mangonel",
+      "scorpion": "Scorpion",
+      "trebuchet": "Trebuchet"
+    }
+  }
+}

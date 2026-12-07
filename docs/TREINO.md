@@ -341,4 +341,10 @@ Visual próprio, sem asset do jogo. Ordem aprovada:
    Castelos, Imperial), só com unidades comuns; a página avisa que
    civilização e melhorias mudam o resultado. Só cliente, sem banco.
 4. **Simulador de economia da Idade das Trevas**: evolução do treino de BO.
-5. **Calculadora de sustentação** (fazendeiros por produção contínua).
+5. **Calculadora de sustentação** (feito). `/training/sustain`: o jogador diz
+   quantos edifícios produzem cada unidade sem parar e a página devolve o
+   gasto por minuto e os aldeões por recurso (fazenda, madeira, ouro), com a
+   madeira de replantar as fazendas. Custos e tempos do jogo (tabela pública
+   do aoe2techtree), unidades comuns, sem bônus de civilização; taxas de
+   coleta aproximadas por idade, editáveis na tela. Em
+   `apps/web/src/lib/sustain.ts`. Só cliente, sem banco.

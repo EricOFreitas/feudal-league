@@ -1,0 +1,67 @@
+{
+  "nav": {
+    "sustain": "Calculadora de sustentação"
+  },
+  "sustain": {
+    "kicker": "Treino fora do jogo",
+    "title": "Calculadora de sustentação",
+    "intro": "Diga quantos edifícios você quer produzindo sem parar e veja quantos aldeões cada recurso precisa.",
+    "howTitle": "Como funciona",
+    "how": [
+      "O número ao lado de cada unidade é a quantidade de edifícios produzindo aquela unidade sem parar. Aldeão conta Centros da Cidade.",
+      "Custos e tempos de treino são os do jogo, para unidades comuns, sem bônus de civilização.",
+      "A comida conta como fazenda, e a madeira para replantar as fazendas já entra na conta.",
+      "As taxas de coleta são aproximadas e já incluem a caminhada. Se você conhece as suas, troque os números.",
+      "A conta não inclui casas, edifícios, melhorias nem a subida de idade: reserve aldeões a mais para isso."
+    ],
+    "age": "Idade",
+    "ages": {
+      "feudal": "Feudal",
+      "castle": "Castelos",
+      "imperial": "Imperial"
+    },
+    "clear": "Limpar",
+    "prodTitle": "Produção contínua",
+    "prodNote": "Edifícios produzindo cada unidade sem parar.",
+    "secs": "{n} s",
+    "resShort": {
+      "f": "comida",
+      "w": "madeira",
+      "g": "ouro"
+    },
+    "less": "Um edifício a menos de {unit}",
+    "more": "Um edifício a mais de {unit}",
+    "needTitle": "Aldeões necessários",
+    "jobs": {
+      "f": "Fazendeiros",
+      "w": "Lenhadores",
+      "g": "Mineradores de ouro"
+    },
+    "perMin": "{n} por minuto",
+    "total": "{n} aldeões no total.",
+    "reseed": "Inclui {n} de madeira por minuto para replantar as fazendas.",
+    "ratesTitle": "Coleta por aldeão por minuto",
+    "ratesNote": {
+      "feudal": "Com Machado de Lâmina Dupla, Arreio e Mineração de Ouro.",
+      "castle": "Com Serra de Arco, Carrinho de Mão, Arado Pesado e as duas melhorias de ouro.",
+      "imperial": "Com todas as melhorias econômicas."
+    },
+    "ratesReset": "Voltar ao padrão",
+    "units": {
+      "villager": "Aldeão",
+      "militia": "Linha de Milícia",
+      "spear": "Linha de Lanceiros",
+      "archer": "Linha de Arqueiros",
+      "skirm": "Escaramuçador",
+      "scout": "Linha de Batedores",
+      "knight": "Linha de Cavaleiros",
+      "camel": "Cameleiro",
+      "cavArcher": "Arqueiro Montado",
+      "monk": "Monge",
+      "ram": "Aríete",
+      "mangonel": "Manganela",
+      "scorpion": "Escorpião",
+      "trebuchet": "Trabuco"
+    }
+  }
+}

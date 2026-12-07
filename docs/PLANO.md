@@ -396,3 +396,5 @@ analisador, alimentando o prompt. Guias em PT/EN escritos por você.
   escrita à mão, só no cliente. Regra geral com unidades comuns; não considera civilização nem melhorias.
 - 07/12/2026 — Simulador de economia da Idade das Trevas em `/training/economy` (item 4 dos treinos fora do jogo): sem mapa,
   só no cliente. Custos e tempos do jogo; taxa de coleta aproximada (fator de caminhada), a calibrar com o uso.
+- 07/12/2026 — Calculadora de sustentação em `/training/sustain` (item 5, último dos treinos fora do jogo): edifícios produzindo
+  sem parar → aldeões por recurso. Taxas de coleta aproximadas por idade e editáveis; sem bônus de civilização.

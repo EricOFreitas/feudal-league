@@ -293,6 +293,13 @@
           "what": "O relógio corre e você decide fila, casas e onde cada aldeão trabalha, até clicar a Idade Feudal.",
           "href": "/training/economy",
           "link": "Simular"
+        },
+        {
+          "key": "sustain",
+          "name": "Calculadora de sustentação",
+          "what": "Diga quantos edifícios você quer produzindo sem parar e veja quantos aldeões cada recurso precisa.",
+          "href": "/training/sustain",
+          "link": "Calcular"
         }
       ]
     }

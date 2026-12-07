@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { BarChart3, Binoculars, ExternalLink, Keyboard, Shield, Wheat, Monitor, Sparkles, Swords } from 'lucide-react';
+import { BarChart3, Binoculars, Calculator, ExternalLink, Keyboard, Shield, Wheat, Monitor, Sparkles, Swords } from 'lucide-react';
 import { ANALYSIS_DAILY_LIMIT, CHALLENGE_MATCHES, benchmarksForLeague, challengeOf, challengeProgress, challengeTarget, findPlayerBySteamId, playerMetricRows, remainingToday, sparringFor, trainingFocusOf } from '@aoe2/sync';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { ChallengeNow, FocusNow } from '@/components/training/now-cards';
@@ -9,13 +9,13 @@ import { divisionName } from '@/lib/leagues';
 import { getSession } from '@/lib/session';
 
 type SiteItem = { key: 'bo' | 'nums' | 'ai' | 'spar'; name: string; what: string; note?: string; href: string; link: string };
-type SimItem = { key: 'hotkeys' | 'reading' | 'counters' | 'economy'; name: string; what: string; href: string; link: string };
+type SimItem = { key: 'hotkeys' | 'reading' | 'counters' | 'economy' | 'sustain'; name: string; what: string; href: string; link: string };
 type ExtItem = { name: string; what: string; url: string | null };
 type OrderItem = { title: string; text: string };
 const EXT = ['bo', 'hotkeys', 'micro', 'review', 'qol'] as const;
 type ExtCat = (typeof EXT)[number];
 const SITE_ICON = { bo: Monitor, nums: BarChart3, ai: Sparkles, spar: Swords } as const;
-const SIM_ICON = { hotkeys: Keyboard, reading: Binoculars, counters: Shield, economy: Wheat } as const;
+const SIM_ICON = { hotkeys: Keyboard, reading: Binoculars, counters: Shield, economy: Wheat, sustain: Calculator } as const;
 const RECENT_READ = 10;
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
