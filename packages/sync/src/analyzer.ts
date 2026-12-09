@@ -9,6 +9,8 @@ export type ParseEvent = { t: number; k: 'b' | 'r' | 'q'; n: string; v: number; 
 export type ParseOut = {
   duration_s: number;
   header_ok: boolean;
+  /** Mapa lido do cabeçalho do replay (nome em inglês); null quando é mapa personalizado ou o layout mudou. */
+  map_id?: number | null; map_name?: string | null;
   slots: Record<string, number>;
   players: Record<string, {
     profile_id: number | null; actions: number; apm: number;

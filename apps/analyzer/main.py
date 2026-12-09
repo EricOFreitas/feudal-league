@@ -34,6 +34,10 @@ try:  # tabelas de nomes do dataset DE que vêm com o mgz (aocref)
     TECHS = {int(k): v for k, v in _DS['technologies'].items()}
 except Exception:  # pragma: no cover
     OBJECTS, TECHS = {}, {}
+try:
+    MAPS = {int(k): v for k, v in _DS['maps'].items()}
+except Exception:  # pragma: no cover
+    MAPS = {}
 
 REPLAY_URL = 'https://aoe.ms/replay/?gameId={game}&profileId={profile}'
 AGES = {101: 'feudal', 102: 'castle', 103: 'imperial'}
@@ -107,6 +111,25 @@ def slot_order(header: bytes, profile_ids: list[int]) -> dict[int, int]:
     return {i + 1: pid for i, (_, pid) in enumerate(found)}
 
 
+def map_of(header: bytes) -> tuple[int | None, str | None]:
+    """(id, nome em inglês) do mapa sorteado, lido do começo do cabeçalho: a API chama de "my map" todo jogo de lobby.
+    Layout (mgz fast/header.py, parse_de): "VER x.y\\0", save f32 (-1 = versão nova, vem mais um u32), build u32,
+    timestamp u32, 12 bytes, lista de DLCs (u32 n + n u32), e o mapa é o 4º u32 depois dela (conferido em replays
+    de 12/2026: Arena 29, Black Forest 12, Hideout 72). Qualquer coisa fora do esperado devolve (None, None)."""
+    try:
+        end = header.index(b'\x00', 0, 16) + 1
+        new_save = struct.unpack_from('<f', header, end)[0] == -1
+        off = end + 4 + (4 if new_save else 0) + 4 + 4 + 12
+        n = struct.unpack_from('<I', header, off)[0]
+        if n > 64:
+            return None, None
+        mid = struct.unpack_from('<I', header, off + 4 + 4 * n + 12)[0]
+    except (ValueError, struct.error):
+        return None, None
+    name = MAPS.get(mid)
+    return (mid, name) if name else (None, None)
+
+
 def tidy_events(events: list[dict]) -> list[dict]:
     """Limpa a linha do tempo: pesquisa clicada mais de uma vez fica só com o último clique (cancelamento).
     Construção fica como foi colocada: fundação cancelada não gera comando que dê pra reconhecer."""
@@ -130,6 +153,7 @@ def summarize(data: bytes, profile_ids: list[int], civs: dict[int, str] | None =
         header = b''
     slots = slot_order(header, profile_ids) if header else {}
     civ_of_slot = {slot: (civs or {}).get(pid) for slot, pid in slots.items()}
+    map_id, map_name = map_of(header)
 
     body = io.BytesIO(data[hlen:])
     fast.meta(body)
@@ -338,6 +362,8 @@ def summarize(data: bytes, profile_ids: list[int], civs: dict[int, str] | None =
         'ops': ops,
         'slots': {str(k): v for k, v in slots.items()},
         'header_ok': bool(slots),
+        'map_id': map_id,
+        'map_name': map_name,
         'players': players,
     }
 

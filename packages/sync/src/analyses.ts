@@ -12,7 +12,7 @@ import { and, asc, eq, gt, inArray, sql } from 'drizzle-orm';
 import { AnalyzerError, parseReplay, type ParseOut } from './analyzer';
 import { membershipsOf } from './leagues';
 import { BENCHMARK_MIN_SAMPLES, benchmarksForLeague, divisionAbove, globalDivisionOf, kindBenchmarks, storeMatchMetrics, type DivisionBenchmark, type MetricKey } from './metrics';
-import { mapKind } from './map-kind';
+import { mapKind, mapNote, normalizeMapName } from './map-kind';
 import { FOCUS_MATCHES, trainingFocus } from './focus';
 
 export const ANALYSIS_DAILY_LIMIT = Number(process.env.ANALYSIS_DAILY_LIMIT ?? 3);
@@ -99,15 +99,18 @@ export async function analysisContext(matchId: number, profileId: number, parse:
 
   const slotOf = new Map<number, string>(Object.entries(parse.slots).map(([slot, pid]) => [pid, slot]));
   const lines: string[] = [];
+  // jogo de lobby chega da API como "my map": aí vale o mapa lido do replay
+  const mapName = normalizeMapName(match.mapName) === 'mymap' ? parse.map_name ?? 'custom map (name unknown)' : match.mapName.replace(/\.rms2?$/, '');
   const lb = leaderboardOfMatchType(match.matchtypeId);
   const kind = lb === 3 ? 'ranked 1v1 (Random Map)' : lb === 4 ? 'ranked team (Random Map)' : lb === 13 || lb === 14 ? 'Empire Wars' : match.matchtypeId === 0 ? 'lobby (unranked)' : `matchtype ${match.matchtypeId}`;
-  lines.push(`Match ${match.id}: ${kind}, map ${match.mapName.replace(/\.rms$/, '')}, ${match.members.length} players, in-game duration ${mmss(parse.duration_s)} (Standard speed; clock as players see it).`);
+  lines.push(`Match ${match.id}: ${kind}, map ${mapName}, ${match.members.length} players, in-game duration ${mmss(parse.duration_s)} (Standard speed; clock as players see it).`);
+  lines.push(`Map notes: ${mapNote(mapName)}`);
   lines.push(`Analyzed player: ${me.alias ?? `#${profileId}`} (slot ${slotOf.get(profileId) ?? '?'}), civ ${civName(me.civId)}, team ${me.team}, rating ${me.oldRating} → ${me.newRating}, result: ${me.outcome === 1 ? 'WIN' : 'LOSS'}.`);
   if (division) lines.push(`League division: ${division.division.name ?? division.division.nameKey} (rating ${division.division.ratingMin}–${division.division.ratingMax ?? '∞'}), placed with rating ${division.placementRating}.`);
   if (division && match.members.length === 2) {
     // benchmarks medidos nas gravações da divisão (docs/TREINO.md, T1): o modelo julga por eles, não por chute
     // quartis do mesmo tipo de mapa da partida (aberto/fechado); mapa fora da separação usa todos
-    const mk = mapKind(match.mapName);
+    const mk = mapKind(mapName);
     const bench = await benchmarksForLeague(division.leagueId, mk ?? undefined);
     const mineB = bench.get(division.divisionId);
     const above = await divisionAbove(division.divisionId);
@@ -154,7 +157,11 @@ export async function analysisContext(matchId: number, profileId: number, parse:
     lines.push(`- Units queued (total): ${Object.entries(mine.units_queued).map(([k, v]) => `${k} ${v}`).join(', ') || 'none'}`);
     lines.push(`- Buildings placed (count): ${Object.entries(mine.buildings).map(([k, v]) => `${k} ${v}`).join(', ') || 'none'}`);
     lines.push(`- First of each building: ${Object.entries(mine.building_first_s).map(([k, v]) => `${k} ${mmss(v)}`).join(', ')}`);
-    lines.push(`- Villagers queued per 5-min window: ${mine.villagers_queued_per_5min.join(' / ')}`);
+    // villagers_queued_per_5min soma barco de pesca e comércio; pro modelo vão separados, senão ele cobra tudo do TC
+    const vils = mine.villagers_only_per_5min ?? mine.villagers_queued_per_5min;
+    const otherEco = mine.villagers_queued_per_5min.map((n, i) => n - (vils[i] ?? 0));
+    lines.push(`- Villagers queued at Town Centers per 5-min window: ${vils.join(' / ')}`);
+    if (otherEco.some((n) => n > 0)) lines.push(`- Fishing Ships and trade units queued per 5-min window (from Docks and Markets, NOT from Town Centers): ${otherEco.join(' / ')}`);
     lines.push(`- Military queued per 5-min window: ${mine.military_queued_per_5min.join(' / ')}`);
     lines.push(`- Market: ${mine.market_s != null ? mmss(mine.market_s) : 'never'}; wall segments ${mine.walls}; deletes ${mine.deletes}; gaps ≥60s without any command: ${mine.idle_gaps_60s}`);
     const chat = match.members.flatMap((m) => {
@@ -174,7 +181,7 @@ Write in ${lang}. Address the player directly ("you"/"você"). Be concrete, kind
 
 GAME RULES YOU MUST RESPECT (do not contradict these):
 - Ages: Dark → Feudal → Castle → Imperial. Feudal Age costs 500 food; Castle 800 food + 200 gold; Imperial 1000 food + 800 gold.
-- Extra Town Centers can only be built in Castle Age or later (exception: Cumans may build one extra TC in Feudal). Building 2–3 extra TCs right after reaching Castle Age is standard good play, not a delay.
+- Extra Town Centers can only be built in Castle Age or later (exception: Cumans may build one extra TC in Feudal). On standard land maps, building 2–3 extra TCs right after reaching Castle Age is standard good play, not a delay.
 - Villager production should be continuous from every TC from 0:00 until roughly 100–120 villagers (1v1) — that is around 25–35 minutes of in-game clock at good levels, not 10 minutes. Population cap is 200.
 - Economy upgrades by age — Dark: Loom (TC). Feudal: Double-Bit Axe (lumber camp, wood), Horse Collar (mill, farms), Wheelbarrow (TC, villager speed and carry), Gold Mining, Stone Mining. Castle: Bow Saw, Heavy Plow, Hand Cart, Gold Shaft Mining, Stone Shaft Mining. Imperial: Two-Man Saw, Crop Rotation. Never place a tech in the wrong age.
 - Age-up click is when the research was queued; arrival is when it completed. Feudal research takes 130 s, Castle 160 s, Imperial 190 s. Judge timing by arrival.
@@ -182,9 +189,11 @@ GAME RULES YOU MUST RESPECT (do not contradict these):
 
 Data limits you must respect: the recorded game stores COMMANDS, not game state. You know when things were queued, researched, placed or clicked, and the in-game clock when each age was reached, but you do NOT know resources in stock, idle villager time, units actually produced, kills or losses. Never invent such numbers. When you infer (e.g. a long gap between queues suggests idle production), say it is an inference.
 
+The match data has a "Map notes" line saying what is normal on this map. It overrides the generic rules and benchmarks above: never criticize the player for something the map notes call normal (for example a single Town Center for a long time on Migration), and never praise or demand a plan the map makes impossible.
+
 Keep unit, building and technology names in English (e.g. Horse Collar, Wheelbarrow, Town Center); Brazilian players use them that way and translations are error-prone.
 
-Use the in-game clock in mm:ss. Compare the player mostly with the other players in the SAME match (same map, same conditions). Always count villagers per 5-minute window against "continuous production from all TCs" (one TC produces 12 villagers per 5 minutes at most).
+Use the in-game clock in mm:ss. Compare the player mostly with the other players in the SAME match (same map, same conditions). Count the "Villagers queued at Town Centers" windows against "continuous production from all TCs" (one TC produces 12 villagers per 5 minutes at most). That line has only Villagers. Fishing Ships and trade units come in their own line, are made at Docks and Markets, and must never be added to the villager count or described as queued at a Town Center; when you mention them, name them as Fishing Ships.
 
 Format (Markdown, max ~450 words):
 ## Resumo / Summary — 2–3 sentences on what decided the game for this player.
